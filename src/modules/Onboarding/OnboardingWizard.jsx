@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ArrowRight, ArrowLeft, ShoppingBag, Briefcase, Phone, InstagramLogo as InstagramIcon, Buildings as Building, MapPin, CircleNotch as Loader2, PaperPlaneRight as Send, CloudArrowUp as UploadCloud, ChatText as MessageSquare, CurrencyDollar as DollarSign, Wallet, ShieldCheck, CheckCircle, Bank as Landmark, Copy } from '@phosphor-icons/react';
 import { onboardingAPI } from '../../api/onboarding';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import api from '../../api/axios';
+import { META_APP_ID, META_WHATSAPP_CONFIG_ID, META_HOSTED_ONBOARD_URL } from '../../config';
 
 
 
@@ -80,9 +81,12 @@ const OnboardingWizard = () => {
   const [whatsappPhone, setWhatsappPhone] = useState('');
   const [pairingCode, setPairingCode] = useState('');
   const [connectingWA, setConnectingWA] = useState(false);
+  const [connectingMetaWA, setConnectingMetaWA] = useState(false);
+  const [showPairingFallback, setShowPairingFallback] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
   const [isWhatsappConnected, setIsWhatsappConnected] = useState(false);
   const [activeChannelTab, setActiveChannelTab] = useState('whatsapp'); // whatsapp, telegram, instagram, messenger
+  const metaSessionRef = useRef({ phone_number_id: null, waba_id: null });
 
   // Step 5 Payments
   const [paymentOption, setPaymentOption] = useState('bank'); // 'paystack' or 'bank'
@@ -125,6 +129,22 @@ const OnboardingWizard = () => {
     setBusinessType(type);
   };
 
+  // Listen for Meta WhatsApp Embedded Signup FINISH postMessage
+  useEffect(() => {
+    const handleMetaMessage = (event) => {
+      if (typeof event.origin === 'string' && !event.origin.includes('facebook.com')) return;
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (data && data.type === 'WA_EMBEDDED_SIGNUP' && data.event === 'FINISH') {
+          const { phone_number_id, waba_id } = data.data || {};
+          metaSessionRef.current = { phone_number_id, waba_id };
+        }
+      } catch {}
+    };
+    window.addEventListener('message', handleMetaMessage);
+    return () => window.removeEventListener('message', handleMetaMessage);
+  }, []);
+
   // Poll WhatsApp connection status when on step 4
   useEffect(() => {
     if (currentStep !== 4 || isWhatsappConnected) return;
@@ -132,7 +152,10 @@ const OnboardingWizard = () => {
     const fetchStatus = async () => {
       try {
         const res = await api.get('/api/whatsapp/status');
-        if (res.data.connected) {
+        const integrations = res.data?.integrations || [];
+        const metaInt = integrations.find((i) => i.platform === 'whatsapp_meta');
+        const isMetaConnected = metaInt?.connection_status === 'connected' && !!metaInt?.instance_name;
+        if (res.data?.connected || isMetaConnected) {
           setIsWhatsappConnected(true);
           setPairingCode('');
           addToast('WhatsApp connected successfully!', 'success');
@@ -314,6 +337,71 @@ const OnboardingWizard = () => {
       setItemImage(file);
       setItemImageName(file.name);
       addToast('Image uploaded successfully!', 'success');
+    }
+  };
+
+  const loadFacebookSDK = () =>
+    new Promise((resolve) => {
+      if (window.FB) return resolve(window.FB);
+      window.fbAsyncInit = function () {
+        window.FB.init({
+          appId: META_APP_ID,
+          autoLogAppEvents: true,
+          xfbml: true,
+          version: 'v21.0',
+        });
+        resolve(window.FB);
+      };
+      if (!document.getElementById('facebook-jssdk')) {
+        const js = document.createElement('script');
+        js.id = 'facebook-jssdk';
+        js.src = 'https://connect.facebook.net/en_US/sdk.js';
+        js.async = true;
+        js.defer = true;
+        document.body.appendChild(js);
+      }
+    });
+
+  const handleConnectMetaWhatsApp = async () => {
+    setConnectingMetaWA(true);
+    try {
+      const FB = await loadFacebookSDK();
+      FB.login(
+        async (response) => {
+          if (response.authResponse && response.authResponse.code) {
+            try {
+              const { phone_number_id, waba_id } = metaSessionRef.current || {};
+              await api.post('/api/meta/whatsapp/oauth/callback', {
+                code: response.authResponse.code,
+                phone_number_id,
+                waba_id,
+                redirect_uri: window.location.origin + '/onboarding',
+              });
+              setIsWhatsappConnected(true);
+              addToast('WhatsApp connected via Official Meta Cloud!', 'success');
+            } catch (err) {
+              addToast(err.response?.data?.error || 'Failed to finalize Meta WhatsApp signup.', 'error');
+            } finally {
+              setConnectingMetaWA(false);
+            }
+          } else {
+            setConnectingMetaWA(false);
+          }
+        },
+        {
+          config_id: META_WHATSAPP_CONFIG_ID,
+          response_type: 'code',
+          override_default_response_type: true,
+          extras: {
+            feature: 'whatsapp_embedded_signup',
+            version: 2,
+            sessionInfoVersion: 3,
+          },
+        }
+      );
+    } catch (err) {
+      setConnectingMetaWA(false);
+      window.open(META_HOSTED_ONBOARD_URL, '_blank');
     }
   };
 
@@ -880,7 +968,7 @@ const OnboardingWizard = () => {
                         </div>
                         <div>
                           <h4 className="font-bold text-sm text-[#101828]">WhatsApp Business</h4>
-                          <p className="text-xs text-[#667085]">Link WhatsApp with pairing code</p>
+                          <p className="text-xs text-[#667085]">Official Meta Cloud API or instant pairing code</p>
                         </div>
                       </div>
 
@@ -899,73 +987,110 @@ const OnboardingWizard = () => {
                     </div>
 
                     {activeChannelTab === 'whatsapp' && !isWhatsappConnected && (
-                      pairingCode ? (
-                        <div className="p-5 border-t border-[#EAECF0] bg-[#F9FAFB] space-y-4 animate-in slide-in-from-top-2 duration-200 text-center">
-                          <p className="text-xs text-gray-600">
-                            Enter this pairing code in your phone's WhatsApp:
-                            <br />
-                            <span className="font-semibold text-gray-800">Settings &gt; Linked Devices &gt; Link with phone number</span>
+                      <div className="p-4 border-t border-[#EAECF0] bg-[#F9FAFB] space-y-4 animate-in slide-in-from-top-2 duration-200">
+                        {/* Primary Official Meta Embedded Signup */}
+                        <div className="bg-white border border-[#EAECF0] rounded-lg p-3.5 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-[#101828]">Official Meta Cloud Signup</span>
+                            <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-[#ECFDF3] text-[#027A48]">
+                              Recommended
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#667085] leading-relaxed">
+                            Permanent cloud connection that stays online 24/7 even when your phone is off.
                           </p>
-                          
-                          <div className="flex items-center justify-center gap-3">
-                            <div className="bg-white border border-[#D0D5DD] rounded-xl px-4 py-3 text-2xl font-bold tracking-widest text-[#101828] shadow-sm">{codeA}</div>
-                            <span className="text-gray-400 font-bold">—</span>
-                            <div className="bg-white border border-[#D0D5DD] rounded-xl px-4 py-3 text-2xl font-bold tracking-widest text-[#101828] shadow-sm">{codeB}</div>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={handleConnectMetaWhatsApp}
+                            disabled={connectingMetaWA}
+                            className="w-full h-10 px-4 bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                          >
+                            {connectingMetaWA && <Loader2 size={13} className="animate-spin" />}
+                            <span>{connectingMetaWA ? 'Connecting with Meta...' : 'Connect WhatsApp with Meta'}</span>
+                          </button>
+                        </div>
 
-                          <div className="flex flex-col items-center gap-2 pt-2">
-                            <button
-                              type="button"
-                              onClick={copyPairingCode}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#D0D5DD] bg-white text-[#344054] text-xs font-bold rounded-lg hover:bg-gray-50 transition-colors shadow-sm"
-                            >
-                              <Copy size={13} />
-                              {codeCopied ? 'Copied!' : 'Copy Code'}
-                            </button>
-                            
-                            <button
-                              type="button"
-                              onClick={() => { setPairingCode(''); setWhatsappPhone(''); }}
-                              className="text-xs text-[#667085] hover:text-[#101828] hover:underline"
-                            >
-                              Start over / Change phone number
-                            </button>
-                          </div>
-                          
-                          <div className="flex items-center justify-center gap-2 text-xs text-[#1A7A4A] font-semibold bg-[#E8F5EE] py-2 px-3 rounded-lg border border-[#B0D9C1] w-fit mx-auto animate-pulse">
-                            <Loader2 size={12} className="animate-spin" />
-                            <span>Waiting for connection...</span>
-                          </div>
+                        {/* Secondary Quick Pairing Code toggle */}
+                        <div className="pt-1 border-t border-[#EAECF0]">
+                          <button
+                            type="button"
+                            onClick={() => setShowPairingFallback(!showPairingFallback)}
+                            className="text-xs font-medium text-[#475467] hover:text-[#101828] underline"
+                          >
+                            {showPairingFallback ? 'Hide quick pairing code option' : 'Or link quickly with an 8-digit Pairing Code'}
+                          </button>
                         </div>
-                      ) : (
-                        <div className="p-4 border-t border-[#EAECF0] bg-[#F9FAFB] space-y-3 animate-in slide-in-from-top-2 duration-200">
-                          <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-[#344054]">WhatsApp Phone Number</label>
-                            <input
-                              type="tel"
-                              value={whatsappPhone}
-                              onChange={(e) => setWhatsappPhone(e.target.value)}
-                              placeholder="e.g. 2348123456789"
-                              className="w-full h-11 px-3.5 border border-[#D0D5DD] bg-white rounded-lg text-sm text-[#101828] outline-none focus:border-[#1A7A4A] focus:ring-4 focus:ring-[#1A7A4A]/12 transition-all"
-                            />
-                            <p className="text-[11px] text-[#667085]">
-                              Enter with country code (e.g. 234 for Nigeria) without the '+' prefix or leading 0.
-                            </p>
-                          </div>
-                          
-                          <div className="flex justify-end pt-1">
-                            <button
-                              type="button"
-                              onClick={handleConnectWhatsAppPairing}
-                              disabled={connectingWA || !whatsappPhone.trim()}
-                              className="h-10 px-4 bg-[#1A7A4A] text-white text-xs font-semibold rounded-lg hover:bg-[#0F5533] transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
-                            >
-                              {connectingWA && <Loader2 size={13} className="animate-spin" />}
-                              <span>{connectingWA ? 'Generating...' : 'Get Code'}</span>
-                            </button>
-                          </div>
-                        </div>
-                      )
+
+                        {showPairingFallback && (
+                          pairingCode ? (
+                            <div className="pt-2 space-y-4 text-center">
+                              <p className="text-xs text-gray-600">
+                                Enter this pairing code in your phone&apos;s WhatsApp:
+                                <br />
+                                <span className="font-semibold text-gray-800">Settings &gt; Linked Devices &gt; Link with phone number</span>
+                              </p>
+
+                              <div className="flex items-center justify-center gap-3">
+                                <div className="bg-white border border-[#D0D5DD] rounded-xl px-4 py-3 text-2xl font-bold tracking-widest text-[#101828] shadow-sm">{codeA}</div>
+                                <span className="text-gray-400 font-bold">—</span>
+                                <div className="bg-white border border-[#D0D5DD] rounded-xl px-4 py-3 text-2xl font-bold tracking-widest text-[#101828] shadow-sm">{codeB}</div>
+                              </div>
+
+                              <div className="flex flex-col items-center gap-2 pt-2">
+                                <button
+                                  type="button"
+                                  onClick={copyPairingCode}
+                                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#D0D5DD] bg-white text-[#344054] text-xs font-bold rounded-lg hover:bg-gray-50 transition-colors shadow-sm"
+                                >
+                                  <Copy size={13} />
+                                  {codeCopied ? 'Copied!' : 'Copy Code'}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => { setPairingCode(''); setWhatsappPhone(''); }}
+                                  className="text-xs text-[#667085] hover:text-[#101828] hover:underline"
+                                >
+                                  Start over / Change phone number
+                                </button>
+                              </div>
+
+                              <div className="flex items-center justify-center gap-2 text-xs text-[#1A7A4A] font-semibold bg-[#E8F5EE] py-2 px-3 rounded-lg border border-[#B0D9C1] w-fit mx-auto animate-pulse">
+                                <Loader2 size={12} className="animate-spin" />
+                                <span>Waiting for connection...</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="space-y-3 pt-1">
+                              <div className="space-y-1.5">
+                                <label className="text-xs font-semibold text-[#344054]">WhatsApp Phone Number</label>
+                                <input
+                                  type="tel"
+                                  value={whatsappPhone}
+                                  onChange={(e) => setWhatsappPhone(e.target.value)}
+                                  placeholder="e.g. 2348123456789"
+                                  className="w-full h-11 px-3.5 border border-[#D0D5DD] bg-white rounded-lg text-sm text-[#101828] outline-none focus:border-[#1A7A4A] focus:ring-4 focus:ring-[#1A7A4A]/12 transition-all"
+                                />
+                                <p className="text-[11px] text-[#667085]">
+                                  Enter with country code (e.g. 234 for Nigeria) without the &apos;+&apos; prefix or leading 0.
+                                </p>
+                              </div>
+
+                              <div className="flex justify-end pt-1">
+                                <button
+                                  type="button"
+                                  onClick={handleConnectWhatsAppPairing}
+                                  disabled={connectingWA || !whatsappPhone.trim()}
+                                  className="h-10 px-4 bg-[#1A7A4A] text-white text-xs font-semibold rounded-lg hover:bg-[#0F5533] transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
+                                >
+                                  {connectingWA && <Loader2 size={13} className="animate-spin" />}
+                                  <span>{connectingWA ? 'Generating...' : 'Get Code'}</span>
+                                </button>
+                              </div>
+                            </div>
+                          )
+                        )}
+                      </div>
                     )}
                   </div>
 
