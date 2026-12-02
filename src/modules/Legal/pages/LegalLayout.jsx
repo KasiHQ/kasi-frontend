@@ -1,44 +1,41 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React from "react";
+import { NewNav } from "../../Landing/components/home/NewNav";
+import { GlobalFooter } from "../../../components/common/GlobalFooter";
 
 const LegalLayout = ({ eyebrow, title, updated, children }) => (
-  <div className="min-h-screen bg-[#F8FAF9] text-[#101828] font-sans">
-    <header className="border-b border-[#E5E7EB] bg-white">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-        <Link to="/" className="flex items-center gap-2 font-bold text-[#101828]">
-          <img src="/kasi.png" alt="Kasi AI" className="h-8 w-8 object-contain" />
-          <span>Kasi AI</span>
-        </Link>
-        <Link to="/" className="text-sm font-semibold text-[#1A7A4A] hover:underline">
-          Back home
-        </Link>
-      </div>
-    </header>
+  <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] font-bloop selection:bg-[#DBF361] selection:text-[#0B0F0C] flex flex-col justify-between overflow-x-clip">
+    <NewNav />
 
-    <main className="mx-auto max-w-5xl px-5 py-12 md:py-16">
+    <main className="mx-auto max-w-[960px] w-full px-4 sm:px-6 pt-32 sm:pt-40 pb-20 flex-1">
       <div className="mb-10 max-w-3xl">
-        <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-[#1A7A4A]">
+        <p className="mb-3 font-mono-labels text-xs font-medium uppercase tracking-wider text-[#4E5851]">
           {eyebrow}
         </p>
-        <h1 className="text-4xl font-black tracking-tight text-[#101828] md:text-5xl">
+        <h1 className="font-display font-normal text-4xl sm:text-5xl text-[#0B0F0C] tracking-[-0.035em] leading-[1.06]">
           {title}
         </h1>
-        <p className="mt-4 text-sm font-medium text-[#667085]">
+        <p className="mt-4 font-mono-labels text-xs text-[#4E5851]">
           Last updated: {updated}
         </p>
       </div>
 
-      <article className="space-y-8 rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm md:p-10">
+      <article className="space-y-8 rounded-[36px] bg-white p-7 sm:p-12 shadow-[0_14px_44px_-18px_rgba(11,15,12,0.06)]">
         {children}
       </article>
     </main>
+
+    <GlobalFooter />
   </div>
 );
 
 export const LegalSection = ({ title, children }) => (
   <section className="space-y-3">
-    <h2 className="text-xl font-black tracking-tight text-[#101828]">{title}</h2>
-    <div className="space-y-3 text-sm leading-7 text-[#475467]">{children}</div>
+    <h2 className="font-display font-medium text-xl text-[#0B0F0C] tracking-[-0.02em]">
+      {title}
+    </h2>
+    <div className="space-y-3 text-sm sm:text-[15px] leading-7 text-[#4E5851]">
+      {children}
+    </div>
   </section>
 );
 

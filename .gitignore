@@ -25,6 +25,8 @@ playwright-report/
 .agent/
 *.md
 !README.md
+!REDESIGN_AUDIT.md
+!MASCOT_ASSETS.md
 !docs/*.md
 !public/**/*.md
 

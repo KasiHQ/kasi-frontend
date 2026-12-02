@@ -4,108 +4,114 @@ import { ArrowRight, Buildings } from "@phosphor-icons/react";
 import { NewNav } from "../../Landing/components/home/NewNav";
 import { GlobalFooter } from "../../../components/common/GlobalFooter";
 import { ABOUT_COPY } from "../../../content/about";
+import { Mascot } from "../../../components/Mascot";
 
 export function AboutPage() {
   useEffect(() => {
     document.title = "About Endogenous Technologies Limited";
   }, []);
 
+  const narrativeCards = [
+    {
+      label: "01 · Origin From Within",
+      bg: "bg-[#E6F89C]",
+      body: ABOUT_COPY.mission,
+    },
+    {
+      label: "02 · Our First System",
+      bg: "bg-[#CCF4E8]",
+      body: ABOUT_COPY.product,
+      hasLinks: true,
+    },
+    {
+      label: "03 · The Horizon",
+      bg: "bg-[#FDE1D3]",
+      body: ABOUT_COPY.future,
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F6F8F3] text-[#141C17] font-poppins selection:bg-[#DBF361] selection:text-[#141C17] overflow-x-hidden flex flex-col justify-between">
+    <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] font-bloop selection:bg-[#DBF361] selection:text-[#0B0F0C] overflow-x-clip flex flex-col justify-between">
       <NewNav />
 
-      <main className="flex-1 pt-32 sm:pt-40 lg:pt-44 pb-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1080px] mx-auto">
+      <main className="flex-1 pt-32 sm:pt-40 pb-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1240px] mx-auto">
           {/* Header & Thesis Statement */}
-          <div className="text-left max-w-3xl pb-12 border-b border-[#141C17]/15">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0D6E42] block mb-3">
-              {ABOUT_COPY.company}
-            </span>
-
-            <h1 className="font-display font-medium text-4xl sm:text-5xl lg:text-6xl text-[#141C17] tracking-tight leading-[1.06]">
-              {ABOUT_COPY.thesisTitle}
-            </h1>
-
-            <p className="mt-6 text-xl sm:text-2xl text-[#0D6E42] font-normal leading-relaxed">
-              {ABOUT_COPY.thesisDefinition}
-            </p>
-          </div>
-
-          {/* Core Narrative Ledger (architectural rules, no glow blobs) */}
-          <div className="divide-y divide-[#141C17]/12 border-b border-[#141C17]/15">
-            <div className="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-4 font-mono text-xs font-semibold uppercase tracking-wider text-[#0D6E42]">
-                01 / Origin From Within
-              </div>
-              <div className="lg:col-span-8">
-                <p className="text-lg sm:text-xl text-[#141C17]/88 font-normal leading-relaxed">
-                  {ABOUT_COPY.mission}
-                </p>
-              </div>
-            </div>
-
-            <div className="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-4 font-mono text-xs font-semibold uppercase tracking-wider text-[#0D6E42]">
-                02 / Our First System
-              </div>
-              <div className="lg:col-span-8">
-                <p className="text-lg sm:text-xl text-[#141C17]/88 font-normal leading-relaxed">
-                  {ABOUT_COPY.product}
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-4">
-                  <Link
-                    to="/"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#0D6E42] hover:text-[#141C17] transition-colors group"
-                  >
-                    <span>Explore Kasi</span>
-                    <ArrowRight
-                      size={15}
-                      weight="bold"
-                      className="group-hover:translate-x-1 transition-transform"
-                    />
-                  </Link>
-                  <span className="text-[#141C17]/25">/</span>
-                  <Link
-                    to="/how-it-works"
-                    className="text-sm font-medium text-[#141C17]/70 hover:text-[#141C17] transition-colors"
-                  >
-                    See how Kasi works
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <div className="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-4 font-mono text-xs font-semibold uppercase tracking-wider text-[#0D6E42]">
-                03 / The Horizon
-              </div>
-              <div className="lg:col-span-8">
-                <p className="text-lg sm:text-xl text-[#141C17]/88 font-normal leading-relaxed">
-                  {ABOUT_COPY.future}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Founders Section */}
-          <div className="mt-16 sm:mt-20">
-            <div className="mb-10">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0D6E42] block mb-2">
-                LEADERSHIP
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-12">
+            <div className="lg:col-span-8">
+              <span className="font-mono-labels text-xs uppercase tracking-wider text-[#4E5851] block mb-3">
+                {ABOUT_COPY.company}
               </span>
-              <h2 className="font-display font-medium text-3xl sm:text-4xl text-[#141C17] tracking-tight">
+
+              <h1 className="font-display font-normal text-4xl sm:text-5xl lg:text-[62px] text-[#0B0F0C] tracking-[-0.036em] leading-[1.04]">
+                {ABOUT_COPY.thesisTitle}
+              </h1>
+
+              <p className="mt-5 text-lg sm:text-[22px] text-[#4E5851] leading-relaxed max-w-2xl">
+                {ABOUT_COPY.thesisDefinition}
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 flex justify-center lg:justify-end">
+              <Mascot pose="idle" size={190} alt="Kasi mascot" />
+            </div>
+          </div>
+
+          {/* 3 Pastel Narrative Blocks */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4">
+            {narrativeCards.map((card) => (
+              <div
+                key={card.label}
+                className={`${card.bg} rounded-[36px] p-8 sm:p-9 flex flex-col justify-between`}
+              >
+                <div>
+                  <span className="font-mono-labels text-xs uppercase tracking-wider text-[#0B0F0C]/60 block mb-4">
+                    {card.label}
+                  </span>
+                  <p className="text-[15.5px] sm:text-base text-[#0B0F0C]/88 leading-relaxed">
+                    {card.body}
+                  </p>
+                </div>
+
+                {card.hasLinks && (
+                  <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                    <Link
+                      to="/"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-[#0B0F0C] text-xs font-medium shadow-2xs hover:-translate-y-0.5 transition-all"
+                    >
+                      <span>Explore Kasi</span>
+                      <ArrowRight size={13} weight="bold" />
+                    </Link>
+                    <Link
+                      to="/how-it-works"
+                      className="px-4 py-2.5 rounded-full text-xs font-medium text-[#0B0F0C]/75 hover:text-[#0B0F0C]"
+                    >
+                      How it works
+                    </Link>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Leadership / Founders */}
+          <div id="leadership" className="mt-20 sm:mt-24">
+            <div className="mb-10">
+              <span className="font-mono-labels text-xs uppercase tracking-wider text-[#4E5851] block mb-2">
+                Leadership
+              </span>
+              <h2 className="font-display font-normal text-3xl sm:text-4xl text-[#0B0F0C] tracking-[-0.03em]">
                 The founders behind Endogenous.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
               {ABOUT_COPY.founders.map((founder) => (
                 <div
                   key={founder.name}
-                  className="bg-white rounded-xl border border-[#141C17]/12 overflow-hidden flex flex-col"
+                  className="bg-white rounded-[36px] p-5 sm:p-6 shadow-[0_12px_40px_-16px_rgba(11,15,12,0.06)] flex flex-col"
                 >
-                  <div className="w-full aspect-[4/4] bg-[#EAEEE5] overflow-hidden border-b border-[#141C17]/10">
+                  <div className="w-full aspect-[4/4] rounded-[26px] bg-[#ECEFE8] overflow-hidden">
                     <img
                       src={founder.image}
                       alt={founder.name}
@@ -113,14 +119,14 @@ export function AboutPage() {
                       loading="lazy"
                     />
                   </div>
-                  <div className="p-6 sm:p-8 flex-1 flex flex-col">
-                    <h3 className="font-display font-medium text-2xl text-[#141C17] tracking-tight">
+                  <div className="px-2 pt-6 pb-2 flex-1 flex flex-col">
+                    <h3 className="font-display font-medium text-2xl text-[#0B0F0C] tracking-[-0.02em]">
                       {founder.name}
                     </h3>
-                    <span className="font-mono text-xs font-semibold text-[#0D6E42] mt-1 mb-4 block">
+                    <span className="font-mono-labels text-xs font-semibold text-[#1A7A4A] mt-1 mb-3.5 block">
                       {founder.role}
                     </span>
-                    <p className="text-sm text-[#141C17]/80 font-normal leading-relaxed">
+                    <p className="text-sm sm:text-[15px] text-[#4E5851] leading-relaxed">
                       {founder.bio}
                     </p>
                   </div>
@@ -129,14 +135,16 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Company Registry Strip */}
-          <div className="mt-16 pt-8 border-t border-[#141C17]/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#141C17]/65">
-            <span className="inline-flex items-center gap-2">
-              <Buildings size={16} className="text-[#0D6E42]" />
+          {/* Company Registry Pill Bar */}
+          <div className="mt-14 rounded-full bg-[#ECEFE8] px-6 py-4 flex flex-wrap items-center justify-between gap-4 font-mono-labels text-xs text-[#4E5851]">
+            <span className="inline-flex items-center gap-2 text-[#0B0F0C] font-medium">
+              <Buildings size={16} className="text-[#1A7A4A]" />
               {ABOUT_COPY.company}
             </span>
             <span>{ABOUT_COPY.meta.headquarters}</span>
-            <span>{ABOUT_COPY.meta.founded} · {ABOUT_COPY.meta.registration}</span>
+            <span>
+              {ABOUT_COPY.meta.founded} · {ABOUT_COPY.meta.registration}
+            </span>
           </div>
         </div>
       </main>

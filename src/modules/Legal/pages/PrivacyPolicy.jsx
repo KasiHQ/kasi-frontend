@@ -106,7 +106,7 @@ const PrivacyPolicy = () => (
       <p>
         <strong>To delete your data:</strong>
       </p>
-      <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600 dark:text-gray-300">
+      <ul className="list-disc pl-5 space-y-1 text-sm text-[#4E5851]">
         <li><strong>Option 1:</strong> Disconnect WhatsApp, Instagram, or Facebook directly inside the Kasi dashboard under <em>Settings &gt; Integrations</em>.</li>
         <li><strong>Option 2:</strong> Remove Kasi Link from your Meta account via <em>business.facebook.com &gt; Business Settings &gt; Business Integrations</em> or Facebook App Settings.</li>
         <li><strong>Option 3:</strong> Email <a className="font-semibold text-[#1A7A4A] hover:underline" href="mailto:support@usekasi.com">support@usekasi.com</a> with the subject line <strong>DELETE</strong> or <strong>Data Deletion Request</strong>.</li>

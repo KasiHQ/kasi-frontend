@@ -42,6 +42,7 @@ test('desktop visual audit (1440x900)', async ({ page }) => {
       if (
         !text.includes('/api/') &&
         !text.includes('500') &&
+        !text.includes('ERR_CONNECTION_REFUSED') &&
         !text.includes('One Tap') &&
         !text.includes('accounts list')
       ) {

@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Check, ShieldCheck, EnvelopeSimple as Mail, ArrowsClockwise as RefreshCw, CircleNotch as Loader2 } from '@phosphor-icons/react';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
+import { AuthBrandPanel } from '../components/AuthBrandPanel';
 
 const VerifyEmail = () => {
   const location = useLocation();
@@ -128,61 +129,14 @@ const VerifyEmail = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white flex selection:bg-emerald-500/10 selection:text-primary kasi-app">
-      
-      {/* LEFT PANEL: Deep Dark Green, fixed, hidden on mobile */}
-      <div className="hidden lg:flex lg:w-[45%] xl:w-[40%] bg-[#0F1F0F] text-white p-12 flex-col justify-between relative overflow-hidden select-none">
-        {/* Dot-grid texture */}
-        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-        
-        {/* Top: Logo */}
-        <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2 text-white font-sans text-xl font-bold tracking-tight">
-            <img src="/kasi.png" alt="Kasi" className="w-8 h-8 object-contain shrink-0 select-none" />
-            <span className="font-bold text-lg">Kasi</span>
-            <span className="text-[#D4F263] font-bold text-lg">AI</span>
-          </Link>
-        </div>
-
-        {/* Middle: Headline */}
-        <div className="space-y-8 relative z-10 my-auto">
-          <div className="space-y-4">
-            <h1 className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight">
-              Verify your identity.
-            </h1>
-            <p className="text-white/55 text-sm leading-relaxed">
-              To secure your business profile and deploy your 24/7 AI employee, we need to confirm your email. Enter the 6-digit code sent to your inbox.
-            </p>
-          </div>
-
-          {/* Feature list (3 items) */}
-          <div className="space-y-4">
-            {[
-              { title: "Secure Account Access", desc: "Verifying prevents unauthorized access to your billing and customers." },
-              { title: "Spam Prevention", desc: "Helps ensure our services remain safe and clear of malicious bots." },
-              { title: "Fast Activation", desc: "Verification code is immediate and takes less than a minute to complete." }
-            ].map((prop, i) => (
-              <div key={i} className="flex gap-3.5 items-start">
-                <div className="w-5 h-5 rounded-full bg-[#D4F263]/10 text-[#D4F263] flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={12} className="stroke-[3]" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-white">{prop.title}</h4>
-                  <p className="text-white/40 text-xs mt-0.5 leading-relaxed">{prop.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom: Footer */}
-        <div className="text-white/30 text-xs relative z-10">
-          © {new Date().getFullYear()} Kasi AI. All rights reserved.
-        </div>
-      </div>
+    <div className="min-h-screen bg-white flex selection:bg-[#DBF361] selection:text-[#0B0F0C]">
+      <AuthBrandPanel
+        headline="Verify your email."
+        subtitle="Enter the 6-digit code sent to your inbox to activate your Kasi workspace."
+      />
 
       {/* RIGHT PANEL: Form */}
-      <div className="flex-1 flex flex-col justify-center py-12 px-6 sm:px-16 lg:px-20 xl:px-24 bg-white relative">
+      <div className="flex-1 flex flex-col justify-center py-12 px-6 sm:px-16 lg:px-20 xl:px-24 bg-white relative kasi-app !bg-white">
         <div className="mx-auto w-full max-w-[400px] space-y-8">
           
           {/* Back button */}

@@ -1,27 +1,18 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ShieldCheck } from "@phosphor-icons/react";
 import { NewNav } from "../../Landing/components/home/NewNav";
+import { PartnerStrip } from "../../Landing/components/home/PartnerStrip";
 import { GlobalFooter } from "../../../components/common/GlobalFooter";
+import { Mascot } from "../../../components/Mascot";
 
-function ApplicationScreenshotSheet({ screenshot, screenshotAlt, screenshotCaption, badge }) {
+/**
+ * Frameless rounded product screenshot card (no fake browser chrome or URL bars).
+ */
+function CleanScreenshotStage({ screenshot, screenshotAlt, screenshotCaption }) {
   return (
     <div>
-      <div className="rounded-xl bg-white border border-[#141C17]/15 shadow-[0_4px_24px_-8px_rgba(20,28,23,0.12)] overflow-hidden">
-        <div className="px-4 py-2.5 bg-[#FAFAF7] border-b border-[#141C17]/10 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#141C17]/20" />
-            <span className="w-2 h-2 rounded-full bg-[#141C17]/20" />
-            <span className="w-2 h-2 rounded-full bg-[#0D6E42]/60" />
-          </div>
-          {badge && (
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141C17]/65">
-              {badge}
-            </span>
-          )}
-        </div>
-
-        <div className="max-h-[520px] overflow-hidden bg-[#F6F8F3]">
+      <div className="rounded-[34px] bg-[#ECEFE8] p-3.5 sm:p-6">
+        <div className="max-h-[540px] rounded-[22px] overflow-hidden bg-white shadow-[0_18px_48px_-16px_rgba(11,15,12,0.12)]">
           <img
             src={screenshot}
             alt={screenshotAlt}
@@ -32,13 +23,15 @@ function ApplicationScreenshotSheet({ screenshot, screenshotAlt, screenshotCapti
       </div>
 
       {screenshotCaption && (
-        <p className="mt-3 text-xs sm:text-sm text-[#141C17]/65 font-normal">
+        <p className="mt-3.5 px-2 text-xs sm:text-sm text-[#4E5851]">
           {screenshotCaption}
         </p>
       )}
     </div>
   );
 }
+
+const CONTROL_CARD_BGS = ["bg-[#E6F89C]", "bg-[#CCF4E8]", "bg-[#FDE1D3]"];
 
 export function FeaturePageTemplate({
   badge,
@@ -63,245 +56,191 @@ export function FeaturePageTemplate({
     document.title = `${badge || "Feature"} | Kasi`;
   }, [badge]);
 
-  const channels = [
-    { name: "WhatsApp", logo: "/logos/whatsapp.svg" },
-    { name: "Instagram", logo: "/logos/instagram.svg" },
-    { name: "Facebook Messenger", logo: "/logos/messenger.svg" },
-    { name: "Telegram", logo: "/logos/telegram.svg" },
-  ];
-
   return (
-    <div className="min-h-screen bg-[#F6F8F3] text-[#141C17] font-poppins selection:bg-[#DBF361] selection:text-[#141C17] overflow-x-hidden flex flex-col justify-between">
+    <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] font-bloop selection:bg-[#DBF361] selection:text-[#0B0F0C] overflow-x-clip flex flex-col justify-between">
       <NewNav />
 
-      <main className="flex-1 pt-32 sm:pt-40 pb-24">
+      <main className="flex-1 pt-32 sm:pt-40 pb-16">
         {layoutVariant === "split" ? (
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <div className="lg:col-span-6 text-left">
                 {badge && (
-                  <span className="font-mono text-xs font-semibold tracking-wider text-[#0D6E42] uppercase block mb-3">
+                  <span className="font-mono-labels text-xs uppercase tracking-wider text-[#4E5851] block mb-3">
                     {badge}
                   </span>
                 )}
 
-                <h1 className="font-display font-medium text-3xl sm:text-5xl lg:text-[52px] text-[#141C17] tracking-tight leading-[1.08]">
+                <h1 className="font-display font-normal text-3xl sm:text-5xl lg:text-[54px] text-[#0B0F0C] tracking-[-0.035em] leading-[1.05]">
                   {headlinePart1}{" "}
-                  <span className="text-[#0D6E42]">{highlightText}</span>{" "}
+                  <span className="text-[#1A7A4A]">{highlightText}</span>{" "}
                   {headlinePart2}
                 </h1>
 
-                <p className="mt-5 text-base sm:text-lg text-[#141C17]/80 font-normal leading-relaxed">
+                <p className="mt-5 text-base sm:text-lg text-[#4E5851] leading-relaxed">
                   {sub}
                 </p>
 
-                <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                  <Link
-                    to="/signup"
-                    className="px-7 py-3.5 rounded-xl bg-[#0D6E42] text-white font-semibold text-sm sm:text-base hover:bg-[#0A5835] transition-colors text-center"
-                  >
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link to="/signup" className="pill-btn-dark px-7 py-3.5 text-[15px]">
                     Start free
                   </Link>
-                  <Link
-                    to="/how-it-works"
-                    className="px-6 py-3.5 rounded-xl bg-white text-[#141C17] font-semibold text-sm sm:text-base border border-[#141C17]/18 hover:border-[#141C17]/40 transition-colors text-center"
-                  >
+                  <Link to="/how-it-works" className="pill-btn-pale px-6 py-3.5 text-[15px]">
                     See how it works
                   </Link>
                 </div>
               </div>
 
               <div className="lg:col-span-6">
-                <ApplicationScreenshotSheet
+                <CleanScreenshotStage
                   screenshot={screenshot}
                   screenshotAlt={screenshotAlt}
                   screenshotCaption={screenshotCaption}
-                  badge={badge}
                 />
               </div>
             </div>
           </div>
         ) : (
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-12 border-b border-[#141C17]/12">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-10">
               <div className="lg:col-span-7">
                 {badge && (
-                  <span className="font-mono text-xs font-semibold tracking-wider text-[#0D6E42] uppercase block mb-3">
+                  <span className="font-mono-labels text-xs uppercase tracking-wider text-[#4E5851] block mb-3">
                     {badge}
                   </span>
                 )}
-                <h1 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-[#141C17] tracking-tight leading-[1.08]">
+                <h1 className="font-display font-normal text-3xl sm:text-5xl lg:text-[56px] text-[#0B0F0C] tracking-[-0.035em] leading-[1.05]">
                   {headlinePart1}{" "}
-                  <span className="text-[#0D6E42]">{highlightText}</span>{" "}
+                  <span className="text-[#1A7A4A]">{highlightText}</span>{" "}
                   {headlinePart2}
                 </h1>
               </div>
 
               <div className="lg:col-span-5">
-                <p className="text-base sm:text-lg text-[#141C17]/80 font-normal leading-relaxed">
+                <p className="text-base sm:text-lg text-[#4E5851] leading-relaxed">
                   {sub}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link
-                    to="/signup"
-                    className="px-6 py-3 rounded-xl bg-[#0D6E42] text-white font-semibold text-sm hover:bg-[#0A5835] transition-colors"
-                  >
+                  <Link to="/signup" className="pill-btn-dark px-7 py-3 text-sm">
                     Start free
                   </Link>
-                  <Link
-                    to="/how-it-works"
-                    className="px-6 py-3 rounded-xl bg-white text-[#141C17] font-semibold text-sm border border-[#141C17]/18 hover:border-[#141C17]/40 transition-colors"
-                  >
+                  <Link to="/how-it-works" className="pill-btn-pale px-6 py-3 text-sm">
                     See how it works
                   </Link>
                 </div>
               </div>
             </div>
 
-            <div className="mt-12">
-              <ApplicationScreenshotSheet
+            <div className="mt-6">
+              <CleanScreenshotStage
                 screenshot={screenshot}
                 screenshotAlt={screenshotAlt}
                 screenshotCaption={screenshotCaption}
-                badge={badge}
               />
             </div>
           </div>
         )}
 
-        {/* Operational Problem Band */}
+        {/* Pastel Problem Callout Card */}
         {problemHeading && (
-          <div className="mt-20 sm:mt-24 py-16 sm:py-20 bg-[#0D6E42] text-white selection:bg-[#DBF361] selection:text-[#141C17]">
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <h2 className="lg:col-span-6 font-display font-medium text-2xl sm:text-4xl tracking-tight leading-[1.12]">
+          <div className="mt-16 sm:mt-22 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-[36px] bg-[#CCF4E8] p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
+              <h2 className="lg:col-span-6 font-display font-normal text-2xl sm:text-4xl text-[#0B0F0C] tracking-[-0.03em] leading-[1.1]">
                 {problemHeading}
               </h2>
-              <p className="lg:col-span-6 text-base sm:text-lg text-white/88 font-normal leading-relaxed border-l-2 border-[#DBF361] pl-5">
+              <p className="lg:col-span-6 text-base sm:text-[17px] text-[#0B0F0C]/80 leading-relaxed">
                 {problemBody}
               </p>
             </div>
           </div>
         )}
 
-        {/* Concrete 4-Step Sequence */}
+        {/* 4-Step Sequence Cards */}
         {moves.length > 0 && (
-          <div className="mt-20 sm:mt-24 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-display font-medium text-3xl sm:text-4xl text-[#141C17] tracking-tight mb-10">
+          <div className="mt-18 sm:mt-24 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="font-display font-normal text-3xl sm:text-4xl text-[#0B0F0C] tracking-[-0.03em] mb-8 sm:mb-10">
               {movesTitle}
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#141C17]/15">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {moves.map((move, idx) => (
                 <div
                   key={idx}
-                  className="bg-white p-6 sm:p-8 border-r border-b border-[#141C17]/15 flex flex-col justify-between"
+                  className="bg-white rounded-[30px] p-7 sm:p-8 shadow-[0_8px_28px_-14px_rgba(11,15,12,0.06)]"
                 >
-                  <div>
-                    <span className="font-mono text-xs font-semibold text-[#0D6E42] block mb-3">
-                      0{idx + 1}
-                    </span>
-                    <h3 className="font-display font-medium text-xl text-[#141C17] tracking-tight mb-2">
-                      {move.title}
-                    </h3>
-                    <p className="text-sm text-[#141C17]/75 font-normal leading-relaxed">
-                      {move.desc}
-                    </p>
-                  </div>
+                  <span className="font-mono-labels text-xs text-[#1A7A4A] font-semibold block mb-3">
+                    STEP 0{idx + 1}
+                  </span>
+                  <h3 className="font-display font-medium text-xl sm:text-2xl text-[#0B0F0C] tracking-[-0.02em] mb-2">
+                    {move.title}
+                  </h3>
+                  <p className="text-sm sm:text-[15px] text-[#4E5851] leading-relaxed">
+                    {move.desc}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Controls Ledger */}
+        {/* Pastel Trio Controls */}
         {controls.length > 0 && (
-          <div className="mt-20 sm:mt-24 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-display font-medium text-3xl sm:text-4xl text-[#141C17] tracking-tight mb-10">
+          <div className="mt-18 sm:mt-24 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="font-display font-normal text-3xl sm:text-4xl text-[#0B0F0C] tracking-[-0.03em] mb-8 sm:mb-10">
               {controlsTitle}
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {controls.map((item, idx) => {
-                const controlLogos = [
-                  <img key="c1" src="/logos/paystack.svg" alt="Paystack" className="h-4 w-auto object-contain" />,
-                  <img key="c2" src="/logos/meta.svg" alt="Meta" className="h-4 w-auto object-contain" />,
-                  <img key="c3" src="/logos/openai.svg" alt="OpenAI" className="h-4 w-auto object-contain" />,
-                ];
-
-                return (
-                  <div
-                    key={idx}
-                    className="bg-white rounded-xl p-6 border border-[#141C17]/12"
-                  >
-                    <div className="h-9 px-2.5 rounded-lg bg-[#F6F8F3] border border-[#141C17]/10 inline-flex items-center justify-center mb-4">
-                      {controlLogos[idx] || (
-                        <ShieldCheck size={20} weight="regular" className="text-[#0D6E42]" />
-                      )}
-                    </div>
-                    <h3 className="font-display font-medium text-lg text-[#141C17] tracking-tight mb-1.5">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-[#141C17]/75 font-normal leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Supported Channels Strip */}
-        <div className="mt-20 py-10 border-y border-[#141C17]/12 bg-white">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0D6E42]">
-                SUPPORTED CHANNELS
-              </span>
-              <p className="font-display font-medium text-lg text-[#141C17] mt-1">
-                Same stock count and pricing rules across every connected inbox.
-              </p>
-            </div>
-
-            <div className="flex items-center flex-wrap gap-3">
-              {channels.map((chan) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {controls.map((item, idx) => (
                 <div
-                  key={chan.name}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F6F8F3] border border-[#141C17]/12"
+                  key={idx}
+                  className={`${
+                    CONTROL_CARD_BGS[idx % CONTROL_CARD_BGS.length]
+                  } rounded-[32px] p-7 sm:p-8`}
                 >
-                  <img src={chan.logo} alt={chan.name} className="w-4 h-4 object-contain" />
-                  <span className="text-xs font-medium text-[#141C17]/85">{chan.name}</span>
+                  <span className="font-mono-labels text-[11px] uppercase tracking-wider text-[#0B0F0C]/60 block mb-4">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="font-display font-medium text-xl text-[#0B0F0C] tracking-[-0.02em] mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm sm:text-[15px] text-[#0B0F0C]/78 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
+        )}
+
+        {/* Official Partner Marquee */}
+        <div className="mt-12">
+          <PartnerStrip />
         </div>
 
-        {/* Closing Band */}
-        <div className="mt-20 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#141C17] text-white rounded-2xl p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7">
-              <h2 className="font-display font-medium text-3xl sm:text-4xl text-white tracking-tight leading-[1.12]">
+        {/* Closing Card with Mascot */}
+        <div className="mt-12 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-[38px] bg-white p-8 sm:p-14 shadow-[0_18px_50px_-18px_rgba(11,15,12,0.08)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8">
+              <h2 className="font-display font-normal text-3xl sm:text-4xl text-[#0B0F0C] tracking-[-0.03em] leading-[1.08]">
                 {ctaHeading || "Put Kasi on your shop counter."}
               </h2>
-              <p className="mt-3 text-base text-white/80 font-normal max-w-xl">
-                {ctaSub || "Link your WhatsApp or Instagram account, add your price list, and take your first order today."}
+              <p className="mt-3 text-base text-[#4E5851] max-w-xl">
+                {ctaSub ||
+                  "Link your WhatsApp or Instagram account, add your price list, and take your first order today."}
               </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link to="/signup" className="pill-btn-dark px-7 py-3.5 text-sm">
+                  Start free
+                </Link>
+                <Link to="/pricing" className="pill-btn-pale px-7 py-3.5 text-sm">
+                  View pricing
+                </Link>
+              </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:justify-end items-stretch sm:items-center gap-3.5">
-              <Link
-                to="/signup"
-                className="px-7 py-3.5 rounded-xl bg-[#DBF361] text-[#141C17] font-semibold text-sm sm:text-base hover:brightness-98 transition-all text-center"
-              >
-                Start free
-              </Link>
-              <Link
-                to="/pricing"
-                className="px-7 py-3.5 rounded-xl bg-transparent text-white font-semibold text-sm sm:text-base border border-white/25 hover:bg-white/10 transition-colors text-center"
-              >
-                View pricing
-              </Link>
+            <div className="lg:col-span-4 flex justify-center lg:justify-end">
+              <Mascot pose="pointing" size={168} alt="Kasi mascot" />
             </div>
           </div>
         </div>

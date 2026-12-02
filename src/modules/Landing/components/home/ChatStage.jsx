@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Check } from "@phosphor-icons/react";
 import { CHANNEL_THEMES, CHANNEL_SEQUENCE } from "./channel-themes";
 import { CHAT_SCRIPTS } from "./chat-scripts";
 import KasiLogo from "../../../../components/common/KasiLogo";
@@ -22,28 +23,44 @@ function ReplyCounter({ seconds }) {
   return <span>{val}S</span>;
 }
 
-function TypingBubble({ isKasi, bubbleColor }) {
+function TypingBubble({ isKasi }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 6, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.2 }}
-      className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-[16px] shadow-sm ${
-        isKasi ? "self-end mr-6" : "self-start ml-7"
+      className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full ${
+        isKasi
+          ? "self-end bg-[#0B0F0C] text-white"
+          : "self-start bg-[#F1F3EE] text-[#0B0F0C]"
       }`}
-      style={{
-        background: isKasi && bubbleColor ? bubbleColor : "#FFFFFF",
-      }}
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-[#141C17]/40 animate-bounce [animation-delay:-0.3s]" />
-      <span className="w-1.5 h-1.5 rounded-full bg-[#141C17]/40 animate-bounce [animation-delay:-0.15s]" />
-      <span className="w-1.5 h-1.5 rounded-full bg-[#141C17]/40 animate-bounce" />
+      <span
+        className={`w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:-0.3s] ${
+          isKasi ? "bg-[#DBF361]" : "bg-[#0B0F0C]/40"
+        }`}
+      />
+      <span
+        className={`w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:-0.15s] ${
+          isKasi ? "bg-[#DBF361]" : "bg-[#0B0F0C]/40"
+        }`}
+      />
+      <span
+        className={`w-1.5 h-1.5 rounded-full animate-bounce ${
+          isKasi ? "bg-[#DBF361]" : "bg-[#0B0F0C]/40"
+        }`}
+      />
     </motion.div>
   );
 }
 
-export function ChatStage({ activeChannel, onChannelChange, isPausedExternal = false }) {
+export function ChatStage({
+  activeChannel,
+  onChannelChange,
+  isPausedExternal = false,
+  compact = false,
+}) {
   const shouldReduceMotion = useReducedMotion();
   const theme = CHANNEL_THEMES[activeChannel];
   const script = CHAT_SCRIPTS[activeChannel];
@@ -55,29 +72,22 @@ export function ChatStage({ activeChannel, onChannelChange, isPausedExternal = f
   const isPaused = isHovered || isPausedExternal;
 
   useEffect(() => {
-    if (shouldReduceMotion) {
-      setTimelineStep(9);
-      setProgress(100);
-      return;
-    }
-
-    setTimelineStep(0);
-    setProgress(0);
+    if (shouldReduceMotion) return;
 
     const stepSchedule = [
       { step: 0, delay: 0 },
-      { step: 1, delay: 600 },
-      { step: 2, delay: 1500 },
-      { step: 3, delay: 3400 },
-      { step: 4, delay: 4600 },
-      { step: 5, delay: 7000 },
-      { step: 6, delay: 8000 },
-      { step: 7, delay: 9400 },
-      { step: 8, delay: 10400 },
-      { step: 9, delay: 11000 },
+      { step: 1, delay: 500 },
+      { step: 2, delay: 1300 },
+      { step: 3, delay: 3000 },
+      { step: 4, delay: 4100 },
+      { step: 5, delay: 6300 },
+      { step: 6, delay: 7300 },
+      { step: 7, delay: 8600 },
+      { step: 8, delay: 9600 },
+      { step: 9, delay: 10300 },
     ];
 
-    const cycleDuration = 13000;
+    const cycleDuration = 12800;
     let elapsed = 0;
     const intervalMs = 50;
 
@@ -124,77 +134,101 @@ export function ChatStage({ activeChannel, onChannelChange, isPausedExternal = f
 
   return (
     <div
-      className="relative w-full max-w-[440px] mx-auto select-none"
+      className="relative w-full max-w-[390px] select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onFocus={() => setIsHovered(true)}
       onBlur={() => setIsHovered(false)}
     >
-      {/* WhatsApp Lime glow */}
-      <div
-        className={`absolute -inset-6 sm:-inset-10 rounded-full bg-[#DBF361]/25 blur-[72px] -z-10 transition-opacity duration-700 pointer-events-none ${
-          theme.hasLimeGlow ? "opacity-100" : "opacity-0"
-        }`}
-      />
-
       <div className="sr-only" aria-live="polite">
         Example exchange on {theme.name}: Customer asks about availability; Kasi replies
         and confirms payment and delivery automatically.
       </div>
 
+      {/* Crisp Bloop-style White Rounded Card */}
       <div
         aria-hidden="true"
-        className="relative h-[480px] sm:h-[500px] flex flex-col justify-end overflow-hidden pb-2 px-1 mask-chat-top"
+        className={`rounded-[30px] bg-white p-4 sm:p-5 shadow-[0_24px_60px_-15px_rgba(11,15,12,0.12)] flex flex-col justify-between ${
+          compact ? "min-h-[370px]" : "min-h-[395px] sm:min-h-[415px]"
+        }`}
       >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeChannel}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
-            exit={
-              shouldReduceMotion
-                ? undefined
-                : { opacity: 0, y: -20, filter: "blur(4px)", transition: { duration: 0.35 } }
-            }
-            transition={{ duration: 0.4 }}
-            className="flex flex-col gap-3 w-full"
-          >
-            {/* Context Pill - high contrast WCAG AA */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.3 }}
-              className="self-center mb-1"
-            >
-              <div className="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full border border-[#141C17]/15 shadow-xs">
-                <span
-                  className="w-2 h-2 rounded-full animate-ping"
-                  style={{ backgroundColor: theme.pillDot }}
-                />
-                <span className="font-mono-labels text-[11px] font-semibold tracking-wider text-[#141C17] uppercase">
-                  {script.contextPill}
-                </span>
-              </div>
-            </motion.div>
+        {/* Top Context Strip + Channel Pills */}
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#0B0F0C]/[0.06]">
+          <div className="inline-flex items-center gap-1.5">
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: theme.pillDot }}
+            />
+            <span className="font-mono-labels text-[10px] font-medium tracking-wider text-[#4E5851] uppercase truncate max-w-[175px]">
+              {script.contextPill}
+            </span>
+          </div>
 
-            {/* Message Stack */}
-            <div className="flex flex-col gap-2.5 w-full">
+          <div className="flex items-center gap-1">
+            {CHANNEL_SEQUENCE.map((cId) => {
+              const cTheme = CHANNEL_THEMES[cId];
+              const isActive = cId === activeChannel;
+              return (
+                <button
+                  key={cId}
+                  type="button"
+                  onClick={() => onChannelChange(cId)}
+                  aria-label={`Switch demo to ${cTheme.name}`}
+                  className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-[#ECEFE8] text-[#0B0F0C]"
+                      : "text-[#4E5851] hover:bg-[#F4F6F1]"
+                  }`}
+                >
+                  <img
+                    src={cTheme.iconPath}
+                    alt=""
+                    className="w-3.5 h-3.5 object-contain"
+                  />
+                  <span className="hidden sm:inline">{cTheme.name}</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-black/8 rounded-full overflow-hidden">
+                      <span
+                        className="block h-full transition-all ease-linear"
+                        style={{
+                          width: `${shouldReduceMotion ? 100 : progress}%`,
+                          backgroundColor: cTheme.pillDot,
+                        }}
+                      />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Animated Conversation Stack */}
+        <div className="flex-1 flex flex-col justify-end pt-3 overflow-hidden">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeChannel}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                shouldReduceMotion
+                  ? undefined
+                  : { opacity: 0, y: -12, transition: { duration: 0.25 } }
+              }
+              transition={{ duration: 0.3 }}
+              className="flex flex-col gap-2.5 w-full"
+            >
+              {/* Msg 1: Customer */}
               {messagesToShow.length >= 1 && (
                 <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-start max-w-[85%]"
+                  className="flex flex-col items-start max-w-[88%]"
                 >
-                  <div className="flex items-end gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#E6D7CB] text-[#6B4C35] font-mono-labels text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs">
-                      {script.customerInitial}
-                    </div>
-                    <div className="bg-white text-[#141C17] text-[13.5px] leading-relaxed px-4 py-2.5 rounded-[18px] rounded-bl-sm shadow-sm border border-black/[0.04]">
-                      {script.messages[0].text}
-                    </div>
+                  <div className="bg-[#F2F4EF] text-[#0B0F0C] text-[12.5px] leading-snug px-3.5 py-2.5 rounded-[18px] rounded-bl-xs">
+                    {script.messages[0].text}
                   </div>
-                  <span className="font-mono-labels text-[10px] text-[#141C17]/60 mt-1 ml-8 uppercase tracking-wider">
+                  <span className="font-mono-labels text-[9.5px] text-[#4E5851] mt-1 pl-1 uppercase">
                     {script.messages[0].label}
                   </span>
                 </motion.div>
@@ -202,78 +236,62 @@ export function ChatStage({ activeChannel, onChannelChange, isPausedExternal = f
 
               {showCustomerTyping1 && <TypingBubble isKasi={false} />}
 
+              {/* Msg 2: Kasi Step Check + Reply */}
               {messagesToShow.length >= 2 && (
                 <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-end self-end max-w-[85%]"
+                  className="flex flex-col items-end self-end max-w-[90%]"
                 >
-                  <div className="flex items-end gap-2 flex-row-reverse">
-                    <KasiLogo variant="avatar" size={24} />
-                    <div
-                      style={{ background: theme.kasiBubble }}
-                      className="text-[#141C17] text-[13.5px] leading-relaxed px-4 py-2.5 rounded-[18px] rounded-br-sm shadow-sm border border-black/[0.04]"
-                    >
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F6F1] text-[10.5px] font-mono-labels text-[#4E5851] mb-1.5">
+                    <Check size={11} weight="bold" className="text-[#1A7A4A]" />
+                    <span>
+                      REPLIED IN{" "}
+                      {shouldReduceMotion ? (
+                        `${script.messages[1].replyTimeSec}S`
+                      ) : (
+                        <ReplyCounter seconds={script.messages[1].replyTimeSec || 3} />
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex items-end gap-1.5 flex-row-reverse">
+                    <KasiLogo variant="avatar" size={20} />
+                    <div className="bg-[#ECEFE8] text-[#0B0F0C] text-[12.5px] leading-snug px-3.5 py-2.5 rounded-[18px] rounded-br-xs">
                       {script.messages[1].text}
                     </div>
                   </div>
-                  <span className="font-mono-labels text-[10px] text-[#141C17]/50 mt-1 mr-8 uppercase tracking-wider">
-                    KASI · {theme.name.toUpperCase()} · REPLIED IN{" "}
-                    {shouldReduceMotion ? (
-                      `${script.messages[1].replyTimeSec}S`
-                    ) : (
-                      <ReplyCounter seconds={script.messages[1].replyTimeSec || 3} />
-                    )}
-                  </span>
                 </motion.div>
               )}
 
-              {showKasiTyping1 && (
-                <TypingBubble isKasi={true} bubbleColor={theme.kasiBubble} />
-              )}
+              {showKasiTyping1 && <TypingBubble isKasi={true} />}
 
+              {/* Msg 3: Customer Negotiation / Address */}
               {messagesToShow.length >= 3 && (
                 <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-start max-w-[85%]"
+                  className="flex flex-col items-start max-w-[88%]"
                 >
-                  <div className="flex items-end gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#E6D7CB] text-[#6B4C35] font-mono-labels text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs">
-                      {script.customerInitial}
-                    </div>
-                    <div className="bg-white text-[#141C17] text-[13.5px] leading-relaxed px-4 py-2.5 rounded-[18px] rounded-bl-sm shadow-sm border border-black/[0.04]">
-                      {script.messages[2].text}
-                    </div>
+                  <div className="bg-[#F2F4EF] text-[#0B0F0C] text-[12.5px] leading-snug px-3.5 py-2.5 rounded-[18px] rounded-bl-xs">
+                    {script.messages[2].text}
                   </div>
-                  <span className="font-mono-labels text-[10px] text-[#141C17]/50 mt-1 ml-8 uppercase tracking-wider">
-                    {script.messages[2].label}
-                  </span>
                 </motion.div>
               )}
 
               {showCustomerTyping2 && <TypingBubble isKasi={false} />}
 
+              {/* Msg 4: Kasi Final Close in Bloop Dark Bubble */}
               {messagesToShow.length >= 4 && (
                 <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-end self-end max-w-[85%]"
+                  className="flex flex-col items-end self-end max-w-[90%]"
                 >
-                  <div className="flex items-end gap-2 flex-row-reverse">
-                    <KasiLogo variant="avatar" size={24} />
-                    <div
-                      style={{ background: theme.kasiBubble }}
-                      className="text-[#141C17] text-[13.5px] leading-relaxed px-4 py-2.5 rounded-[18px] rounded-br-sm shadow-sm border border-black/[0.04]"
-                    >
-                      {script.messages[3].text}
-                    </div>
+                  <div className="bg-[#0B0F0C] text-white text-[12.5px] leading-snug px-3.5 py-2.5 rounded-[18px] rounded-br-xs">
+                    {script.messages[3].text}
                   </div>
-                  <span className="font-mono-labels text-[10px] text-[#141C17]/50 mt-1 mr-8 uppercase tracking-wider">
-                    KASI · {theme.name.toUpperCase()} · REPLIED IN{" "}
+                  <span className="font-mono-labels text-[9.5px] text-[#4E5851] mt-1 pr-1 uppercase">
+                    KASI · {theme.name.toUpperCase()} ·{" "}
                     {shouldReduceMotion ? (
                       `${script.messages[3].replyTimeSec}S`
                     ) : (
@@ -283,119 +301,45 @@ export function ChatStage({ activeChannel, onChannelChange, isPausedExternal = f
                 </motion.div>
               )}
 
-              {showKasiTyping2 && (
-                <TypingBubble isKasi={true} bubbleColor={theme.kasiBubble} />
-              )}
+              {showKasiTyping2 && <TypingBubble isKasi={true} />}
 
+              {/* Order Paid Confirmation Pill Card */}
               {showOrderCard && (
                 <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.96 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
-                  className="relative mt-1 bg-white rounded-[18px] p-3.5 border border-black/10 shadow-md max-w-[370px] self-center w-full"
+                  className="mt-1 rounded-[20px] bg-[#F4F6F1] p-3 flex items-center justify-between gap-2"
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="font-mono-labels text-[10px] font-semibold text-[#141C17]/40 tracking-wider">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono-labels text-[10px] text-[#4E5851]">
                         {script.orderCard.orderNumber}
                       </span>
-                      <h4 className="font-poppins font-semibold text-[#141C17] text-[13.5px] mt-0.5">
+                      <span className="text-[12px] font-semibold text-[#0B0F0C] truncate">
                         {script.orderCard.title}
-                      </h4>
-                      <p className="font-poppins text-[11px] text-[#141C17]/65 mt-0.5">
-                        {script.orderCard.subtitle}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-poppins font-bold text-[15px] text-[#141C17]">
-                        {script.orderCard.amount}
                       </span>
                     </div>
+                    <p className="text-[11px] text-[#4E5851] truncate mt-0.5">
+                      {script.orderCard.subtitle}
+                    </p>
                   </div>
 
-                  <div className="relative mt-2 pt-2 border-t border-black/5 flex items-center justify-between">
-                    <span className="font-mono-labels text-[9.5px] text-[#141C17]/50 tracking-wider uppercase">
-                      {script.orderCard.footerLabel}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono-labels font-semibold text-xs text-[#0B0F0C]">
+                      {script.orderCard.amount}
                     </span>
-
-                    <div className="relative">
-                      <motion.div
-                        initial={
-                          shouldReduceMotion
-                            ? false
-                            : { scale: 1.6, opacity: 0, rotate: -8 }
-                        }
-                        animate={
-                          shouldReduceMotion
-                            ? { scale: 1, opacity: 1, rotate: -8 }
-                            : { scale: [1.6, 0.94, 1], opacity: 1, rotate: -8 }
-                        }
-                        transition={{
-                          duration: 0.4,
-                          times: [0, 0.75, 1],
-                          ease: "easeOut",
-                        }}
-                        className="px-2.5 py-0.5 rounded-[4px] border-2 border-[#0D6E42] bg-[#0D6E42]/5 text-[#0D6E42] font-mono-labels text-[11px] font-extrabold tracking-wider shadow-xs"
-                      >
-                        {script.orderCard.stampText}
-                      </motion.div>
-
-                      {!shouldReduceMotion && (
-                        <motion.div
-                          initial={{ scale: 0.8, opacity: 0.8 }}
-                          animate={{ scale: 1.5, opacity: 0 }}
-                          transition={{ duration: 0.6, delay: 0.15 }}
-                          className="absolute inset-0 rounded-[4px] border border-[#0D6E42] pointer-events-none"
-                        />
-                      )}
-                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#DBF361] text-[#0B0F0C] font-mono-labels text-[10px] font-semibold">
+                      {script.orderCard.stampText}
+                    </span>
                   </div>
                 </motion.div>
               )}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Channel Switcher Pills */}
-      <div className="mt-4 flex items-center justify-center gap-2">
-        {CHANNEL_SEQUENCE.map((cId) => {
-          const cTheme = CHANNEL_THEMES[cId];
-          const isActive = cId === activeChannel;
-
-          return (
-            <button
-              key={cId}
-              type="button"
-              onClick={() => onChannelChange(cId)}
-              className={`relative flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono-labels font-medium transition-all ${
-                isActive
-                  ? "bg-white text-[#141C17] shadow-sm border border-black/15 ring-1 ring-black/5"
-                  : "bg-[#F6F8F3]/80 text-[#141C17]/60 hover:text-[#141C17] hover:bg-white/60 border border-black/5"
-              }`}
-            >
-              <img
-                src={cTheme.iconPath}
-                alt=""
-                className="w-3.5 h-3.5 object-contain"
-              />
-              <span>{cTheme.name}</span>
-
-              {isActive && (
-                <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-black/10 rounded-full overflow-hidden">
-                  <span
-                    className="block h-full transition-all ease-linear"
-                    style={{
-                      width: `${progress}%`,
-                      backgroundColor: cTheme.pillDot,
-                    }}
-                  />
-                </span>
-              )}
-            </button>
-          );
-        })}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );
 }
+
+export default ChatStage;
