@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Play, CheckCircle, Lightning } from "@phosphor-icons/react";
+import { Play } from "@phosphor-icons/react";
 import { RotatingChannelHeadline } from "./RotatingChannelHeadline";
 import { ChatStage } from "./ChatStage";
 import { PartnerStrip } from "./PartnerStrip";
@@ -40,12 +40,12 @@ export function NewHero() {
   return (
     <section
       ref={heroRef}
-      className={`relative pt-28 sm:pt-34 lg:pt-38 pb-8 overflow-x-clip bg-[#F4F6F1] ${
+      className={`relative pt-28 sm:pt-34 lg:pt-36 pb-8 overflow-x-clip bg-[#F4F6F1] ${
         isPaused ? "is-paused" : ""
       }`}
     >
       <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-center">
           {/* LEFT COLUMN: Minimal Airy Copy (5 cols) */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
@@ -88,99 +88,43 @@ export function NewHero() {
             </p>
           </motion.div>
 
-          {/* RIGHT COLUMN: Mascot in Soft Pastel Glow + Floating Dark Chips + Overlapping ChatStage (7 cols) */}
-          <div className="lg:col-span-7 relative flex flex-col lg:block items-center min-h-[480px] sm:min-h-[540px] lg:min-h-[575px]">
+          {/* RIGHT COLUMN: Mascot in Soft Pastel Glow + Tall Phone-Proportioned Live ChatStage (7 cols) */}
+          <div className="lg:col-span-7 relative flex flex-col sm:flex-row items-center justify-center lg:justify-end gap-4 lg:gap-0 min-h-[480px] sm:min-h-[545px]">
             {/* Soft radial lime-to-mint pastel glow behind mascot */}
             <div
               aria-hidden="true"
-              className="absolute top-2 left-1/2 lg:left-[30%] -translate-x-1/2 w-[320px] h-[320px] sm:w-[440px] sm:h-[440px] rounded-full pointer-events-none"
+              className="absolute top-1/2 left-1/2 sm:left-[28%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[440px] sm:h-[440px] rounded-full pointer-events-none"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(219,243,97,0.48) 0%, rgba(188,242,226,0.52) 44%, rgba(244,246,241,0) 74%)",
+                  "radial-gradient(circle, rgba(219,243,97,0.48) 0%, rgba(188,242,226,0.52) 45%, rgba(244,246,241,0) 75%)",
                 filter: "blur(26px)",
               }}
             />
 
-            {/* Floating Dark Status Chip 1 (Top Right of Mascot) */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.88, y: 14 }}
-              animate={
-                shouldReduceMotion
-                  ? { opacity: 1, scale: 1, y: 0 }
-                  : { opacity: 1, scale: 1, y: [0, -6, 0] }
-              }
-              transition={{
-                opacity: { duration: 0.45, delay: 0.2 },
-                scale: { type: "spring", stiffness: 280, damping: 20, delay: 0.2 },
-                y: { duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 0.4 },
-              }}
-              className="relative lg:absolute lg:top-2 lg:right-6 z-20 mb-3 lg:mb-0 self-end sm:self-center inline-flex items-center gap-3 rounded-full bg-[#0B0F0C] text-white p-2 pr-5 shadow-[0_18px_40px_-10px_rgba(11,15,12,0.25)]"
-            >
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#DBF361] to-[#9BE8C5] text-[#0B0F0C] flex items-center justify-center shrink-0">
-                <CheckCircle size={18} weight="bold" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-[13px] font-medium text-white">
-                  Payment received · ₦18,500
-                </div>
-                <div className="text-[11px] text-white/60">
-                  just now · Paystack verified
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Floating Dark Status Chip 2 (Upper Left of Mascot) */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.88, y: 14 }}
-              animate={
-                shouldReduceMotion
-                  ? { opacity: 1, scale: 1, y: 0 }
-                  : { opacity: 1, scale: 1, y: [0, 5, 0] }
-              }
-              transition={{
-                opacity: { duration: 0.45, delay: 0.35 },
-                scale: { type: "spring", stiffness: 280, damping: 20, delay: 0.35 },
-                y: { duration: 5.4, repeat: Infinity, ease: "easeInOut", delay: 0.9 },
-              }}
-              className="relative lg:absolute lg:top-[58px] lg:left-[8%] z-20 mb-2 lg:mb-0 self-start sm:self-center inline-flex items-center gap-3 rounded-full bg-[#0B0F0C] text-white p-2 pr-5 shadow-[0_18px_40px_-10px_rgba(11,15,12,0.25)]"
-            >
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#DBF361] to-[#9BE8C5] text-[#0B0F0C] flex items-center justify-center shrink-0">
-                <Lightning size={17} weight="fill" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-[13px] font-medium text-white">Replied in 3s</div>
-                <div className="text-[11px] text-white/60">
-                  negotiated inside your floor
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Main 3D Animated Kasi Mascot */}
-            <div className="relative lg:absolute lg:left-[4%] lg:bottom-6 z-10 my-2 lg:my-0">
+            {/* Main 3D Animated Kasi Mascot tucked cleanly beside the tall phone chat */}
+            <div className="relative lg:mr-[-36px] lg:self-end lg:mb-6 z-20 shrink-0">
               <Mascot
                 pose="idle"
-                size={330}
+                size={340}
                 waveOnMount
                 alt="Kasi 3D mascot"
-                className="w-[240px] h-[240px] sm:w-[290px] sm:h-[290px] lg:w-[335px] lg:h-[335px]"
+                className="w-[240px] h-[240px] sm:w-[285px] sm:h-[285px] lg:w-[340px] lg:h-[340px]"
               />
             </div>
 
-            {/* Overlapping Bottom-Right Live Chat Card (Preserved ChatStage) */}
+            {/* Tall Phone-Like Chat Card */}
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative lg:absolute lg:right-0 lg:bottom-0 z-30 w-full lg:w-auto flex justify-center lg:justify-end mt-2 lg:mt-0 pointer-events-none"
+              transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-30 w-full max-w-[368px] shrink-0"
             >
-              <div className="w-full max-w-[390px] pointer-events-auto">
-                <ChatStage
-                  activeChannel={activeChannel}
-                  onChannelChange={setActiveChannel}
-                  isPausedExternal={isPaused}
-                  compact
-                />
-              </div>
+              <ChatStage
+                activeChannel={activeChannel}
+                onChannelChange={setActiveChannel}
+                isPausedExternal={isPaused}
+                compact
+              />
             </motion.div>
           </div>
         </div>

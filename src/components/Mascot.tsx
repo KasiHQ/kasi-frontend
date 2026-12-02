@@ -476,19 +476,19 @@ export function Mascot({
     }
 
     if (isHovered) {
-      // Tactile fluffy shiver on hover: rapid micro-tremble + fluff puff anchored at the feet!
+      // Smooth elastic lift + joyful tilt & squishy spring bloom (no jittery shiver)
       return peek
         ? {
-            y: -10,
-            rotate: [0, -2.6, 2.6, -2.2, 2.2, -1.6, 1.6, -0.9, 0.9, 0],
-            scaleX: [1, 1.032, 0.978, 1.024, 0.986, 1],
-            scaleY: [1, 0.976, 1.026, 0.986, 1.012, 1],
+            y: -14,
+            rotate: -4,
+            scaleX: 1.04,
+            scaleY: 1.04,
           }
         : {
-            y: -4,
-            rotate: [0, -2.8, 2.8, -2.4, 2.4, -1.8, 1.8, -1.0, 1.0, 0],
-            scaleX: [1, 1.035, 0.975, 1.026, 0.984, 1],
-            scaleY: [1, 0.974, 1.028, 0.984, 1.014, 1],
+            y: -12,
+            rotate: [0, -3.5, 2.5, 0],
+            scaleX: 1.045,
+            scaleY: 1.045,
           };
     }
 
@@ -533,10 +533,10 @@ export function Mascot({
     if (clickBurst) return { duration: 0.52, ease: [0.22, 1, 0.36, 1] };
     if (isHovered) {
       return {
-        rotate: { duration: 0.48, repeat: Infinity, ease: "easeInOut" },
-        scaleX: { duration: 0.48, repeat: Infinity, ease: "easeInOut" },
-        scaleY: { duration: 0.48, repeat: Infinity, ease: "easeInOut" },
-        y: { type: "spring", stiffness: 320, damping: 20 },
+        y: { type: "spring", stiffness: 320, damping: 18 },
+        scaleX: { type: "spring", stiffness: 300, damping: 16 },
+        scaleY: { type: "spring", stiffness: 300, damping: 16 },
+        rotate: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
       };
     }
     if (isWavingIntro) {
@@ -597,6 +597,25 @@ export function Mascot({
         )}
       </AnimatePresence>
 
+      {/* Soft radiant pastel aura on hover */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? { opacity: 0, scale: 0.9 }
+            : isHovered
+            ? { opacity: 0.85, scale: 1.08 }
+            : { opacity: 0, scale: 0.85 }
+        }
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="absolute inset-[10%] rounded-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(219,243,97,0.55) 0%, rgba(188,242,226,0.35) 55%, rgba(255,255,255,0) 75%)",
+          filter: "blur(18px)",
+        }}
+      />
+
       {/* Soft contact shadow beneath feet that scales inversely with floating bob */}
       {showShadow && !peek && (
         <motion.div
@@ -605,13 +624,13 @@ export function Mascot({
             shouldReduceMotion
               ? { scaleX: 1, opacity: 0.18 }
               : isHovered
-              ? { scaleX: [0.92, 0.98, 0.92], opacity: 0.22 }
+              ? { scaleX: 0.78, opacity: 0.12 }
               : { scaleX: [1, 0.86, 1], opacity: [0.2, 0.12, 0.2] }
           }
           transition={
             shouldReduceMotion
               ? { duration: 0 }
-              : { duration: isHovered ? 0.5 : 4.2, repeat: Infinity, ease: "easeInOut" }
+              : { duration: isHovered ? 0.3 : 4.2, repeat: isHovered ? 0 : Infinity, ease: "easeInOut" }
           }
           className="absolute bottom-[5%] w-[52%] h-[7%] rounded-full bg-[#0B0F0C] blur-md pointer-events-none"
         />
@@ -754,15 +773,6 @@ export function Mascot({
                   />
                 </g>
 
-                {/* Subtle joyful shiver lines around ears on hover */}
-                {isHovered && !shouldReduceMotion && (
-                  <g stroke="#DBF361" strokeWidth="6" strokeLinecap="round" opacity="0.9">
-                    <line x1="215" y1="175" x2="188" y2="148" />
-                    <line x1="248" y1="138" x2="235" y2="104" />
-                    <line x1="655" y1="95" x2="672" y2="62" />
-                    <line x1="696" y1="122" x2="726" y2="100" />
-                  </g>
-                )}
               </svg>
             )}
 
