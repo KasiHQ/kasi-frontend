@@ -1,32 +1,10 @@
-import React, { useRef, useState, useEffect } from "react";
+import React from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { CHANNEL_THEMES } from "./channel-themes";
 
 export function RotatingChannelHeadline({ activeChannel }) {
   const currentTheme = CHANNEL_THEMES[activeChannel];
   const shouldReduceMotion = useReducedMotion();
-
-  const wordRef = useRef(null);
-  const [wordWidth, setWordWidth] = useState(240);
-
-  useEffect(() => {
-    const updateWidth = () => {
-      if (wordRef.current) {
-        const rect = wordRef.current.getBoundingClientRect();
-        if (rect.width > 0) {
-          setWordWidth(Math.round(rect.width));
-        }
-      }
-    };
-
-    updateWidth();
-    const timer = setTimeout(updateWidth, 40);
-    window.addEventListener("resize", updateWidth);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("resize", updateWidth);
-    };
-  }, [activeChannel]);
 
   return (
     <div className="w-full">
@@ -41,10 +19,10 @@ export function RotatingChannelHeadline({ activeChannel }) {
 
           <span className="flex items-baseline flex-nowrap mt-1 sm:mt-1.5">
             <span className="relative inline-grid grid-cols-1 grid-rows-1 align-baseline items-baseline">
-              {/* Soft pastel pill marker behind active channel word */}
+              {/* Soft pastel pill marker sized purely by CSS grid — zero getBoundingClientRect forced reflow */}
               <motion.span
                 key={`highlight-${activeChannel}`}
-                className="absolute left-[-0.1em] bottom-[0.04em] h-[0.42em] rounded-full -z-10 pointer-events-none origin-left opacity-75"
+                className="absolute left-[-0.08em] right-[-0.08em] bottom-[0.04em] h-[0.42em] rounded-full -z-10 pointer-events-none origin-left opacity-75"
                 initial={
                   shouldReduceMotion
                     ? false
@@ -56,7 +34,6 @@ export function RotatingChannelHeadline({ activeChannel }) {
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 style={{
-                  width: `${wordWidth + 14}px`,
                   background: currentTheme.highlight,
                 }}
               />
@@ -64,7 +41,6 @@ export function RotatingChannelHeadline({ activeChannel }) {
               <AnimatePresence mode="popLayout">
                 <motion.span
                   key={activeChannel}
-                  ref={wordRef}
                   initial={
                     shouldReduceMotion
                       ? false

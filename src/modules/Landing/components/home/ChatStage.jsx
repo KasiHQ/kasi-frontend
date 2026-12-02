@@ -144,9 +144,8 @@ export function ChatStage({
         and confirms payment and delivery automatically.
       </div>
 
-      {/* Tall Phone-Proportioned Messaging Card */}
+      {/* Tall Phone-Proportioned Messaging Card (buttons stay exposed to AT, only visual transcript is aria-hidden) */}
       <div
-        aria-hidden="true"
         className={`rounded-[36px] bg-white p-4 sm:p-5 shadow-[0_28px_70px_-16px_rgba(11,15,12,0.14)] ring-1 ring-[#0B0F0C]/[0.05] flex flex-col justify-between ${
           compact ? "min-h-[485px] sm:min-h-[525px]" : "min-h-[500px] sm:min-h-[540px]"
         }`}
@@ -219,7 +218,7 @@ export function ChatStage({
         </div>
 
         {/* Tall Conversation Stream */}
-        <div className="flex-1 flex flex-col justify-end pt-4 overflow-hidden">
+        <div aria-hidden="true" className="flex-1 flex flex-col justify-end pt-4 overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeChannel}

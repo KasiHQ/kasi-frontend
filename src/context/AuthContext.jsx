@@ -3,21 +3,67 @@ import api from '../api/axios';
 
 const AuthContext = createContext(null);
 
+const SESSION_HINT_KEY = 'kasi_has_session';
+
+const PROTECTED_PATH_PREFIXES = [
+  '/dashboard',
+  '/chats',
+  '/logistics',
+  '/fulfilment',
+  '/customers',
+  '/clients',
+  '/sales',
+  '/invoices',
+  '/payments',
+  '/billing',
+  '/products',
+  '/services',
+  '/bookings',
+  '/analytics',
+  '/settings',
+  '/help',
+  '/onboarding',
+  '/kasisalienceadministration',
+];
+
+function shouldCheckSessionOnMount() {
+  try {
+    if (localStorage.getItem(SESSION_HINT_KEY) === '1') return true;
+    const path = window.location.pathname;
+    return PROTECTED_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
+  } catch {
+    return false;
+  }
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => shouldCheckSessionOnMount());
 
   const fetchUser = useCallback(async () => {
     try {
-      const res = await api.get('/api/auth/me');
+      const res = await api.get('/api/auth/me', { _skipRetry: true });
       setUser(res.data);
+      try {
+        localStorage.setItem(SESSION_HINT_KEY, '1');
+      } catch {
+        // ignore storage restrictions
+      }
     } catch {
       setUser(null);
+      try {
+        localStorage.removeItem(SESSION_HINT_KEY);
+      } catch {
+        // ignore storage restrictions
+      }
     }
   }, []);
 
-  // On mount, try to restore session from the HttpOnly cookie
+  // Only hit /api/auth/me on mount when the visitor has a session hint or is on a protected app route
   useEffect(() => {
+    if (!shouldCheckSessionOnMount()) {
+      return;
+    }
     fetchUser().finally(() => setLoading(false));
   }, [fetchUser]);
 
@@ -25,6 +71,11 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const handleForceLogout = () => {
       setUser(null);
+      try {
+        localStorage.removeItem(SESSION_HINT_KEY);
+      } catch {
+        // ignore storage restrictions
+      }
     };
     window.addEventListener('auth-logout', handleForceLogout);
     return () => window.removeEventListener('auth-logout', handleForceLogout);
@@ -34,12 +85,17 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/api/auth/login', { email, password });
       const data = res.data;
-      
+
       if (data.requires_2fa) {
         return { requires_2fa: true, temp_token: data.temp_token };
       }
-      
+
       setUser(data.user);
+      try {
+        localStorage.setItem(SESSION_HINT_KEY, '1');
+      } catch {
+        // ignore storage restrictions
+      }
       return data.user;
     } catch (error) {
       if (error.response?.data?.email_unverified) {
@@ -55,11 +111,11 @@ export const AuthProvider = ({ children }) => {
 
   const signup = async (businessName, email, password, businessType) => {
     try {
-      const res = await api.post('/api/auth/register', { 
-        business_name: businessName, 
-        email, 
+      const res = await api.post('/api/auth/register', {
+        business_name: businessName,
+        email,
         password,
-        business_type: businessType
+        business_type: businessType,
       });
       return res.data;
     } catch (error) {
@@ -72,8 +128,13 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/api/auth/google', { credential, business_type: businessType });
       const data = res.data;
-      
+
       setUser(data.user);
+      try {
+        localStorage.setItem(SESSION_HINT_KEY, '1');
+      } catch {
+        // ignore storage restrictions
+      }
       return data.user;
     } catch (error) {
       const message = error.response?.data?.message || 'Google authentication failed';
@@ -105,8 +166,13 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/api/auth/login/verify-2fa', { temp_token, code });
       const data = res.data;
-      
+
       setUser(data.user);
+      try {
+        localStorage.setItem(SESSION_HINT_KEY, '1');
+      } catch {
+        // ignore storage restrictions
+      }
       return data.user;
     } catch (error) {
       const message = error.response?.data?.message || '2FA Verification failed';
@@ -139,6 +205,11 @@ export const AuthProvider = ({ children }) => {
       await api.post('/api/auth/logout');
     } catch {
       // Even if the server call fails, clear client-side state
+    }
+    try {
+      localStorage.removeItem(SESSION_HINT_KEY);
+    } catch {
+      // ignore storage restrictions
     }
     setUser(null);
   };

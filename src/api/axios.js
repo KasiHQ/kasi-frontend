@@ -81,7 +81,7 @@ api.interceptors.response.use(
         const isNetworkError = !error.response;
         const isTimeout = error.code === 'ECONNABORTED';
 
-        if ((isNetworkError || isTimeout) && originalRequest.__retryCount < MAX_RETRIES) {
+        if (!originalRequest._skipRetry && (isNetworkError || isTimeout) && originalRequest.__retryCount < MAX_RETRIES) {
             originalRequest.__retryCount += 1;
 
             // Wait for backoff (1s for first retry, 2s for second retry)
