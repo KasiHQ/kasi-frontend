@@ -2,15 +2,12 @@ import React from "react";
 
 /**
  * KasiLogo component
- * Reads the authentic brand logo from /kasi.png (or /kasi-32.png).
+ * Always renders the authentic brand logo from /kasi.png (never redrawn).
  *
  * @param {'mark' | 'full' | 'avatar'} variant
- *   - 'mark': mark only (kasi.png)
- *   - 'full': mark + "Kasi" clean wordmark
- *   - 'avatar': circular cropped mark for chat stage
- * @param {'light' | 'dark'} theme - 'light' for light backgrounds, 'dark' for dark backgrounds
- * @param {string} className - extra container classes
- * @param {number} size - base mark size in pixels (default 32)
+ * @param {'light' | 'dark'} theme
+ * @param {string} className
+ * @param {number} size
  */
 export function KasiLogo({
   variant = "full",
@@ -23,7 +20,7 @@ export function KasiLogo({
   if (variant === "avatar") {
     return (
       <div
-        className={`rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-[#F6F8F3] shadow-xs ${className}`}
+        className={`rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-[#F4F6F1] shadow-2xs ${className}`}
         style={{ width: `${size}px`, height: `${size}px` }}
       >
         <img
@@ -56,19 +53,19 @@ export function KasiLogo({
     <div className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
       <img
         src="/kasi.png"
-        alt="Kasi mark"
+        alt="Kasi logo"
         width={size}
         height={size}
         className="select-none object-contain"
         style={{ width: `${size}px`, height: `${size}px` }}
       />
       <span
-        className={`font-poppins font-bold tracking-tight select-none leading-none ${
-          isDark ? "text-white" : "text-[#141C17]"
+        className={`font-display font-semibold tracking-[-0.03em] select-none leading-none lowercase ${
+          isDark ? "text-white" : "text-[#0B0F0C]"
         }`}
-        style={{ fontSize: `${Math.round(size * 0.72)}px` }}
+        style={{ fontSize: `${Math.round(size * 0.78)}px` }}
       >
-        Kasi
+        kasi
       </span>
     </div>
   );

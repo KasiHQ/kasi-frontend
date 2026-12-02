@@ -1,53 +1,83 @@
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 
-const PARTNERS = [
-  { name: "Meta", logo: "/logos/meta.svg", label: "Official Meta Partner" },
-  { name: "Payments by Paystack", logo: "/logos/paystack.svg", label: "Payments by Paystack" },
-  { name: "Powered by OpenAI", logo: "/logos/openai.svg", label: "Powered by OpenAI" },
-  { name: "Telegram Partner", logo: "/logos/telegram.svg", label: "Telegram Official Rail" },
+const ROW_ONE = [
+  { name: "WhatsApp", logo: "/logos/whatsapp.svg" },
+  { name: "Instagram", logo: "/logos/instagram.svg" },
+  { name: "Paystack", logo: "/logos/paystack.svg" },
+  { name: "Telegram", logo: "/logos/telegram.svg" },
+  { name: "Messenger", logo: "/logos/messenger.svg" },
+  { name: "Meta", logo: "/logos/meta.svg" },
+  { name: "OpenAI", logo: "/logos/openai.svg" },
 ];
+
+const ROW_TWO = [
+  { name: "Paystack", logo: "/logos/paystack.svg" },
+  { name: "Meta", logo: "/logos/meta.svg" },
+  { name: "WhatsApp", logo: "/logos/whatsapp.svg" },
+  { name: "OpenAI", logo: "/logos/openai.svg" },
+  { name: "Instagram", logo: "/logos/instagram.svg" },
+  { name: "Telegram", logo: "/logos/telegram.svg" },
+  { name: "Messenger", logo: "/logos/messenger.svg" },
+];
+
+function LogoPill({ item }) {
+  return (
+    <div className="inline-flex items-center gap-3 px-7 sm:px-9 py-3.5 sm:py-4 rounded-full bg-white shadow-[0_2px_10px_rgba(11,15,12,0.03)] shrink-0 select-none">
+      <img
+        src={item.logo}
+        alt={item.name}
+        className="w-5 h-5 sm:w-[22px] sm:h-[22px] object-contain shrink-0"
+        loading="lazy"
+      />
+      <span className="font-bloop text-sm sm:text-[15px] font-medium text-[#0B0F0C]/80 whitespace-nowrap">
+        {item.name}
+      </span>
+    </div>
+  );
+}
 
 export function PartnerStrip() {
   const shouldReduceMotion = useReducedMotion();
 
-  return (
-    <div className="w-full border-t border-[#141C17]/10 pt-6 pb-10 mt-10 sm:mt-14">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8">
-          <p className="font-poppins font-normal text-xs sm:text-sm text-[#141C17]/65 tracking-normal shrink-0">
-            Built on the official rails, so it stays on.
-          </p>
+  const row1Loop = [...ROW_ONE, ...ROW_ONE, ...ROW_ONE];
+  const row2Loop = [...ROW_TWO, ...ROW_TWO, ...ROW_TWO];
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-row items-center gap-6 sm:gap-10 md:gap-12">
-            {PARTNERS.map((partner, index) => (
-              <motion.div
-                key={partner.name}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.45,
-                  delay: shouldReduceMotion ? 0 : 0.15 + index * 0.1,
-                  ease: "easeOut",
-                }}
-                className="group flex items-center gap-2 sm:gap-2.5 h-auto py-1"
-                title={partner.label}
-              >
-                <div className="relative h-6 w-auto shrink-0 transition-all duration-300 filter grayscale opacity-75 contrast-125 group-hover:filter-none group-hover:opacity-100 group-hover:scale-105 flex items-center">
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    className="h-5 sm:h-6 w-auto object-contain max-h-6"
-                  />
-                </div>
-                <span className="font-poppins text-[11px] sm:text-xs font-medium text-[#141C17]/80 group-hover:text-[#141C17] transition-colors inline-block leading-tight">
-                  {partner.label}
-                </span>
-              </motion.div>
-            ))}
-          </div>
+  return (
+    <div className="w-full pt-10 sm:pt-14 pb-6">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <p className="text-center font-bloop text-xs sm:text-sm font-normal text-[#4E5851] mb-5">
+          Built on the official rails, inside the apps your customers already use
+        </p>
+
+        <div className="rounded-[34px] sm:rounded-[40px] bg-[#ECEFE8]/85 py-5 sm:py-7 overflow-hidden marquee-group mask-marquee-edges">
+          {shouldReduceMotion ? (
+            <div className="flex flex-wrap items-center justify-center gap-3 px-4">
+              {ROW_ONE.map((item) => (
+                <LogoPill key={item.name} item={item} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3.5 sm:gap-4">
+              {/* Row 1: Leftward infinite scroll */}
+              <div className="animate-marquee-left gap-3.5 sm:gap-4 pr-3.5 sm:pr-4">
+                {row1Loop.map((item, idx) => (
+                  <LogoPill key={`r1-${item.name}-${idx}`} item={item} />
+                ))}
+              </div>
+
+              {/* Row 2: Rightward infinite scroll */}
+              <div className="animate-marquee-right gap-3.5 sm:gap-4 pr-3.5 sm:pr-4">
+                {row2Loop.map((item, idx) => (
+                  <LogoPill key={`r2-${item.name}-${idx}`} item={item} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
+
+export default PartnerStrip;
