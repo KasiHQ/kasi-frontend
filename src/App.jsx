@@ -1,29 +1,27 @@
-import React, { useEffect, Suspense, lazy } from 'react';
+import React, { Component, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 
-// Eager Homepage ONLY for fastest possible initial load
+// Eager public & marketing pages so nav clicks switch routes with zero chunk waterfall or flash
 import LandingPage from './modules/Landing/pages/LandingPage';
-
-// Lazy-loaded Secondary Public Pages
-const HowItWorksPage = lazy(() => import('./modules/HowItWorks/pages/HowItWorksPage'));
-const FeaturesHub = lazy(() => import('./modules/Features/pages/FeaturesHub'));
-const FeatureSalesEngine = lazy(() => import('./modules/Features/pages/FeatureSalesEngine'));
-const FeatureFulfilment = lazy(() => import('./modules/Features/pages/FeatureFulfilment'));
-const FeatureDelivery = lazy(() => import('./modules/Features/pages/FeatureDelivery'));
-const FeaturePayments = lazy(() => import('./modules/Features/pages/FeaturePayments'));
-const FeatureChats = lazy(() => import('./modules/Features/pages/FeatureChats'));
-const FeatureCustomers = lazy(() => import('./modules/Features/pages/FeatureCustomers'));
-const FeatureAnalytics = lazy(() => import('./modules/Features/pages/FeatureAnalytics'));
-const FeaturePlatforms = lazy(() => import('./modules/Features/pages/FeaturePlatforms'));
-const TryPage = lazy(() => import('./modules/Try/pages/TryPage'));
-const PricingPage = lazy(() => import('./modules/Pricing/pages/PricingPage'));
-const AboutPage = lazy(() => import('./modules/About/pages/AboutPage'));
-const ContactPage = lazy(() => import('./modules/Contact/pages/ContactPage'));
-const PrivacyPolicy = lazy(() => import('./modules/Legal/pages/PrivacyPolicy'));
-const TermsOfService = lazy(() => import('./modules/Legal/pages/TermsOfService'));
-const DataDeletion = lazy(() => import('./modules/Legal/pages/DataDeletion'));
-const NotFound = lazy(() => import('./components/layout/NotFound'));
+import HowItWorksPage from './modules/HowItWorks/pages/HowItWorksPage';
+import FeaturesHub from './modules/Features/pages/FeaturesHub';
+import FeatureSalesEngine from './modules/Features/pages/FeatureSalesEngine';
+import FeatureFulfilment from './modules/Features/pages/FeatureFulfilment';
+import FeatureDelivery from './modules/Features/pages/FeatureDelivery';
+import FeaturePayments from './modules/Features/pages/FeaturePayments';
+import FeatureChats from './modules/Features/pages/FeatureChats';
+import FeatureCustomers from './modules/Features/pages/FeatureCustomers';
+import FeatureAnalytics from './modules/Features/pages/FeatureAnalytics';
+import FeaturePlatforms from './modules/Features/pages/FeaturePlatforms';
+import TryPage from './modules/Try/pages/TryPage';
+import PricingPage from './modules/Pricing/pages/PricingPage';
+import AboutPage from './modules/About/pages/AboutPage';
+import ContactPage from './modules/Contact/pages/ContactPage';
+import PrivacyPolicy from './modules/Legal/pages/PrivacyPolicy';
+import TermsOfService from './modules/Legal/pages/TermsOfService';
+import DataDeletion from './modules/Legal/pages/DataDeletion';
+import NotFound from './components/layout/NotFound';
 
 import { AuthProvider } from './context/AuthContext';
 import { LayoutProvider } from './context/LayoutContext';
@@ -32,16 +30,80 @@ import { ToastProvider } from './context/ToastContext';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import SubscriptionGate from './components/layout/SubscriptionGate';
 
+import { routeLoaders } from './utils/prefetchRoutes';
+
 // Code-Split Auth, Marketplace & Heavy Authenticated App/Admin Modules (Recharts, Tiptap, Dexie)
-const Login = lazy(() => import('./modules/Auth/pages/Login'));
-const Signup = lazy(() => import('./modules/Auth/pages/Signup'));
+const Login = lazy(routeLoaders['/login']);
+const Signup = lazy(routeLoaders['/signup']);
 const ForgotPassword = lazy(() => import('./modules/Auth/pages/ForgotPassword'));
 const VerifyEmail = lazy(() => import('./modules/Auth/pages/VerifyEmail'));
-const Marketplace = lazy(() => import('./modules/Marketplace/pages/Marketplace'));
+const Marketplace = lazy(routeLoaders['/market']);
 const ProductDetail = lazy(() => import('./modules/Marketplace/pages/ProductDetail'));
 const VendorProfile = lazy(() => import('./modules/Marketplace/pages/VendorProfile'));
 const DevLogos = lazy(() => import('./pages/DevLogos'));
 const DevType = lazy(() => import('./pages/DevType'));
+
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    const msg = error?.message || '';
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('Loading chunk');
+    if (isChunkError && typeof window !== 'undefined') {
+      const key = `kasi_chunk_reload_${window.location.pathname}`;
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+      }
+    }
+  }
+
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.pathname !== this.props.pathname) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#F4F6F1] flex items-center justify-center px-6">
+          <div className="bg-white rounded-[28px] p-8 max-w-md text-center shadow-[0_18px_48px_rgba(11,15,12,0.08)]">
+            <h2 className="text-xl font-semibold text-[#0B0F0C] mb-2">
+              This page updated while you were browsing
+            </h2>
+            <p className="text-sm text-[#4E5851] mb-6">
+              Refresh once to load the latest version of Kasi.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="pill-btn-dark px-6 py-3 text-sm cursor-pointer"
+            >
+              Reload page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function RoutedErrorBoundary({ children }) {
+  const { pathname } = useLocation();
+  return <RouteErrorBoundary pathname={pathname}>{children}</RouteErrorBoundary>;
+}
 
 const MainLayout = lazy(() => import('./components/layout/MainLayout'));
 const Dashboard = lazy(() => import('./modules/Dashboard/pages/Dashboard'));
@@ -147,8 +209,9 @@ function App() {
             <Router>
               <AnalyticsTracker />
               <ScrollToTop />
-              <Suspense fallback={<div className="min-h-screen bg-[#F4F6F1]" />}>
-                <SubtleRouteFade>
+              <RoutedErrorBoundary>
+                <Suspense fallback={<div className="min-h-screen bg-[#F4F6F1]" />}>
+                  <SubtleRouteFade>
                   <Routes>
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
@@ -417,6 +480,7 @@ function App() {
                   </Routes>
                 </SubtleRouteFade>
               </Suspense>
+              </RoutedErrorBoundary>
             </Router>
           </LayoutProvider>
         </ThemeProvider>

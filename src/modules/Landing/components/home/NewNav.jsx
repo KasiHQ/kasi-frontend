@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { CaretDown, List, X, ArrowUpRight } from "@phosphor-icons/react";
 import KasiLogo from "../../../../components/common/KasiLogo";
+import { prefetchLazyRoute } from "../../../../utils/prefetchRoutes";
 
 const FEATURE_LINKS = [
   { title: "All Features", desc: "Complete Kasi overview", href: "/features" },
@@ -25,12 +26,71 @@ const COMPANY_LINKS = [
 
 export function NewNav() {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [featuresOpen, setFeaturesOpen] = useState(false);
-  const [companyOpen, setCompanyOpen] = useState(false);
+  const [mobileMenuState, setMobileMenuState] = useState({ open: false, path: "" });
+  const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileFeaturesExpanded, setMobileFeaturesExpanded] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const location = useLocation();
+  const navContainerRef = useRef(null);
+  const hoverOpenedAtRef = useRef({ features: 0, company: 0 });
+
+  const featuresOpen = openDropdown?.key === "features" && openDropdown?.path === location.pathname;
+  const companyOpen = openDropdown?.key === "company" && openDropdown?.path === location.pathname;
+  const mobileMenuOpen = mobileMenuState.open && mobileMenuState.path === location.pathname;
+
+  const setFeaturesOpen = (val) => {
+    setOpenDropdown((prev) => {
+      const wasOpen = prev?.key === "features" && prev?.path === location.pathname;
+      const next = typeof val === "function" ? val(wasOpen) : val;
+      return next ? { key: "features", path: location.pathname } : (wasOpen ? null : prev);
+    });
+  };
+
+  const setCompanyOpen = (val) => {
+    setOpenDropdown((prev) => {
+      const wasOpen = prev?.key === "company" && prev?.path === location.pathname;
+      const next = typeof val === "function" ? val(wasOpen) : val;
+      return next ? { key: "company", path: location.pathname } : (wasOpen ? null : prev);
+    });
+  };
+
+  const setMobileMenuOpen = (val) => {
+    setMobileMenuState((prev) => {
+      const wasOpen = prev.open && prev.path === location.pathname;
+      const next = typeof val === "function" ? val(wasOpen) : val;
+      return { open: next, path: location.pathname };
+    });
+  };
+
+  useEffect(() => {
+    const handlePointerDown = (e) => {
+      if (navContainerRef.current && !navContainerRef.current.contains(e.target)) {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, []);
+
+  const handleDropdownMouseEnter = (key) => {
+    hoverOpenedAtRef.current[key] = Date.now();
+    setOpenDropdown({ key, path: location.pathname });
+  };
+
+  const handleDropdownMouseLeave = (key) => {
+    hoverOpenedAtRef.current[key] = 0;
+    setOpenDropdown((prev) => (prev?.key === key ? null : prev));
+  };
+
+  const handleDropdownClick = (key) => {
+    const isOpen = openDropdown?.key === key && openDropdown?.path === location.pathname;
+    // Ignore toggle-close when the user just hovered onto the button to click it
+    if (isOpen && Date.now() - hoverOpenedAtRef.current[key] < 500) {
+      return;
+    }
+    hoverOpenedAtRef.current[key] = 0;
+    setOpenDropdown(isOpen ? null : { key, path: location.pathname });
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,14 +104,13 @@ export function NewNav() {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setMobileMenuOpen(false);
-        setFeaturesOpen(false);
-        setCompanyOpen(false);
+        setMobileMenuState({ open: false, path: location.pathname });
+        setOpenDropdown(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [location.pathname]);
 
   return (
     <header
@@ -61,7 +120,7 @@ export function NewNav() {
           : "py-4 sm:py-5 bg-transparent"
       }`}
     >
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div ref={navContainerRef} className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           {/* Left: Official Kasi Logo */}
           <Link
@@ -79,12 +138,12 @@ export function NewNav() {
             {/* Features / Agents Dropdown */}
             <div
               className="relative"
-              onMouseEnter={() => setFeaturesOpen(true)}
-              onMouseLeave={() => setFeaturesOpen(false)}
+              onMouseEnter={() => handleDropdownMouseEnter("features")}
+              onMouseLeave={() => handleDropdownMouseLeave("features")}
             >
               <button
                 type="button"
-                onClick={() => setFeaturesOpen((v) => !v)}
+                onClick={() => handleDropdownClick("features")}
                 aria-expanded={featuresOpen}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-medium text-[#0B0F0C]/80 hover:text-[#0B0F0C] hover:bg-white/75 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A]"
               >
@@ -149,6 +208,8 @@ export function NewNav() {
 
             <Link
               to="/market"
+              onMouseEnter={() => prefetchLazyRoute("/market")}
+              onFocus={() => prefetchLazyRoute("/market")}
               className={`px-4 py-2 rounded-full text-[14px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A] ${
                 location.pathname.startsWith("/market")
                   ? "bg-white text-[#0B0F0C] shadow-2xs"
@@ -172,12 +233,12 @@ export function NewNav() {
             {/* Company Dropdown */}
             <div
               className="relative"
-              onMouseEnter={() => setCompanyOpen(true)}
-              onMouseLeave={() => setCompanyOpen(false)}
+              onMouseEnter={() => handleDropdownMouseEnter("company")}
+              onMouseLeave={() => handleDropdownMouseLeave("company")}
             >
               <button
                 type="button"
-                onClick={() => setCompanyOpen((v) => !v)}
+                onClick={() => handleDropdownClick("company")}
                 aria-expanded={companyOpen}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full text-[14px] font-medium text-[#0B0F0C]/80 hover:text-[#0B0F0C] hover:bg-white/75 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A]"
               >
@@ -245,12 +306,16 @@ export function NewNav() {
           <div className="hidden sm:flex items-center gap-2.5">
             <Link
               to="/login"
+              onMouseEnter={() => prefetchLazyRoute("/login")}
+              onFocus={() => prefetchLazyRoute("/login")}
               className="px-4 py-2.5 rounded-full text-[14px] font-medium text-[#0B0F0C]/80 hover:text-[#0B0F0C] hover:bg-[#ECEFE8]/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A]"
             >
               Sign in
             </Link>
             <Link
               to="/signup"
+              onMouseEnter={() => prefetchLazyRoute("/signup")}
+              onFocus={() => prefetchLazyRoute("/signup")}
               className="pill-btn-dark px-6 py-2.5 text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A] focus-visible:ring-offset-2"
             >
               Start free
