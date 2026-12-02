@@ -474,7 +474,7 @@ export default function MascotLab() {
                   size={150}
                   alt="Dark Footer Mascot A"
                 />
-                <span className="font-display text-5xl tracking-[-0.05em] leading-none bg-gradient-to-r from-[#DBF361] via-[#9EEAA5] to-[#8BE8CB] bg-clip-text text-transparent -mt-3">
+                <span className="font-display text-5xl tracking-[-0.05em] leading-none text-[#F4F6F1] -mt-3">
                   kasi
                 </span>
               </div>
@@ -493,7 +493,7 @@ export default function MascotLab() {
               </div>
               <div className="my-4 flex flex-col items-center">
                 <BotAvatar {...sharedBotProps} theme="dark" size={146} />
-                <span className="font-display text-5xl tracking-[-0.05em] leading-none bg-gradient-to-r from-[#DBF361] via-[#9EEAA5] to-[#8BE8CB] bg-clip-text text-transparent -mt-2">
+                <span className="font-display text-5xl tracking-[-0.05em] leading-none text-[#F4F6F1] -mt-2">
                   kasi
                 </span>
               </div>

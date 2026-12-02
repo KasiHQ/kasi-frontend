@@ -197,24 +197,24 @@ export function GlobalFooter() {
           </span>
         </div>
 
-        {/* Giant Gradient "kasi" Wordmark + Perched Animated Mascot */}
-        <div className="relative mt-10 sm:mt-16 pt-10 sm:pt-14 flex items-end justify-center overflow-visible">
+        {/* Giant Solid "kasi" Wordmark + Perched Animated Mascot */}
+        <div className="relative mt-10 sm:mt-14 pt-8 sm:pt-12 flex items-end justify-center overflow-visible">
           <div className="relative inline-block">
-            {/* Small Mascot sitting directly on top of the 's' in "kasi" */}
-            <div className="absolute -top-[42px] sm:-top-[62px] lg:-top-[74px] right-[18%] sm:right-[19%] z-20">
+            {/* Small Mascot resting right on the top curve of the 's' in "kasi" */}
+            <div className="absolute top-[25%] right-[17.5%] sm:right-[18.5%] -translate-y-[86%] z-20">
               <Mascot
                 pose="wave"
                 size={84}
                 perched
                 showShadow={false}
                 alt="Kasi mascot perched on wordmark"
-                className="w-[54px] h-[54px] sm:w-[76px] sm:h-[76px] lg:w-[90px] lg:h-[90px]"
+                className="w-[52px] h-[52px] sm:w-[72px] sm:h-[72px] lg:w-[86px] lg:h-[86px]"
               />
             </div>
 
             <div
               aria-hidden="true"
-              className="font-display font-medium tracking-[-0.055em] leading-[0.78] text-[clamp(6.8rem,23vw,20.5rem)] bg-gradient-to-r from-[#DBF361] via-[#9EEAA5] to-[#8BE8CB] bg-clip-text text-transparent select-none pointer-events-none"
+              className="font-display font-medium tracking-[-0.055em] leading-[0.78] text-[clamp(6.8rem,23vw,20.5rem)] text-[#F4F6F1] select-none pointer-events-none"
             >
               kasi
             </div>
