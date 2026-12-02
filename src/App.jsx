@@ -74,6 +74,7 @@ import HowItWorksPage from './modules/HowItWorks/pages/HowItWorksPage';
 import AboutPage from './modules/About/pages/AboutPage';
 import PricingPage from './modules/Pricing/pages/PricingPage';
 import ContactPage from './modules/Contact/pages/ContactPage';
+import TryPage from './modules/Try/pages/TryPage';
 
 import { OnboardingWizard } from './modules/Onboarding';
 import { usePageTracker } from './hooks/usePageTracker';
@@ -157,7 +158,7 @@ function App() {
           <Route path="/features/customers" element={<FeatureCustomers />} />
           <Route path="/features/analytics" element={<FeatureAnalytics />} />
           <Route path="/platforms" element={<FeaturePlatforms />} />
-          <Route path="/try" element={<PageStub route={ROUTES.TRY} />} />
+          <Route path="/try" element={<TryPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />

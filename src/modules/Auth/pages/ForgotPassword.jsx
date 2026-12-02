@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, EnvelopeSimple as Mail, LockKey as Lock, ShieldCheck, Question as HelpCircle, Eye, EyeSlash as EyeOff } from '@phosphor-icons/react';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
+import { AuthBrandPanel } from '../components/AuthBrandPanel';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -63,64 +64,14 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white flex selection:bg-emerald-500/10 selection:text-primary kasi-app">
-      
-      {/* LEFT PANEL: Deep Dark Green, fixed, hidden on mobile */}
-      <div className="hidden lg:flex lg:w-[45%] xl:w-[40%] bg-[#0F1F0F] text-white p-12 flex-col justify-between relative overflow-hidden select-none">
-        {/* Dot-grid texture */}
-        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-        
-        {/* Top: Logo */}
-        <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2 text-white font-sans text-xl font-bold tracking-tight">
-            <img src="/kasi.png" alt="Kasi" className="w-8 h-8 object-contain shrink-0 select-none" />
-            <span className="font-bold text-lg">Kasi</span>
-            <span className="text-[#D4F263] font-bold text-lg">AI</span>
-          </Link>
-        </div>
-
-        {/* Middle: Headline */}
-        <div className="space-y-8 relative z-10 my-auto">
-          <div className="space-y-4">
-            <h1 className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight">
-              {token ? "Reset your password." : "Let's get you back in."}
-            </h1>
-            <p className="text-white/55 text-sm leading-relaxed">
-              Deploy your 24/7 AI employee. Automate catalog orders, negotiate within safe floor limits, and reconcile bank payments seamlessly.
-            </p>
-          </div>
-
-          {/* Feature list (3 items) */}
-          <div className="space-y-4">
-            {[
-              { title: "Connect Social Inboxes", desc: "Instantly integrates with WhatsApp, Instagram, or Telegram." },
-              { title: "Interactive Bargaining", desc: "Autonomous AI negotiates pricing inside your guidelines." },
-              { title: "Direct Payment Callbacks", desc: "Callback alerts auto-verify bank payments immediately." }
-            ].map((prop, i) => (
-              <div key={i} className="flex gap-3.5 items-start">
-                <div className="w-5 h-5 rounded-full bg-[#1A7A4A]/50 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={12} className="text-[#D4F263]" />
-                </div>
-                <div className="space-y-0.5">
-                  <h4 className="text-sm font-semibold text-white leading-tight">{prop.title}</h4>
-                  <p className="text-xs text-white/45 leading-normal">{prop.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="relative z-10 flex items-center gap-2 border-t border-white/10 pt-6">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#12B76A] animate-pulse" />
-          <span className="text-[10px] font-semibold tracking-[0.12em] text-white/30 uppercase">
-            KASI AI
-          </span>
-        </div>
-      </div>
+    <div className="min-h-screen bg-white flex selection:bg-[#DBF361] selection:text-[#0B0F0C]">
+      <AuthBrandPanel
+        headline={token ? "Set a new password." : "Let's get you back in."}
+        subtitle="Reset access to your Kasi workspace in seconds."
+      />
 
       {/* RIGHT PANEL: Recovery/Reset Form */}
-      <div className="w-full lg:w-[55%] xl:w-[60%] flex flex-col justify-between min-h-screen p-10 relative">
+      <div className="w-full lg:w-[55%] xl:w-[58%] flex flex-col justify-between min-h-screen p-8 sm:p-10 relative kasi-app !bg-white">
         
         {/* Top Bar */}
         <div className="flex justify-between items-center w-full max-w-[400px] mx-auto mb-8">

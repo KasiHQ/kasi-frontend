@@ -4,91 +4,48 @@ import { Storefront as Store, X, ArrowRight, Phone, MapPin, Clock, Lightning as 
 import { useAuth } from '../../../context/AuthContext';
 import api from '../../../api/axios';
 import { formatCurrency } from '../../../utils/formatters';
+import { GlobalFooter } from '../../../components/common/GlobalFooter';
+import KasiLogo from '../../../components/common/KasiLogo';
 
-// Common Footer component for public marketplace views
+// Unified Bloop-style Footer for public marketplace views (zero dead links)
 export function MarketplaceFooter() {
-  return (
-    <footer className="bg-[#0A0A0A] text-[#9ca3af] py-20 font-sans select-none text-left border-t border-[#E7E5E0] mt-16">
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 mb-16 items-start">
-          <div className="lg:col-span-4 space-y-5">
-            <span className="text-2xl font-black tracking-tight text-white flex items-center gap-2 font-bricolage">
-              <img src="/kasi.png" alt="Kasi" className="w-6 h-6 object-contain shrink-0" />
-              <span>Kasi AI</span>
-            </span>
-            <p className="text-[15px] text-white/50 leading-relaxed font-medium max-w-xs mt-4">
-              Your AI sales agent that never sleeps.
-            </p>
-          </div>
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-[12px] font-bold text-white/40 uppercase tracking-widest">PRODUCT</h4>
-            <ul className="space-y-3 text-[15px] font-medium">
-              <li><Link to="/market" className="text-white/70 hover:text-white transition-colors">Marketplace</Link></li>
-              <li><a href="#dms" className="text-white/70 hover:text-white transition-colors">Direct Messages</a></li>
-              <li><a href="#invoices" className="text-white/70 hover:text-white transition-colors">Invoices & Payments</a></li>
-              <li><a href="#negotiation" className="text-white/70 hover:text-white transition-colors">Negotiations</a></li>
-            </ul>
-          </div>
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-[12px] font-bold text-white/40 uppercase tracking-widest">INTEGRATIONS</h4>
-            <ul className="space-y-3 text-[15px] font-medium text-white/70">
-              <li><a href="#" className="hover:text-white transition-colors">WhatsApp API</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Instagram DMs</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Paystack</a></li>
-            </ul>
-          </div>
-          <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-[12px] font-bold text-white/40 uppercase tracking-widest">COMPANY</h4>
-            <ul className="space-y-3 text-[15px] font-medium text-white/70">
-              <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
-              <li><a href="mailto:support@usekasi.com" className="hover:text-white transition-colors">Contact</a></li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <span className="text-[13px] text-white/40 font-medium">
-            © 2026 Endogenous Technologies. All rights reserved.
-          </span>
-          <div className="flex items-center gap-3">
-            <a href="https://www.instagram.com/kasi.sales.os/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-white/40 hover:text-white hover:border-white transition-all"><Instagram size={16} /></a>
-            <a href="https://www.tiktok.com/@usekasi.com" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-white/40 hover:text-white hover:border-white transition-all"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.42a6.34 6.34 0 0 0-.86-.06A6.34 6.34 0 0 0 3 15.7a6.34 6.34 0 0 0 10.82 4.48c1.37-1.37 2.06-3.21 2.06-5.18V8.37a8.27 8.27 0 0 0 4.71 1.48v-3.16z" /></svg></a>
-            <a href="https://x.com/hq_kasi" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-white/40 hover:text-white hover:border-white transition-all"><Twitter size={16} /></a>
-            <a href="https://www.linkedin.com/company/122863967/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-white/40 hover:text-white hover:border-white transition-all"><Linkedin size={16} /></a>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
+  return <GlobalFooter />;
 }
 
-// Common Header component for public marketplace views
+// Unified Bloop-style Pill Header for public marketplace views
 export function MarketplaceHeader() {
   const { user } = useAuth();
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-[#E7E5E0] py-4 px-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.05)]">
-      <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-4">
-        <Link to="/market" className="flex items-center gap-2.5 group hover:scale-[1.02] transition-transform">
-          <img src="/kasi.png" alt="Kasi Logo" className="w-9 h-9 object-contain" />
-          <span className="text-2xl font-black tracking-tight font-bricolage">
-            KASI <span className="text-[#1A7A4A] underline decoration-4 decoration-[#D4F263]">MARKET</span>
+    <header className="sticky top-0 z-50 bg-[#F4F6F1]/85 backdrop-blur-xl py-3.5 px-4 sm:px-6">
+      <div className="max-w-[1320px] mx-auto flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <Link to="/market" className="inline-flex items-center gap-2">
+            <KasiLogo variant="full" size={30} />
+          </Link>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#E6F89C] text-[#0B0F0C] font-mono-labels text-[10px] font-semibold uppercase tracking-wider">
+            Market
           </span>
-        </Link>
-        <div className="flex items-center gap-3">
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/"
+            className="pill-btn-pale px-4 py-2 text-xs sm:text-sm"
+          >
+            Main site
+          </Link>
           {user ? (
-            <Link 
+            <Link
               to="/dashboard"
-              className="px-5 py-2.5 bg-[#D4F263] text-black font-bold text-sm rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.05)] hover:translate-y-[-1px] hover:shadow-[0_4px_8px_rgba(0,0,0,0.06),0_12px_28px_rgba(0,0,0,0.10)] transition-all flex items-center gap-1.5"
+              className="pill-btn-lime px-5 py-2 text-xs sm:text-sm"
             >
-              <Building size={16} strokeWidth={2} />
               Dashboard
             </Link>
           ) : (
-            <Link 
+            <Link
               to="/signup"
-              className="px-5 py-2.5 bg-black text-white font-bold text-sm rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.05)] hover:translate-y-[-1px] hover:shadow-[0_4px_8px_rgba(0,0,0,0.06),0_12px_28px_rgba(0,0,0,0.10)] transition-all flex items-center gap-1.5"
+              className="pill-btn-dark px-5 py-2 text-xs sm:text-sm"
             >
-              <Sparkles size={16} className="text-[#D4F263]" />
               Sell on Kasi
             </Link>
           )}
@@ -156,7 +113,7 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#faf6f1] text-[#0A0A0A] flex flex-col justify-between">
+      <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] flex flex-col justify-between font-bloop">
         <MarketplaceHeader />
         <main className="max-w-[1200px] mx-auto w-full px-6 py-12 flex-1 space-y-8 animate-pulse text-left">
           <div className="h-8 bg-gray-200 border border-[#E7E5E0] rounded-lg w-48" />
@@ -176,7 +133,7 @@ export default function ProductDetail() {
 
   if (error || !product) {
     return (
-      <div className="min-h-screen bg-[#faf6f1] text-[#0A0A0A] flex flex-col justify-between">
+      <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] flex flex-col justify-between font-bloop">
         <MarketplaceHeader />
         <main className="max-w-md mx-auto px-6 py-16 flex-1 text-center flex flex-col justify-center items-center space-y-5">
           <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.05)]">
@@ -196,7 +153,7 @@ export default function ProductDetail() {
   const isOutOfStock = product.in_stock === false || product.stock_quantity === 0;
 
   return (
-    <div className="min-h-screen bg-[#faf6f1] text-[#0A0A0A] flex flex-col justify-between font-sans">
+    <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] flex flex-col justify-between font-bloop">
       <MarketplaceHeader />
 
       <main className="max-w-[1200px] mx-auto w-full px-4 md:px-6 py-8 space-y-8 flex-1 text-left">
@@ -231,11 +188,11 @@ export default function ProductDetail() {
                 src={
                   product.images && product.images.length > 0
                     ? product.images[activeImageIdx]?.image_url
-                    : product.image_url || '/placeholder_product.png'
+                    : product.image_url || '/kasi.png'
                 } 
                 alt={product.name} 
                 className="w-full h-full object-cover"
-                onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=600'; }}
+                onError={(e) => { e.target.src = '/kasi.png'; }}
               />
               
               {/* Overlays */}

@@ -2,79 +2,35 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { NewNav } from "../../modules/Landing/components/home/NewNav";
 import { GlobalFooter } from "./GlobalFooter";
+import { Mascot } from "../Mascot";
 
-/**
- * Reusable PageStub component for zero-404 site navigation.
- * Renders real layout, exact spec H1 & sub, "Coming in Wave 2" badge, and noindex robots meta.
- */
 export function PageStub({ route }) {
   useEffect(() => {
-    // Set document title & noindex meta
     document.title = `${route.name} | Kasi`;
-
-    let metaRobots = document.querySelector('meta[name="robots"]');
-    if (!metaRobots) {
-      metaRobots = document.createElement("meta");
-      metaRobots.setAttribute("name", "robots");
-      document.head.appendChild(metaRobots);
-    }
-    const originalRobots = metaRobots.getAttribute("content");
-    metaRobots.setAttribute("content", "noindex, nofollow");
-
-    return () => {
-      if (originalRobots) {
-        metaRobots.setAttribute("content", originalRobots);
-      } else {
-        metaRobots.removeAttribute("content");
-      }
-    };
   }, [route]);
 
-  const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2348000000000";
-  const waDemoLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    `Hi Kasi, I'm checking out the ${route.name} feature.`
-  )}`;
-
   return (
-    <div className="min-h-screen bg-[#F6F8F3] text-[#141C17] font-poppins flex flex-col justify-between selection:bg-[#DBF361] selection:text-[#141C17]">
+    <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] font-bloop flex flex-col justify-between selection:bg-[#DBF361] selection:text-[#0B0F0C] overflow-x-clip">
       <NewNav />
 
-      <main className="flex-1 pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-[1100px] mx-auto w-full flex flex-col justify-center text-center">
-        {/* In-Spec H1 */}
-        <h1 className="font-display font-medium text-3xl sm:text-4xl lg:text-5xl text-[#141C17] tracking-tight leading-[1.1] max-w-3xl mx-auto">
+      <main className="flex-1 pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-[1100px] mx-auto w-full flex flex-col items-center justify-center text-center">
+        <Mascot pose="wave" size={160} alt="Kasi mascot" className="mb-4" />
+
+        <h1 className="font-display font-normal text-3xl sm:text-5xl text-[#0B0F0C] tracking-[-0.035em] leading-[1.06] max-w-3xl mx-auto">
           {route.h1}
         </h1>
 
-        {/* In-Spec Sub */}
-        <p className="mt-5 text-base sm:text-lg lg:text-xl text-[#141C17]/75 font-light max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-4 text-base sm:text-lg text-[#4E5851] max-w-2xl mx-auto leading-relaxed">
           {route.sub}
         </p>
 
-        {/* Action CTAs */}
-        <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link
-            to="/signup"
-            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#DBF361] text-[#141C17] font-semibold text-sm sm:text-base shadow-sm hover:shadow-md hover:brightness-105 active:scale-95 transition-all"
-          >
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link to="/signup" className="pill-btn-dark px-7 py-3.5 text-sm">
             Start free
           </Link>
-          <Link
-            to="/#demo-video"
-            className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white text-[#141C17] font-semibold text-sm sm:text-base border border-[#141C17]/15 shadow-xs hover:border-[#0D6E42] hover:bg-[#0D6E42]/5 active:scale-95 transition-all"
-          >
+          <Link to="/#demo-video" className="pill-btn-pale px-6 py-3.5 text-sm">
             Watch explainer video
           </Link>
-          <Link
-            to="/"
-            className="w-full sm:w-auto px-5 py-3.5 text-sm font-medium text-[#141C17]/70 hover:text-[#0D6E42] transition-colors"
-          >
-            ← Back to Home
-          </Link>
-        </div>
-
-        {/* Secondary Note */}
-        <div className="mt-14 pt-8 border-t border-[#141C17]/10 max-w-md mx-auto text-xs text-[#141C17]/50 font-mono">
-          This section is actively in development as part of the Kasi Social Commerce OS Wave 2 rollout.
         </div>
       </main>
 
