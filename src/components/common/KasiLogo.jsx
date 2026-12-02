@@ -2,7 +2,7 @@ import React from "react";
 
 /**
  * KasiLogo component
- * Always renders the authentic brand logo from /kasi.png (never redrawn).
+ * Renders the authentic brand logo derived directly from /kasi.png (using sized WebP for fast delivery).
  *
  * @param {'mark' | 'full' | 'avatar'} variant
  * @param {'light' | 'dark'} theme
@@ -16,6 +16,7 @@ export function KasiLogo({
   size = 32,
 }) {
   const isDark = theme === "dark";
+  const src = size <= 48 ? "/kasi-64.webp" : "/kasi-128.webp";
 
   if (variant === "avatar") {
     return (
@@ -24,7 +25,7 @@ export function KasiLogo({
         style={{ width: `${size}px`, height: `${size}px` }}
       >
         <img
-          src="/kasi.png"
+          src={src}
           alt="Kasi avatar"
           width={size}
           height={size}
@@ -38,7 +39,7 @@ export function KasiLogo({
     return (
       <div className={`inline-flex items-center justify-center shrink-0 ${className}`}>
         <img
-          src="/kasi.png"
+          src={src}
           alt="Kasi logo"
           width={size}
           height={size}
@@ -52,7 +53,7 @@ export function KasiLogo({
   return (
     <div className={`inline-flex items-center gap-2.5 shrink-0 ${className}`}>
       <img
-        src="/kasi.png"
+        src={src}
         alt="Kasi logo"
         width={size}
         height={size}

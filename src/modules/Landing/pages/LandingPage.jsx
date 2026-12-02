@@ -1,21 +1,25 @@
-import React, { useState, useEffect } from "react";
-import { WaitlistModal } from "../components/WaitlistModal";
+import React, { useState, useEffect, Suspense, lazy } from "react";
 
-// Bloop-Style Modular Homepage Sections
+// Above-the-fold Hero & Nav (Eager for instant LCP & FCP)
 import { NewNav } from "../components/home/NewNav";
 import { NewHero } from "../components/home/NewHero";
-import { PositioningBand } from "../components/home/PositioningBand";
-import { PillarsSection } from "../components/home/PillarsSection";
-import { HowItWorksTeaser } from "../components/home/HowItWorksTeaser";
-import { ActivityStatsSection } from "../components/home/ActivityStatsSection";
-import { LiveProductProof } from "../components/home/LiveProductProof";
-import { DemoVideoSection } from "../components/home/DemoVideoSection";
-import { HumanBand } from "../components/home/HumanBand";
-import { AudienceScroller } from "../components/home/AudienceScroller";
-import { BloopFaqSection } from "../components/home/BloopFaqSection";
-import { MarketTeaser } from "../components/home/MarketTeaser";
-import { FinalCtaSection } from "../components/home/FinalCtaSection";
-import { GlobalFooter } from "../../../components/common/GlobalFooter";
+
+// Below-the-fold sections code-split so initial homepage bundle stays lean
+const PositioningBand = lazy(() => import("../components/home/PositioningBand"));
+const PillarsSection = lazy(() => import("../components/home/PillarsSection"));
+const HowItWorksTeaser = lazy(() => import("../components/home/HowItWorksTeaser"));
+const ActivityStatsSection = lazy(() => import("../components/home/ActivityStatsSection"));
+const LiveProductProof = lazy(() => import("../components/home/LiveProductProof"));
+const DemoVideoSection = lazy(() => import("../components/home/DemoVideoSection"));
+const HumanBand = lazy(() => import("../components/home/HumanBand"));
+const AudienceScroller = lazy(() => import("../components/home/AudienceScroller"));
+const BloopFaqSection = lazy(() => import("../components/home/BloopFaqSection"));
+const MarketTeaser = lazy(() => import("../components/home/MarketTeaser"));
+const FinalCtaSection = lazy(() => import("../components/home/FinalCtaSection"));
+const GlobalFooter = lazy(() => import("../../../components/common/GlobalFooter"));
+const WaitlistModal = lazy(() =>
+  import("../components/WaitlistModal").then((m) => ({ default: m.WaitlistModal }))
+);
 
 const LandingPage = () => {
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
@@ -29,50 +33,33 @@ const LandingPage = () => {
       {/* Floating Pill Nav Bar */}
       <NewNav />
 
-      {/* Split Hero + Animated Mascot + Floating Chips + Live ChatStage + Dual Logo Marquee */}
+      {/* Split Hero + Animated Mascot + Phone ChatStage + Dual Logo Marquee */}
       <NewHero />
 
-      {/* Scroll-Driven Pitch Card */}
-      <PositioningBand />
+      {/* Below-the-fold sections */}
+      <Suspense fallback={<div className="min-h-[400px]" />}>
+        <PositioningBand />
+        <PillarsSection />
+        <HowItWorksTeaser />
+        <ActivityStatsSection />
+        <LiveProductProof />
+        <DemoVideoSection />
+        <HumanBand />
+        <AudienceScroller />
+        <BloopFaqSection />
+        <MarketTeaser />
+        <FinalCtaSection />
+        <GlobalFooter />
+      </Suspense>
 
-      {/* Three Pastel Capability Cards (It sells / It fulfils / It grows) + Peeking Mascot */}
-      <PillarsSection />
-
-      {/* Horizontal 4-Node Stepper + Interactive Panel ("Connect once. Let Kasi run the counter.") */}
-      <HowItWorksTeaser />
-
-      {/* Live Mascot Activity Stream + 3 Stacked Pastel Stat Cards */}
-      <ActivityStatsSection />
-
-      {/* Interactive Live Chats ("Instruct Kasi") + Orders & Fulfilment Sheets */}
-      <LiveProductProof />
-
-      {/* Explainer Video (#demo-video) */}
-      <DemoVideoSection />
-
-      {/* Real Merchant Stories (Folake, Emeka, Arike) */}
-      <HumanBand />
-
-      {/* 5 High-Volume Shop Categories */}
-      <AudienceScroller />
-
-      {/* Interactive Chat-Bubble FAQ with Mascot Avatar */}
-      <BloopFaqSection />
-
-      {/* Kasi Market Strip */}
-      <MarketTeaser />
-
-      {/* Closing CTA with Mascot */}
-      <FinalCtaSection />
-
-      {/* Dark Rounded Footer with Giant Gradient "kasi" Wordmark + Perched Mascot */}
-      <GlobalFooter />
-
-      {/* Preserved Lead Capture Modal */}
-      <WaitlistModal
-        isOpen={isWaitlistOpen}
-        onClose={() => setIsWaitlistOpen(false)}
-      />
+      {isWaitlistOpen && (
+        <Suspense fallback={null}>
+          <WaitlistModal
+            isOpen={isWaitlistOpen}
+            onClose={() => setIsWaitlistOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -61,11 +61,27 @@ for (const bp of BREAKPOINTS) {
   });
 }
 
-test('mascot interactivity: hover shiver, eye rig, click chip, and SEO JSON-LD intact', async ({ page }) => {
+test('mascot interactivity, hero LCP optimization, zero /auth/me on /, and SEO JSON-LD intact', async ({ page }) => {
+  const authRequests: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/api/auth/me')) {
+      authRequests.push(req.url());
+    }
+  });
+
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/', { waitUntil: 'networkidle' });
 
-  // 1. Verify JSON-LD schemas (SoftwareApplication, Organization with 3 founders, FAQPage)
+  // 0. Zero blocking /api/auth/me calls on public landing page
+  expect(authRequests).toEqual([]);
+
+  // 1. Verify Hero LCP mascot is eager + fetchpriority=high + optimized sm WebP
+  const heroMascotImg = page.locator('img[alt="Kasi 3D mascot"]');
+  await expect(heroMascotImg).toHaveAttribute('loading', 'eager');
+  await expect(heroMascotImg).toHaveAttribute('fetchpriority', 'high');
+  await expect(heroMascotImg).toHaveAttribute('src', '/mascot/mascot-rig-base-sm.webp');
+
+  // 2. Verify JSON-LD schemas (SoftwareApplication, Organization with 3 founders, FAQPage)
   const ldCount = await page.locator('script[type="application/ld+json"]').count();
   expect(ldCount).toBeGreaterThanOrEqual(3);
   const html = await page.content();
@@ -73,7 +89,7 @@ test('mascot interactivity: hover shiver, eye rig, click chip, and SEO JSON-LD i
   expect(html).toContain('Omobolaji Durojaiye');
   expect(html).toContain('Euodia Peleg');
 
-  // 2. Verify Hero Mascot renders and reacts to click with status chip
+  // 3. Verify Hero Mascot renders and reacts to click with status chip
   const heroMascot = page.locator('[aria-label*="Kasi 3D mascot"]').first();
   await expect(heroMascot).toBeVisible();
   await heroMascot.hover();

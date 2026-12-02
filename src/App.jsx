@@ -2,26 +2,28 @@ import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 
-// Eager Public Marketing & Core Entry Pages (instant LCP, zero waterfall)
+// Eager Homepage ONLY for fastest possible initial load
 import LandingPage from './modules/Landing/pages/LandingPage';
-import HowItWorksPage from './modules/HowItWorks/pages/HowItWorksPage';
-import FeaturesHub from './modules/Features/pages/FeaturesHub';
-import FeatureSalesEngine from './modules/Features/pages/FeatureSalesEngine';
-import FeatureFulfilment from './modules/Features/pages/FeatureFulfilment';
-import FeatureDelivery from './modules/Features/pages/FeatureDelivery';
-import FeaturePayments from './modules/Features/pages/FeaturePayments';
-import FeatureChats from './modules/Features/pages/FeatureChats';
-import FeatureCustomers from './modules/Features/pages/FeatureCustomers';
-import FeatureAnalytics from './modules/Features/pages/FeatureAnalytics';
-import FeaturePlatforms from './modules/Features/pages/FeaturePlatforms';
-import TryPage from './modules/Try/pages/TryPage';
-import PricingPage from './modules/Pricing/pages/PricingPage';
-import AboutPage from './modules/About/pages/AboutPage';
-import ContactPage from './modules/Contact/pages/ContactPage';
-import PrivacyPolicy from './modules/Legal/pages/PrivacyPolicy';
-import TermsOfService from './modules/Legal/pages/TermsOfService';
-import DataDeletion from './modules/Legal/pages/DataDeletion';
-import NotFound from './components/layout/NotFound';
+
+// Lazy-loaded Secondary Public Pages
+const HowItWorksPage = lazy(() => import('./modules/HowItWorks/pages/HowItWorksPage'));
+const FeaturesHub = lazy(() => import('./modules/Features/pages/FeaturesHub'));
+const FeatureSalesEngine = lazy(() => import('./modules/Features/pages/FeatureSalesEngine'));
+const FeatureFulfilment = lazy(() => import('./modules/Features/pages/FeatureFulfilment'));
+const FeatureDelivery = lazy(() => import('./modules/Features/pages/FeatureDelivery'));
+const FeaturePayments = lazy(() => import('./modules/Features/pages/FeaturePayments'));
+const FeatureChats = lazy(() => import('./modules/Features/pages/FeatureChats'));
+const FeatureCustomers = lazy(() => import('./modules/Features/pages/FeatureCustomers'));
+const FeatureAnalytics = lazy(() => import('./modules/Features/pages/FeatureAnalytics'));
+const FeaturePlatforms = lazy(() => import('./modules/Features/pages/FeaturePlatforms'));
+const TryPage = lazy(() => import('./modules/Try/pages/TryPage'));
+const PricingPage = lazy(() => import('./modules/Pricing/pages/PricingPage'));
+const AboutPage = lazy(() => import('./modules/About/pages/AboutPage'));
+const ContactPage = lazy(() => import('./modules/Contact/pages/ContactPage'));
+const PrivacyPolicy = lazy(() => import('./modules/Legal/pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./modules/Legal/pages/TermsOfService'));
+const DataDeletion = lazy(() => import('./modules/Legal/pages/DataDeletion'));
+const NotFound = lazy(() => import('./components/layout/NotFound'));
 
 import { AuthProvider } from './context/AuthContext';
 import { LayoutProvider } from './context/LayoutContext';

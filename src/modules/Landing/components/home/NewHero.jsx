@@ -106,6 +106,7 @@ export function NewHero() {
               <Mascot
                 pose="idle"
                 size={340}
+                priority
                 waveOnMount
                 alt="Kasi 3D mascot"
                 className="w-[240px] h-[240px] sm:w-[285px] sm:h-[285px] lg:w-[340px] lg:h-[340px]"

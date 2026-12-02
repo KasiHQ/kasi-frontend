@@ -27,6 +27,7 @@ export type MascotSizePreset = "avatar" | "sm" | "md" | "lg" | "hero";
  * (e.g. headset: "/mascot/headset.png") — zero component code changes needed.
  */
 const DEFAULT_RIG_BASE = "/mascot/mascot-rig-base.webp";
+const DEFAULT_RIG_BASE_SM = "/mascot/mascot-rig-base-sm.webp";
 
 export const MASCOT_POSE_ASSETS: Record<MascotPose, string> = {
   idle: DEFAULT_RIG_BASE,
@@ -60,6 +61,7 @@ export interface MascotProps {
   size?: number | MascotSizePreset;
   peek?: boolean;
   perched?: boolean;
+  priority?: boolean;
   waveOnMount?: boolean;
   interactive?: boolean;
   forcePlaceholder?: boolean;
@@ -273,6 +275,7 @@ export function Mascot({
   size = "md",
   peek = false,
   perched = false,
+  priority = false,
   waveOnMount = false,
   interactive = true,
   forcePlaceholder = false,
@@ -648,12 +651,23 @@ export function Mascot({
         ) : (
           <>
             <img
-              src={assetSrc}
+              src={isUsingRigBase ? DEFAULT_RIG_BASE_SM : assetSrc}
+              srcSet={
+                isUsingRigBase
+                  ? `${DEFAULT_RIG_BASE_SM} 420w, ${DEFAULT_RIG_BASE} 768w`
+                  : undefined
+              }
+              sizes={
+                isUsingRigBase
+                  ? `(max-width: 640px) ${Math.min(pxSize, 290)}px, ${pxSize}px`
+                  : undefined
+              }
               alt={alt}
               width={pxSize}
               height={pxSize}
-              loading={size === "hero" ? "eager" : "lazy"}
-              decoding="async"
+              loading={priority || size === "hero" ? "eager" : "lazy"}
+              fetchPriority={priority || size === "hero" ? "high" : undefined}
+              decoding={priority || size === "hero" ? "sync" : "async"}
               onError={() => setAssetError(true)}
               draggable={false}
               className="w-full h-full object-contain pointer-events-none select-none"

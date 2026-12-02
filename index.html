@@ -19,10 +19,21 @@
     <link rel="icon" type="image/png" href="/kasi.png" />
     <link rel="apple-touch-icon" href="/kasi.png" />
 
-    <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Preload Hero LCP Mascot -->
+    <link rel="preload" as="image" href="/mascot/mascot-rig-base-sm.webp" type="image/webp" fetchpriority="high" />
+
+    <!-- Fonts: Plus Jakarta Sans & JetBrains Mono (non-render-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    </noscript>
 
     <!-- Canonical URL -->
     <link rel="canonical" href="https://www.usekasi.com/" />
