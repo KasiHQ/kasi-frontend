@@ -1,40 +1,30 @@
-// spec 2.8
 import React from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "@phosphor-icons/react";
 import { HOME_COPY } from "../../../../content/home";
 
 export function MarketTeaser() {
   const copy = HOME_COPY["2.8"];
 
   return (
-    <section className="py-14 sm:py-16 bg-[#F6F8F3] border-b border-[#141C17]/10 font-poppins">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-[22px] border border-[#141C17]/10 p-6 sm:p-8 md:p-10 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8">
-          <div className="max-w-2xl">
-            <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#141C17] tracking-tight">
-              Not here to sell?{" "}
-              <span className="relative inline-block">
-                <span className="relative z-10">Come shop instead.</span>
-                <span
-                  className="absolute left-0 bottom-1 w-full h-3 bg-[#DBF361] -rotate-1 rounded-xs -z-0"
-                  aria-hidden="true"
-                />
-              </span>
-            </h3>
-            <p className="mt-2 text-sm sm:text-base text-[#141C17]/75 font-light leading-relaxed">
-              {copy.body}
-            </p>
-          </div>
-
-          <div className="shrink-0 w-full md:w-auto">
-            <Link
-              to={copy.href}
-              className="w-full md:w-auto inline-flex items-center justify-center px-7 py-3 rounded-full border-2 border-[#141C17] text-[#141C17] font-semibold text-sm hover:bg-[#141C17] hover:text-[#F6F8F3] transition-colors cursor-pointer"
-            >
-              {copy.button}
-            </Link>
-          </div>
+    <section className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-[1320px] mx-auto font-bloop">
+      <div className="rounded-[34px] bg-[#ECEFE8] px-7 py-8 sm:px-10 sm:py-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="max-w-xl">
+          <h3 className="font-display font-medium text-xl sm:text-2xl text-[#0B0F0C] tracking-[-0.02em]">
+            {copy.heading}
+          </h3>
+          <p className="mt-1.5 text-sm sm:text-[15px] text-[#4E5851] leading-relaxed">
+            {copy.body}
+          </p>
         </div>
+
+        <Link
+          to={copy.href}
+          className="pill-btn-dark px-6 py-3.5 text-sm shrink-0 inline-flex items-center gap-2"
+        >
+          <span>{copy.button.replace("→", "").trim()}</span>
+          <ArrowRight size={14} weight="bold" />
+        </Link>
       </div>
     </section>
   );

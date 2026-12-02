@@ -1,145 +1,138 @@
-// spec 2.3
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  ChatTeardropDots,
-  Package,
-  ChartLineUp,
-  ArrowRight,
-} from "@phosphor-icons/react";
+import { ArrowRight, Check } from "@phosphor-icons/react";
 import { HOME_COPY } from "../../../../content/home";
-import { DesignedPlaceholder } from "../../../../components/common/DesignedPlaceholder";
+import { Mascot } from "../../../../components/Mascot";
 
-const ICONS = [ChatTeardropDots, Package, ChartLineUp];
+const CARD_CONFIGS = [
+  {
+    bgClass: "bg-[#E6F89C]",
+    pose: "headset",
+    proofNumber: "3s",
+    proofSub: "reply speed day or night, inside your price floor",
+  },
+  {
+    bgClass: "bg-[#CCF4E8]",
+    pose: "holding-box",
+    proofNumber: "4 steps",
+    proofSub: "from paid to delivered in one list",
+  },
+  {
+    bgClass: "bg-[#FDE1D3]",
+    pose: "holding-card",
+    proofNumber: "100%",
+    proofSub: "of buyer chats saved to your customer list",
+  },
+];
 
 export function PillarsSection() {
   const copy = HOME_COPY["2.3"];
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-8 max-w-[1280px] mx-auto font-poppins">
-      {/* 2-col header: left title with marker, right sub copy */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-14 sm:mb-18">
-        <div className="lg:col-span-7">
-          <h2 className="font-display font-medium text-3xl sm:text-4xl lg:text-[46px] text-[#141C17] tracking-tight leading-[1.12]">
-            One assistant.{" "}
-            <span className="relative inline-block">
-              <span className="relative z-10">The whole shop.</span>
-              <span
-                className="absolute left-0 bottom-1.5 sm:bottom-2 w-full h-3 sm:h-3.5 bg-[#DBF361] -rotate-1 rounded-xs -z-0"
-                aria-hidden="true"
-              />
-            </span>
-          </h2>
-        </div>
-        <div className="lg:col-span-5">
-          <p className="text-base sm:text-lg text-[#141C17]/75 leading-relaxed font-light">
-            {copy.sub}
-          </p>
-        </div>
+    <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-[1320px] mx-auto font-bloop">
+      <div className="max-w-2xl mb-10 sm:mb-14">
+        <h2 className="font-display font-normal text-3xl sm:text-4xl lg:text-[46px] text-[#0B0F0C] tracking-[-0.032em] leading-[1.08]">
+          {copy.heading}
+        </h2>
+        <p className="mt-3 text-base sm:text-[17px] text-[#4E5851] leading-relaxed">
+          {copy.sub}
+        </p>
       </div>
 
-      {/* 3 bento cards: side-by-side swipeable track on mobile, 3-column grid on desktop */}
-      <div className="flex overflow-x-auto pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 snap-x snap-mandatory lg:grid lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 scrollbar-none">
+      {/* Three Pastel Capability Cards (Bloop Signature Trio) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
         {copy.pillars.map((pillar, index) => {
-          const IconComponent = ICONS[index];
+          const cfg = CARD_CONFIGS[index];
           const verb = pillar.tag.replace("IT ", "").toLowerCase();
-          const labelTitle = `It ${verb.charAt(0).toUpperCase() + verb.slice(1)}`;
+          const title = `It ${verb}`;
 
           return (
-            <motion.div
+            <motion.article
               key={pillar.tag}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.55, delay: index * 0.1 }}
-              className="w-[82vw] max-w-[320px] sm:w-[320px] lg:w-auto lg:max-w-none snap-center bg-white rounded-[22px] border border-[#141C17]/10 p-5 sm:p-6 shadow-xs flex flex-col justify-between overflow-hidden group hover:border-[#141C17]/20 transition-colors shrink-0 lg:shrink"
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.5,
+                delay: shouldReduceMotion ? 0 : index * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className={`relative rounded-[36px] ${cfg.bgClass} p-7 sm:p-9 min-h-[480px] sm:min-h-[520px] flex flex-col justify-between overflow-hidden group`}
             >
-              <div>
-                {/* Top: Real Vendor Photo or Designed Placeholder */}
-                <div className="w-full h-44 rounded-xl overflow-hidden mb-6 border border-[#141C17]/8 shadow-inner bg-[#F6F8F3] relative">
-                  {pillar.photo ? (
-                    <>
-                      <img
-                        src={pillar.photo}
-                        alt={pillar.placeholderCaption || `${labelTitle} vendor in shop`}
-                        className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          if (e.currentTarget.nextElementSibling) {
-                            e.currentTarget.nextElementSibling.style.display = 'block';
-                          }
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-black/25 pointer-events-none" aria-hidden="true" />
-                    </>
-                  ) : null}
-                  <div style={{ display: pillar.photo ? 'none' : 'block' }} className="w-full h-full">
-                    <DesignedPlaceholder
-                      aspect="16/9"
-                      caption={pillar.placeholderCaption}
-                      className="w-full h-full"
-                    />
-                  </div>
-                </div>
-
-                {/* Phosphor duotone icon bare over offset lime disc */}
-                <div className="relative inline-flex items-center justify-center w-12 h-12 mb-4">
-                  <div
-                    className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-[#DBF361] -z-0"
-                    aria-hidden="true"
-                  />
-                  <IconComponent
-                    size={32}
-                    weight="duotone"
-                    className="text-[#0D6E42] relative z-10"
-                  />
-                </div>
-
-                {/* Display label with lime marker under verb */}
-                <h3 className="font-display font-medium text-2xl text-[#141C17] tracking-tight mb-3">
-                  It{" "}
-                  <span className="relative inline-block">
-                    <span className="relative z-10">{verb}</span>
-                    <span
-                      className="absolute left-0 bottom-0.5 w-full h-2 bg-[#DBF361] rounded-xs -z-0"
-                      aria-hidden="true"
-                    />
-                  </span>
+              <div className="relative z-10">
+                <h3 className="font-display font-medium text-[28px] sm:text-[32px] text-[#0B0F0C] tracking-[-0.025em] leading-[1.12]">
+                  {title}
                 </h3>
 
-                <p className="text-sm text-[#141C17]/80 leading-relaxed font-normal mb-6">
+                <p className="mt-3.5 text-[15px] sm:text-[16px] text-[#0B0F0C]/78 leading-relaxed max-w-[300px]">
                   {pillar.body}
                 </p>
 
-                {/* Real screenshot crop lower container */}
-                <div className="w-full h-36 rounded-xl overflow-hidden border border-[#141C17]/10 bg-[#F6F8F3] relative mb-6">
-                  <img
-                    src={pillar.screenshot}
-                    alt={`${labelTitle} product view`}
-                    className="w-full h-full object-cover object-left-top group-hover:scale-102 transition-transform duration-500"
-                    loading="lazy"
-                  />
+                {/* Real Kasi Proof Point */}
+                <div className="mt-7">
+                  <div className="font-display font-normal text-[38px] sm:text-[44px] text-[#0B0F0C] tracking-[-0.03em] leading-none">
+                    {cfg.proofNumber}
+                  </div>
+                  <div className="mt-1.5 text-xs sm:text-[13px] text-[#0B0F0C]/65">
+                    {cfg.proofSub}
+                  </div>
                 </div>
+
+                {/* Middle Card Mini White Fulfilment Widget (mirrors Bloop's mini calendar card) */}
+                {index === 1 && (
+                  <div className="mt-6 rounded-[24px] bg-white p-4 shadow-[0_8px_24px_rgba(11,15,12,0.04)] max-w-[260px]">
+                    <div className="grid grid-cols-4 gap-1.5 text-center font-mono-labels text-[10px] text-[#4E5851] mb-2">
+                      <span>PAID</span>
+                      <span>PACK</span>
+                      <span>RIDE</span>
+                      <span>DONE</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5 mb-3">
+                      <div className="h-7 rounded-lg bg-[#ECEFE8] flex items-center justify-center text-[#0B0F0C]/60">
+                        <Check size={12} weight="bold" />
+                      </div>
+                      <div className="h-7 rounded-lg bg-[#DBF361] flex items-center justify-center text-[#0B0F0C]">
+                        <Check size={12} weight="bold" />
+                      </div>
+                      <div className="h-7 rounded-lg bg-[#F4F6F1]" />
+                      <div className="h-7 rounded-lg bg-[#F4F6F1]" />
+                    </div>
+                    <p className="text-[12px] text-[#0B0F0C]/80 leading-snug">
+                      Pinging Temi on WhatsApp as Order #1042 moves…
+                    </p>
+                  </div>
+                )}
               </div>
 
-              {/* Plain explore link */}
-              <div className="pt-2 border-t border-[#141C17]/6 flex items-center justify-between">
+              {/* Bottom Row: White Pill CTA + Peeking Mascot */}
+              <div className="relative z-10 pt-10 flex items-end justify-between gap-2">
                 <Link
                   to={pillar.href}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D6E42] hover:text-[#1C774E] transition-colors group/link"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0B0F0C] text-[13.5px] font-medium shadow-[0_4px_14px_rgba(11,15,12,0.05)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(11,15,12,0.09)] transition-all group/btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B0F0C]"
                 >
                   <span>{pillar.cta}</span>
                   <ArrowRight
-                    size={16}
+                    size={14}
                     weight="bold"
-                    className="group-hover/link:translate-x-1 transition-transform"
+                    className="group-hover/btn:translate-x-1 transition-transform"
                   />
                 </Link>
               </div>
-            </motion.div>
+
+              {/* Peeking 3D Mascot in Bottom-Right Corner */}
+              <div className="absolute -bottom-5 -right-3 sm:-right-2 z-0 transition-transform duration-300 group-hover:-translate-y-2">
+                <Mascot
+                  pose={cfg.pose}
+                  size={152}
+                  peek
+                  showShadow={false}
+                  alt={`Kasi mascot — ${title}`}
+                  className="w-[132px] h-[132px] sm:w-[152px] sm:h-[152px]"
+                />
+              </div>
+            </motion.article>
           );
         })}
       </div>

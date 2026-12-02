@@ -1,20 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { 
-  Store, 
-  MapPin, 
-  Clock, 
-  Phone, 
-  MessageSquare, 
-  Search, 
-  ChevronRight, 
-  ShieldCheck, 
-  Calendar,
-  AlertTriangle,
-  ShoppingBag,
-  ExternalLink,
-  ChevronLeft
-} from 'lucide-react';
+import { Storefront as Store, MapPin, Clock, Phone, ChatText as MessageSquare, MagnifyingGlass as Search, CaretRight as ChevronRight, ShieldCheck, CalendarBlank as Calendar, Warning as AlertTriangle, ShoppingBag, ArrowSquareOut as ExternalLink, CaretLeft as ChevronLeft } from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import { formatCurrency } from '../../../utils/formatters';
 import { MarketplaceHeader, MarketplaceFooter } from './ProductDetail';
@@ -29,7 +15,7 @@ export default function VendorProfile() {
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy] = useState('newest');
   
   // Show Phone state
   const [showPhone, setShowPhone] = useState(false);
@@ -111,7 +97,7 @@ export default function VendorProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#faf6f1] text-[#0A0A0A] flex flex-col justify-between">
+      <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] flex flex-col justify-between font-bloop">
         <MarketplaceHeader />
         <main className="max-w-[1200px] mx-auto w-full px-6 py-12 flex-1 space-y-8 animate-pulse text-left">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -129,7 +115,7 @@ export default function VendorProfile() {
 
   if (error || !vendor) {
     return (
-      <div className="min-h-screen bg-[#faf6f1] text-[#0A0A0A] flex flex-col justify-between">
+      <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] flex flex-col justify-between font-bloop">
         <MarketplaceHeader />
         <main className="max-w-md mx-auto px-6 py-16 flex-1 text-center flex flex-col justify-center items-center space-y-5">
           <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.05)]">
@@ -147,7 +133,7 @@ export default function VendorProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf6f1] text-[#0A0A0A] flex flex-col justify-between font-sans">
+    <div className="min-h-screen bg-[#F4F6F1] text-[#0B0F0C] flex flex-col justify-between font-bloop">
       <MarketplaceHeader />
 
       <main className="max-w-[1200px] mx-auto w-full px-4 md:px-6 py-8 space-y-6 flex-1 text-left">
@@ -350,10 +336,10 @@ export default function VendorProfile() {
                       {/* Image Area */}
                       <div className="relative aspect-square bg-gray-50 border-b border-[#E7E5E0] overflow-hidden group">
                         <img 
-                          src={p.image_url || '/placeholder_product.png'} 
+                          src={p.image_url || '/kasi.png'} 
                           alt={p.name} 
                           className="w-full h-full object-cover group-hover:scale-103 transition-transform"
-                          onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=600'; }}
+                          onError={(e) => { e.target.src = '/kasi.png'; }}
                         />
                         <span className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.05)] text-gray-800">
                           {p.category || 'General'}

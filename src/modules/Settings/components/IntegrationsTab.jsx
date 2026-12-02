@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  ExternalLink, Copy, Loader2, Wifi, WifiOff, RefreshCw, LogOut, Zap, Cpu,
-  ShieldCheck, ChevronDown, ChevronUp, AlertTriangle, Sparkles, Check, CheckCircle2
-} from 'lucide-react';
+import { ArrowSquareOut as ExternalLink, Copy, CircleNotch as Loader2, WifiHigh as Wifi, WifiSlash as WifiOff, ArrowsClockwise as RefreshCw, SignOut as LogOut, Lightning as Zap, Cpu, ShieldCheck, CaretDown as ChevronDown, CaretUp as ChevronUp, Warning as AlertTriangle, Lightning as Sparkles, Check, CheckCircle as CheckCircle2 } from '@phosphor-icons/react';
 import { SiWhatsapp, SiTelegram, SiInstagram, SiMessenger } from 'react-icons/si';
 import { PiCheckCircleFill, PiArrowSquareOut, PiCopy, PiShieldCheck, PiLightning } from 'react-icons/pi';
 import api from '../../../api/axios';
@@ -211,7 +208,7 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
     setConnectingWA(true);
     setPairingCode('');
     try {
-      const res = await api.post('/api/whatsapp/connect', { phone_number: cleanNumber });
+      const res = await api.post('/api/whatsapp/connect', { phone_number: cleanNumber }, { timeout: 45000 });
       if (res.data.pairing_code) {
         setPairingCode(res.data.pairing_code);
         addToast('Pairing code generated!', 'success');

@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { CHANNEL_THEMES, CHANNEL_SEQUENCE } from "./channel-themes";
+import { motion, useReducedMotion } from "framer-motion";
+import { Play } from "@phosphor-icons/react";
 import { RotatingChannelHeadline } from "./RotatingChannelHeadline";
 import { ChatStage } from "./ChatStage";
 import { PartnerStrip } from "./PartnerStrip";
-import { Play } from "@phosphor-icons/react";
+import { Mascot } from "../../../../components/Mascot";
 
 export function NewHero() {
   const [activeChannel, setActiveChannel] = useState("whatsapp");
   const [isHeroOffscreen, setIsHeroOffscreen] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   const heroRef = useRef(null);
 
@@ -27,7 +29,7 @@ export function NewHero() {
       ([entry]) => {
         setIsHeroOffscreen(!entry.isIntersecting);
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
     observer.observe(heroRef.current);
     return () => observer.disconnect();
@@ -35,69 +37,34 @@ export function NewHero() {
 
   const isPaused = isTabHidden || isHeroOffscreen;
 
-  const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2348000000000";
-  const waDemoLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    "Hi Kasi, I'd like to try the live demo."
-  )}`;
-
   return (
     <section
       ref={heroRef}
-      className={`relative min-h-[85vh] lg:min-h-[88vh] flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-4 overflow-hidden bg-dot-grid ${
+      className={`relative pt-28 sm:pt-34 lg:pt-36 pb-8 overflow-x-clip bg-[#F4F6F1] ${
         isPaused ? "is-paused" : ""
       }`}
     >
-      <div className="absolute inset-0 pointer-events-none grain-overlay z-0" />
-
-      {/* Crossfading theme background layers */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10">
-        {CHANNEL_SEQUENCE.map((cId) => {
-          const theme = CHANNEL_THEMES[cId];
-          const isCurrent = cId === activeChannel;
-
-          return (
-            <div
-              key={cId}
-              className={`absolute inset-0 transition-opacity duration-900 ease-in-out ${
-                isCurrent ? "opacity-100" : "opacity-0 pointer-events-none"
-              }`}
-            >
-              <div
-                className="absolute top-[-5%] right-[10%] sm:right-[15%] w-[420px] sm:w-[540px] h-[420px] sm:h-[540px] rounded-full blur-[100px] sm:blur-[130px] animate-drift-1"
-                style={{ backgroundColor: theme.blobA }}
-              />
-              <div
-                className="absolute top-[35%] right-[-5%] sm:right-[2%] w-[320px] sm:w-[440px] h-[320px] sm:h-[440px] rounded-full blur-[90px] sm:blur-[120px] animate-drift-2"
-                style={{ backgroundColor: theme.blobB }}
-              />
-              <div
-                className="absolute top-[20%] left-[5%] sm:left-[15%] w-[280px] sm:w-[380px] h-[280px] sm:h-[380px] rounded-full blur-[90px] sm:blur-[110px] animate-drift-3"
-                style={{ backgroundColor: theme.blobC }}
-              />
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
-          {/* Left Column: Copy ≈ 7 cols */}
-          <div className="lg:col-span-7 flex flex-col justify-center">
-            <div className="min-h-[110px] sm:min-h-[140px] lg:min-h-[175px] flex items-center">
+      <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-center">
+          {/* LEFT COLUMN: Minimal Airy Copy (5 cols) */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 flex flex-col justify-center"
+          >
+            <div className="min-h-[118px] sm:min-h-[150px] lg:min-h-[185px] flex items-center">
               <RotatingChannelHeadline activeChannel={activeChannel} />
             </div>
 
-            {/* Spec sub: clamp(1rem, 0.9rem + 0.4vw, 1.25rem) */}
-            <p className="mt-4 sm:mt-5 font-poppins font-light text-[clamp(1rem,0.9rem+0.4vw,1.25rem)] leading-relaxed text-[#141C17]/80 max-w-[620px]">
-              Kasi is the operating system for businesses that sell on WhatsApp and
-              Instagram. It answers every customer, negotiates, takes payment, and
-              pushes the order to delivery. You just prepare it.
+            <p className="mt-5 font-bloop font-normal text-[16px] sm:text-[17.5px] leading-[1.58] text-[#4E5851] max-w-[460px]">
+              Kasi answers every customer, negotiates within your rules, takes Paystack payment, and queues the order for delivery.
             </p>
 
-            <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 max-w-[500px]">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/signup"
-                className="inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#DBF361] text-[#141C17] font-semibold text-base shadow-sm hover:shadow-md hover:bg-[#d2eb57] hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all text-center"
+                className="pill-btn-dark px-7 py-3.5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A] focus-visible:ring-offset-2"
               >
                 Start free
               </Link>
@@ -105,36 +72,68 @@ export function NewHero() {
                 href="#demo-video"
                 onClick={(e) => {
                   e.preventDefault();
-                  document.getElementById("demo-video")?.scrollIntoView({ behavior: "smooth" });
+                  document
+                    .getElementById("demo-video")
+                    ?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#141C17] font-semibold text-base border border-[#0D6E42]/25 shadow-xs hover:border-[#0D6E42] hover:bg-[#0D6E42]/5 hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all text-center cursor-pointer group"
+                className="pill-btn-pale px-6 py-3.5 text-[15px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A]"
               >
-                <Play size={16} weight="fill" className="text-[#0D6E42] group-hover:scale-110 transition-transform" />
+                <Play size={14} weight="fill" className="text-[#1A7A4A]" />
                 <span>Watch explainer video</span>
               </a>
             </div>
 
-            <div className="mt-5 sm:mt-6 flex items-center flex-wrap gap-x-2 gap-y-1 font-poppins text-xs sm:text-[13px] text-[#141C17]/70">
-              <span>Works on WhatsApp, Instagram, Messenger & Telegram</span>
-              <span className="text-[#141C17]/30">·</span>
-              <span>Payments by Paystack</span>
-              <span className="text-[#141C17]/30">·</span>
-              <span>No app for your customers to download</span>
-            </div>
-          </div>
+            <p className="mt-7 font-mono-labels text-[11px] tracking-wider uppercase text-[#4E5851]/85">
+              Works on WhatsApp, Instagram, Messenger &amp; Telegram
+            </p>
+          </motion.div>
 
-          {/* Right Column: Chat Stage ≈ 5 cols */}
-          <div className="lg:col-span-5 flex justify-center items-center w-full mt-2 lg:mt-0">
-            <ChatStage
-              activeChannel={activeChannel}
-              onChannelChange={setActiveChannel}
-              isPausedExternal={isPaused}
+          {/* RIGHT COLUMN: Mascot in Soft Pastel Glow + Tall Phone-Proportioned Live ChatStage (7 cols) */}
+          <div className="lg:col-span-7 relative flex flex-col sm:flex-row items-center justify-center lg:justify-end gap-4 lg:gap-0 min-h-[480px] sm:min-h-[545px]">
+            {/* Soft radial lime-to-mint pastel glow behind mascot */}
+            <div
+              aria-hidden="true"
+              className="absolute top-1/2 left-1/2 sm:left-[28%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[440px] sm:h-[440px] rounded-full pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(219,243,97,0.48) 0%, rgba(188,242,226,0.52) 45%, rgba(244,246,241,0) 75%)",
+                filter: "blur(26px)",
+              }}
             />
+
+            {/* Main 3D Animated Kasi Mascot tucked cleanly beside the tall phone chat */}
+            <div className="relative lg:mr-[-36px] lg:self-end lg:mb-6 z-20 shrink-0">
+              <Mascot
+                pose="idle"
+                size={340}
+                waveOnMount
+                alt="Kasi 3D mascot"
+                className="w-[240px] h-[240px] sm:w-[285px] sm:h-[285px] lg:w-[340px] lg:h-[340px]"
+              />
+            </div>
+
+            {/* Tall Phone-Like Chat Card */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-30 w-full max-w-[368px] shrink-0"
+            >
+              <ChatStage
+                activeChannel={activeChannel}
+                onChannelChange={setActiveChannel}
+                isPausedExternal={isPaused}
+                compact
+              />
+            </motion.div>
           </div>
         </div>
       </div>
 
+      {/* Dual-Row Counter-Scrolling Official Partner Marquee */}
       <PartnerStrip />
     </section>
   );
 }
+
+export default NewHero;

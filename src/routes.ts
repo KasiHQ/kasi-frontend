@@ -133,7 +133,7 @@ export const ROUTES: Record<string, RouteConfig> = {
     path: '/try',
     name: 'Try it',
     specSectionId: '13',
-    status: 'stub',
+    status: 'built',
     metaTitle: 'Try Kasi Yourself | Interactive Customer Experience Demo',
     metaDescription: 'Test Kasi in real-time as a buyer on WhatsApp and see how smoothly it sells.',
     h1: 'Experience Kasi as a customer right now.',
