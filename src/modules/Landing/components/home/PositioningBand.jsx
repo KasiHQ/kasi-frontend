@@ -1,7 +1,23 @@
-// spec 2.2 — Left-Aligned Editorial Manifesto Band (no glow blobs)
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { HOME_COPY } from "../../../../content/home";
+
+function ScrollRevealWord({ word, index, total, isHighlight, scrollYProgress }) {
+  const start = index / total;
+  const end = (index + 1) / total;
+  const opacity = useTransform(scrollYProgress, [start, end], [0.3, 1]);
+
+  return (
+    <motion.span
+      style={{ opacity }}
+      className={`inline-block mr-2.5 sm:mr-3 ${
+        isHighlight ? "text-[#1A7A4A]" : "text-[#0B0F0C]"
+      }`}
+    >
+      {word}
+    </motion.span>
+  );
+}
 
 export function PositioningBand() {
   const copy = HOME_COPY["2.2"];
@@ -10,7 +26,7 @@ export function PositioningBand() {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 0.85", "center 0.45"],
+    offset: ["start 0.85", "center 0.48"],
   });
 
   const fullHeading = `${copy.headingPart1} ${copy.headingPart2}`;
@@ -20,47 +36,44 @@ export function PositioningBand() {
   return (
     <section
       ref={containerRef}
-      className="bg-[#0D6E42] text-[#F6F8F3] py-24 sm:py-32 px-4 sm:px-6 lg:px-8 selection:bg-[#DBF361] selection:text-[#141C17]"
+      className="py-14 sm:py-22 px-4 sm:px-6 lg:px-8 max-w-[1320px] mx-auto font-bloop"
     >
-      <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-end">
+      <div className="rounded-[38px] bg-white p-8 sm:p-14 lg:p-16 shadow-[0_12px_40px_-18px_rgba(11,15,12,0.05)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-end">
         <div className="lg:col-span-8">
-          <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[56px] tracking-tight leading-[1.08]">
-            {words.map((word, i) => {
-              const isHighlight = i >= splitIndex;
-              const start = i / words.length;
-              const end = (i + 1) / words.length;
-              const wordOpacity = useTransform(scrollYProgress, [start, end], [0.28, 1]);
-
-              if (shouldReduceMotion) {
+          <h2 className="font-display font-normal text-3xl sm:text-4xl lg:text-[50px] tracking-[-0.035em] leading-[1.08]">
+            <span className="sr-only">{fullHeading}</span>
+            <span aria-hidden="true">
+              {words.map((word, i) => {
+                const isHighlight = i >= splitIndex;
+                if (shouldReduceMotion) {
+                  return (
+                    <span
+                      key={i}
+                      className={`inline-block mr-2.5 sm:mr-3 ${
+                        isHighlight ? "text-[#1A7A4A]" : "text-[#0B0F0C]"
+                      }`}
+                    >
+                      {word}
+                    </span>
+                  );
+                }
                 return (
-                  <span
+                  <ScrollRevealWord
                     key={i}
-                    className={`inline-block mr-2.5 sm:mr-3 ${
-                      isHighlight ? "text-[#DBF361]" : "text-[#F6F8F3]"
-                    }`}
-                  >
-                    {word}
-                  </span>
+                    word={word}
+                    index={i}
+                    total={words.length}
+                    isHighlight={isHighlight}
+                    scrollYProgress={scrollYProgress}
+                  />
                 );
-              }
-
-              return (
-                <motion.span
-                  key={i}
-                  style={{ opacity: wordOpacity }}
-                  className={`inline-block mr-2.5 sm:mr-3 ${
-                    isHighlight ? "text-[#DBF361]" : "text-[#F6F8F3]"
-                  }`}
-                >
-                  {word}
-                </motion.span>
-              );
-            })}
+              })}
+            </span>
           </h2>
         </div>
 
-        <div className="lg:col-span-4 border-l-2 border-[#DBF361] pl-5 sm:pl-6">
-          <p className="text-base sm:text-lg text-[#F6F8F3]/90 leading-relaxed font-normal">
+        <div className="lg:col-span-4">
+          <p className="text-sm sm:text-[16px] text-[#4E5851] leading-relaxed">
             {copy.body}
           </p>
         </div>

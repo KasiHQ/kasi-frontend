@@ -191,24 +191,26 @@ export function GlobalFooter() {
         </div>
 
         {/* Giant Gradient "kasi" Wordmark + Perched Animated Mascot */}
-        <div className="relative mt-6 sm:mt-10 pt-8 sm:pt-12 flex items-end justify-center overflow-visible">
-          {/* Small Mascot sitting atop the right side of the wordmark */}
-          <div className="absolute -top-2 sm:-top-3 right-[16%] sm:right-[21%] z-20">
-            <Mascot
-              pose="wave"
-              size={84}
-              perched
-              showShadow={false}
-              alt="Kasi mascot perched on wordmark"
-              className="w-[62px] h-[62px] sm:w-[88px] sm:h-[88px]"
-            />
-          </div>
+        <div className="relative mt-10 sm:mt-16 pt-10 sm:pt-14 flex items-end justify-center overflow-visible">
+          <div className="relative inline-block">
+            {/* Small Mascot sitting directly on top of the 's' in "kasi" */}
+            <div className="absolute -top-[42px] sm:-top-[62px] lg:-top-[74px] right-[18%] sm:right-[19%] z-20">
+              <Mascot
+                pose="wave"
+                size={84}
+                perched
+                showShadow={false}
+                alt="Kasi mascot perched on wordmark"
+                className="w-[54px] h-[54px] sm:w-[76px] sm:h-[76px] lg:w-[90px] lg:h-[90px]"
+              />
+            </div>
 
-          <div
-            aria-hidden="true"
-            className="w-full text-center font-display font-medium tracking-[-0.055em] leading-[0.8] text-[clamp(6.8rem,23vw,20.5rem)] bg-gradient-to-r from-[#DBF361] via-[#9EEAA5] to-[#8BE8CB] bg-clip-text text-transparent select-none pointer-events-none"
-          >
-            kasi
+            <div
+              aria-hidden="true"
+              className="font-display font-medium tracking-[-0.055em] leading-[0.78] text-[clamp(6.8rem,23vw,20.5rem)] bg-gradient-to-r from-[#DBF361] via-[#9EEAA5] to-[#8BE8CB] bg-clip-text text-transparent select-none pointer-events-none"
+            >
+              kasi
+            </div>
           </div>
         </div>
       </div>

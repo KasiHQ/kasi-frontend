@@ -72,14 +72,7 @@ export function ChatStage({
   const isPaused = isHovered || isPausedExternal;
 
   useEffect(() => {
-    if (shouldReduceMotion) {
-      setTimelineStep(9);
-      setProgress(100);
-      return;
-    }
-
-    setTimelineStep(0);
-    setProgress(0);
+    if (shouldReduceMotion) return;
 
     const stepSchedule = [
       { step: 0, delay: 0 },
@@ -198,7 +191,7 @@ export function ChatStage({
                       <span
                         className="block h-full transition-all ease-linear"
                         style={{
-                          width: `${progress}%`,
+                          width: `${shouldReduceMotion ? 100 : progress}%`,
                           backgroundColor: cTheme.pillDot,
                         }}
                       />

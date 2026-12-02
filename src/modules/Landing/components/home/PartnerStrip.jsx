@@ -27,8 +27,9 @@ function LogoPill({ item }) {
       <img
         src={item.logo}
         alt={item.name}
+        width={22}
+        height={22}
         className="w-5 h-5 sm:w-[22px] sm:h-[22px] object-contain shrink-0"
-        loading="lazy"
       />
       <span className="font-bloop text-sm sm:text-[15px] font-medium text-[#0B0F0C]/80 whitespace-nowrap">
         {item.name}

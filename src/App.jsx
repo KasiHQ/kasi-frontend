@@ -1,66 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import Dashboard from './modules/Dashboard/pages/Dashboard';
+import { motion, useReducedMotion } from 'framer-motion';
+
+// Eager Public Marketing & Core Entry Pages (instant LCP, zero waterfall)
 import LandingPage from './modules/Landing/pages/LandingPage';
-import Marketplace from './modules/Marketplace/pages/Marketplace';
-import ProductDetail from './modules/Marketplace/pages/ProductDetail';
-import VendorProfile from './modules/Marketplace/pages/VendorProfile';
-import MainLayout from './components/layout/MainLayout';
-import NotFound from './components/layout/NotFound';
-
-import { AuthProvider } from './context/AuthContext';
-import { LayoutProvider } from './context/LayoutContext';
-import { ThemeProvider } from './context/ThemeContext';
-import Login from './modules/Auth/pages/Login';
-import Signup from './modules/Auth/pages/Signup';
-import ForgotPassword from './modules/Auth/pages/ForgotPassword';
-import VerifyEmail from './modules/Auth/pages/VerifyEmail';
-
-import Invoices from './modules/Invoices/pages/Invoices';
-import ProtectedRoute from './components/layout/ProtectedRoute';
-import SubscriptionGate from './components/layout/SubscriptionGate';
-
-const SubscriptionProtected = ({ children }) => (
-  <ProtectedRoute>
-    <SubscriptionGate>{children}</SubscriptionGate>
-  </ProtectedRoute>
-);
-
-import { ToastProvider } from './context/ToastContext';
-import Settings from './modules/Settings/pages/Settings';
-import SalesNotebook from './modules/Sales/pages/SalesNotebook';
-import Clients from './modules/Clients/pages/Clients';
-import Payments from './modules/Payments/pages/Payments';
-import Help from './modules/Help/pages/Help';
-import Products from './modules/Products/pages/Products';
-import Analytics from './modules/Analytics/pages/Analytics';
-import AdminDashboard from './modules/Admin/pages/AdminDashboard';
-import AdminUsers from './modules/Admin/pages/AdminUsers';
-import AdminInvoices from './modules/Admin/pages/AdminInvoices';
-import AdminStaff from './modules/Admin/pages/AdminStaff';
-import AdminBroadcasts from './modules/Admin/pages/AdminBroadcasts';
-import AdminTransactions from './modules/Admin/pages/AdminTransactions';
-import AdminWaitlist from './modules/Admin/pages/AdminWaitlist';
-import AdminAuditLogs from './modules/Admin/pages/AdminAuditLogs';
-import AdminBlog from './modules/Admin/pages/AdminBlog';
-import BillingDashboard from './modules/Billing/pages/BillingDashboard';
-import PaymentCallback from './modules/Billing/pages/PaymentCallback';
-import PaymentSuccess from './modules/Payments/pages/PaymentSuccess';
-import BillingCallback from './modules/Billing/pages/BillingCallback';
-import Services from './modules/Services/pages/Services';
-import Bookings from './modules/Services/pages/Bookings';
-import Chats from './modules/Conversations/pages/Chats';
-import Logistics from './modules/Logistics/pages/Logistics';
-import Fulfilment from './modules/Fulfilment/pages/Fulfilment';
-import PrivacyPolicy from './modules/Legal/pages/PrivacyPolicy';
-import TermsOfService from './modules/Legal/pages/TermsOfService';
-import DataDeletion from './modules/Legal/pages/DataDeletion';
-import { ROUTES } from './routes';
-import PageStub from './components/common/PageStub';
-import DevLogos from './pages/DevLogos';
-import DevType from './pages/DevType';
-
-// Public Feature Pages (Specs 04-12)
+import HowItWorksPage from './modules/HowItWorks/pages/HowItWorksPage';
 import FeaturesHub from './modules/Features/pages/FeaturesHub';
 import FeatureSalesEngine from './modules/Features/pages/FeatureSalesEngine';
 import FeatureFulfilment from './modules/Features/pages/FeatureFulfilment';
@@ -70,21 +14,75 @@ import FeatureChats from './modules/Features/pages/FeatureChats';
 import FeatureCustomers from './modules/Features/pages/FeatureCustomers';
 import FeatureAnalytics from './modules/Features/pages/FeatureAnalytics';
 import FeaturePlatforms from './modules/Features/pages/FeaturePlatforms';
-import HowItWorksPage from './modules/HowItWorks/pages/HowItWorksPage';
-import AboutPage from './modules/About/pages/AboutPage';
-import PricingPage from './modules/Pricing/pages/PricingPage';
-import ContactPage from './modules/Contact/pages/ContactPage';
 import TryPage from './modules/Try/pages/TryPage';
+import PricingPage from './modules/Pricing/pages/PricingPage';
+import AboutPage from './modules/About/pages/AboutPage';
+import ContactPage from './modules/Contact/pages/ContactPage';
+import PrivacyPolicy from './modules/Legal/pages/PrivacyPolicy';
+import TermsOfService from './modules/Legal/pages/TermsOfService';
+import DataDeletion from './modules/Legal/pages/DataDeletion';
+import NotFound from './components/layout/NotFound';
 
-import { OnboardingWizard } from './modules/Onboarding';
-import { usePageTracker } from './hooks/usePageTracker';
+import { AuthProvider } from './context/AuthContext';
+import { LayoutProvider } from './context/LayoutContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
+import ProtectedRoute from './components/layout/ProtectedRoute';
+import SubscriptionGate from './components/layout/SubscriptionGate';
 
-// Analytics tracker disabled on marketing and public pages to ensure instantaneous page load
+// Code-Split Auth, Marketplace & Heavy Authenticated App/Admin Modules (Recharts, Tiptap, Dexie)
+const Login = lazy(() => import('./modules/Auth/pages/Login'));
+const Signup = lazy(() => import('./modules/Auth/pages/Signup'));
+const ForgotPassword = lazy(() => import('./modules/Auth/pages/ForgotPassword'));
+const VerifyEmail = lazy(() => import('./modules/Auth/pages/VerifyEmail'));
+const Marketplace = lazy(() => import('./modules/Marketplace/pages/Marketplace'));
+const ProductDetail = lazy(() => import('./modules/Marketplace/pages/ProductDetail'));
+const VendorProfile = lazy(() => import('./modules/Marketplace/pages/VendorProfile'));
+const DevLogos = lazy(() => import('./pages/DevLogos'));
+const DevType = lazy(() => import('./pages/DevType'));
+
+const MainLayout = lazy(() => import('./components/layout/MainLayout'));
+const Dashboard = lazy(() => import('./modules/Dashboard/pages/Dashboard'));
+const Invoices = lazy(() => import('./modules/Invoices/pages/Invoices'));
+const Settings = lazy(() => import('./modules/Settings/pages/Settings'));
+const SalesNotebook = lazy(() => import('./modules/Sales/pages/SalesNotebook'));
+const Clients = lazy(() => import('./modules/Clients/pages/Clients'));
+const Payments = lazy(() => import('./modules/Payments/pages/Payments'));
+const Help = lazy(() => import('./modules/Help/pages/Help'));
+const Products = lazy(() => import('./modules/Products/pages/Products'));
+const Analytics = lazy(() => import('./modules/Analytics/pages/Analytics'));
+const AdminDashboard = lazy(() => import('./modules/Admin/pages/AdminDashboard'));
+const AdminUsers = lazy(() => import('./modules/Admin/pages/AdminUsers'));
+const AdminInvoices = lazy(() => import('./modules/Admin/pages/AdminInvoices'));
+const AdminStaff = lazy(() => import('./modules/Admin/pages/AdminStaff'));
+const AdminBroadcasts = lazy(() => import('./modules/Admin/pages/AdminBroadcasts'));
+const AdminTransactions = lazy(() => import('./modules/Admin/pages/AdminTransactions'));
+const AdminWaitlist = lazy(() => import('./modules/Admin/pages/AdminWaitlist'));
+const AdminAuditLogs = lazy(() => import('./modules/Admin/pages/AdminAuditLogs'));
+const AdminBlog = lazy(() => import('./modules/Admin/pages/AdminBlog'));
+const BillingDashboard = lazy(() => import('./modules/Billing/pages/BillingDashboard'));
+const PaymentCallback = lazy(() => import('./modules/Billing/pages/PaymentCallback'));
+const PaymentSuccess = lazy(() => import('./modules/Payments/pages/PaymentSuccess'));
+const BillingCallback = lazy(() => import('./modules/Billing/pages/BillingCallback'));
+const Services = lazy(() => import('./modules/Services/pages/Services'));
+const Bookings = lazy(() => import('./modules/Services/pages/Bookings'));
+const Chats = lazy(() => import('./modules/Conversations/pages/Chats'));
+const Logistics = lazy(() => import('./modules/Logistics/pages/Logistics'));
+const Fulfilment = lazy(() => import('./modules/Fulfilment/pages/Fulfilment'));
+const OnboardingWizard = lazy(() =>
+  import('./modules/Onboarding').then((m) => ({ default: m.OnboardingWizard }))
+);
+
+const SubscriptionProtected = ({ children }) => (
+  <ProtectedRoute>
+    <SubscriptionGate>{children}</SubscriptionGate>
+  </ProtectedRoute>
+);
+
 function AnalyticsTracker() {
   return null;
 }
 
-// Helper component to scroll to top or target hash element on navigation changes
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
@@ -118,218 +116,308 @@ function ScrollToTop() {
   return null;
 }
 
+function SubtleRouteFade({ children }) {
+  const { pathname } = useLocation();
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return children;
+  }
+
+  return (
+    <motion.div
+      key={pathname}
+      initial={{ opacity: 0.92 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 function App() {
   return (
     <AuthProvider>
       <ToastProvider>
         <ThemeProvider>
-        <LayoutProvider>
-        <Router>
-          <AnalyticsTracker />
-          <ScrollToTop />
-          <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<TermsOfService />} />
-          <Route path="/data-deletion" element={<DataDeletion />} />
-          <Route path="/payment/success" element={<PaymentSuccess />} />
-          <Route path="/onboarding" element={
-            <ProtectedRoute>
-              <OnboardingWizard />
-            </ProtectedRoute>
-          } />
-          
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/market" element={<Marketplace />} />
-          <Route path="/market/product/:id" element={<ProductDetail />} />
-          <Route path="/market/vendor/:vendorId" element={<VendorProfile />} />
-          
-          {/* Public Spec Routes */}
-          <Route path="/how-it-works" element={<HowItWorksPage />} />
-          <Route path="/features" element={<FeaturesHub />} />
-          <Route path="/features/sales-engine" element={<FeatureSalesEngine />} />
-          <Route path="/features/fulfilment" element={<FeatureFulfilment />} />
-          <Route path="/features/delivery" element={<FeatureDelivery />} />
-          <Route path="/features/payments" element={<FeaturePayments />} />
-          <Route path="/features/chats" element={<FeatureChats />} />
-          <Route path="/features/customers" element={<FeatureCustomers />} />
-          <Route path="/features/analytics" element={<FeatureAnalytics />} />
-          <Route path="/platforms" element={<FeaturePlatforms />} />
-          <Route path="/try" element={<TryPage />} />
-          <Route path="/pricing" element={<PricingPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/get-started" element={<Signup />} />
-          
-          {/* Dev-only inspection routes */}
-          <Route path="/dev/logos" element={<DevLogos />} />
-          <Route path="/dev/type" element={<DevType />} />
-          
-          <Route element={<MainLayout />}>
-              <Route path="/dashboard" element={
-                <SubscriptionProtected>
-                  <Dashboard />
-                </SubscriptionProtected>
-              } />
+          <LayoutProvider>
+            <Router>
+              <AnalyticsTracker />
+              <ScrollToTop />
+              <Suspense fallback={<div className="min-h-screen bg-[#F4F6F1]" />}>
+                <SubtleRouteFade>
+                  <Routes>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/signup" element={<Signup />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/verify-email" element={<VerifyEmail />} />
+                    <Route path="/privacy" element={<PrivacyPolicy />} />
+                    <Route path="/terms" element={<TermsOfService />} />
+                    <Route path="/data-deletion" element={<DataDeletion />} />
+                    <Route path="/payment/success" element={<PaymentSuccess />} />
+                    <Route
+                      path="/onboarding"
+                      element={
+                        <ProtectedRoute>
+                          <OnboardingWizard />
+                        </ProtectedRoute>
+                      }
+                    />
 
-              {/* New primary pages */}
-              <Route path="/chats" element={
-                <SubscriptionProtected>
-                  <Chats />
-                </SubscriptionProtected>
-              } />
-              <Route path="/logistics" element={
-                <SubscriptionProtected>
-                  <Logistics />
-                </SubscriptionProtected>
-              } />
-              <Route path="/fulfilment" element={
-                <SubscriptionProtected>
-                  <Fulfilment />
-                </SubscriptionProtected>
-              } />
-              <Route path="/customers" element={
-                <SubscriptionProtected>
-                  <Clients />
-                </SubscriptionProtected>
-              } />
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/market" element={<Marketplace />} />
+                    <Route path="/market/product/:id" element={<ProductDetail />} />
+                    <Route path="/market/vendor/:vendorId" element={<VendorProfile />} />
 
-              {/* Keep old /clients route working as alias */}
-              <Route path="/clients" element={
-                <SubscriptionProtected>
-                  <Clients />
-                </SubscriptionProtected>
-              } />
+                    {/* Public Spec Routes */}
+                    <Route path="/how-it-works" element={<HowItWorksPage />} />
+                    <Route path="/features" element={<FeaturesHub />} />
+                    <Route path="/features/sales-engine" element={<FeatureSalesEngine />} />
+                    <Route path="/features/fulfilment" element={<FeatureFulfilment />} />
+                    <Route path="/features/delivery" element={<FeatureDelivery />} />
+                    <Route path="/features/payments" element={<FeaturePayments />} />
+                    <Route path="/features/chats" element={<FeatureChats />} />
+                    <Route path="/features/customers" element={<FeatureCustomers />} />
+                    <Route path="/features/analytics" element={<FeatureAnalytics />} />
+                    <Route path="/platforms" element={<FeaturePlatforms />} />
+                    <Route path="/try" element={<TryPage />} />
+                    <Route path="/pricing" element={<PricingPage />} />
+                    <Route path="/about" element={<AboutPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
+                    <Route path="/get-started" element={<Signup />} />
 
-              <Route path="/sales" element={
-                <SubscriptionProtected>
-                  <SalesNotebook />
-                </SubscriptionProtected>
-              } />
-              <Route path="/invoices" element={
-                <SubscriptionProtected>
-                  <Invoices />
-                </SubscriptionProtected>
-              } />
-              
-              <Route path="/payments" element={
-                <SubscriptionProtected>
-                  <Payments />
-                </SubscriptionProtected>
-              } />
+                    {/* Dev-only inspection routes */}
+                    <Route path="/dev/logos" element={<DevLogos />} />
+                    <Route path="/dev/type" element={<DevType />} />
 
-              <Route path="/billing" element={
-                <ProtectedRoute>
-                  <BillingDashboard />
-                </ProtectedRoute>
-              } />
+                    <Route element={<MainLayout />}>
+                      <Route
+                        path="/dashboard"
+                        element={
+                          <SubscriptionProtected>
+                            <Dashboard />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/chats"
+                        element={
+                          <SubscriptionProtected>
+                            <Chats />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/logistics"
+                        element={
+                          <SubscriptionProtected>
+                            <Logistics />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/fulfilment"
+                        element={
+                          <SubscriptionProtected>
+                            <Fulfilment />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/customers"
+                        element={
+                          <SubscriptionProtected>
+                            <Clients />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/clients"
+                        element={
+                          <SubscriptionProtected>
+                            <Clients />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/sales"
+                        element={
+                          <SubscriptionProtected>
+                            <SalesNotebook />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/invoices"
+                        element={
+                          <SubscriptionProtected>
+                            <Invoices />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/payments"
+                        element={
+                          <SubscriptionProtected>
+                            <Payments />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/billing"
+                        element={
+                          <ProtectedRoute>
+                            <BillingDashboard />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/payment/callback"
+                        element={
+                          <ProtectedRoute>
+                            <PaymentCallback />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/billing/callback"
+                        element={
+                          <ProtectedRoute>
+                            <BillingCallback />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/products"
+                        element={
+                          <SubscriptionProtected>
+                            <Products />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/services"
+                        element={
+                          <SubscriptionProtected>
+                            <Services />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/bookings"
+                        element={
+                          <SubscriptionProtected>
+                            <Bookings />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/analytics"
+                        element={
+                          <SubscriptionProtected>
+                            <Analytics />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
+                        path="/settings"
+                        element={
+                          <ProtectedRoute>
+                            <Settings />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/help"
+                        element={
+                          <ProtectedRoute>
+                            <Help />
+                          </ProtectedRoute>
+                        }
+                      />
 
-              <Route path="/payment/callback" element={
-                <ProtectedRoute>
-                  <PaymentCallback />
-                </ProtectedRoute>
-              } />
+                      <Route
+                        path="/kasisalienceadministration"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Finance Admin', 'Support Admin']}>
+                            <AdminDashboard />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/users"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
+                            <AdminUsers />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/invoices"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Finance Admin']}>
+                            <AdminInvoices />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/transactions"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Finance Admin']}>
+                            <AdminTransactions />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/waitlist"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin']}>
+                            <AdminWaitlist />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/audit-logs"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
+                            <AdminAuditLogs />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/broadcasts"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
+                            <AdminBroadcasts />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/blog"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
+                            <AdminBlog />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/staff"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin']}>
+                            <AdminStaff />
+                          </ProtectedRoute>
+                        }
+                      />
+                    </Route>
 
-
-              <Route path="/billing/callback" element={
-                <ProtectedRoute>
-                  <BillingCallback />
-                </ProtectedRoute>
-              } />
-
-              <Route path="/products" element={
-                <SubscriptionProtected>
-                  <Products />
-                </SubscriptionProtected>
-              } />
-
-              <Route path="/services" element={
-                <SubscriptionProtected>
-                  <Services />
-                </SubscriptionProtected>
-              } />
-
-              <Route path="/bookings" element={
-                <SubscriptionProtected>
-                  <Bookings />
-                </SubscriptionProtected>
-              } />
-
-              <Route path="/analytics" element={
-                <SubscriptionProtected>
-                  <Analytics />
-                </SubscriptionProtected>
-              } />
-              
-              <Route path="/settings" element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
-              } />
-              
-              <Route path="/help" element={
-                <ProtectedRoute>
-                   <Help />
-                </ProtectedRoute>
-              } />
-
-
-
-              <Route path="/kasisalienceadministration" element={
-                <ProtectedRoute allowedRoles={['Super Admin', 'Finance Admin', 'Support Admin']}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/users" element={
-                <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
-                  <AdminUsers />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/invoices" element={
-                <ProtectedRoute allowedRoles={['Super Admin', 'Finance Admin']}>
-                  <AdminInvoices />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/transactions" element={
-                <ProtectedRoute allowedRoles={['Super Admin', 'Finance Admin']}>
-                  <AdminTransactions />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/waitlist" element={
-                <ProtectedRoute allowedRoles={['Super Admin']}>
-                  <AdminWaitlist />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/audit-logs" element={
-                <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
-                  <AdminAuditLogs />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/broadcasts" element={
-                <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
-                  <AdminBroadcasts />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/blog" element={
-                <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
-                  <AdminBlog />
-                </ProtectedRoute>
-              } />
-              <Route path="/kasisalienceadministration/staff" element={
-                <ProtectedRoute allowedRoles={['Super Admin']}>
-                  <AdminStaff />
-                </ProtectedRoute>
-              } />
-          </Route>
-          {/* Catch-all 404 Route */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Router>
-      </LayoutProvider>
-      </ThemeProvider>
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </SubtleRouteFade>
+              </Suspense>
+            </Router>
+          </LayoutProvider>
+        </ThemeProvider>
       </ToastProvider>
     </AuthProvider>
   );

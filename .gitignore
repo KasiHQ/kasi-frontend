@@ -27,7 +27,6 @@ playwright-report/
 !README.md
 !REDESIGN_AUDIT.md
 !MASCOT_ASSETS.md
-!KASI_Website_Build_Spec_v2.md
 !docs/*.md
 !public/**/*.md
 

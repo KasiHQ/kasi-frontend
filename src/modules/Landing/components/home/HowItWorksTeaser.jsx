@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check } from "@phosphor-icons/react";
 import { HOME_COPY } from "../../../../content/home";
 import { Mascot } from "../../../../components/Mascot";
@@ -158,15 +158,13 @@ export function HowItWorksTeaser({ showCta = true }) {
 
       {/* Rounded White Step Detail Panel Below */}
       <div className="rounded-[36px] sm:rounded-[40px] bg-white p-6 sm:p-10 lg:p-12 shadow-[0_16px_48px_-16px_rgba(11,15,12,0.06)]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeStep}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
-          >
+        <motion.div
+          key={activeStep}
+          initial={shouldReduceMotion ? false : { opacity: 0.65, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+        >
             {/* Left Copy */}
             <div className="lg:col-span-5 flex flex-col justify-center">
               <span className="font-mono-labels text-xs text-[#4E5851] mb-3">
@@ -229,8 +227,7 @@ export function HowItWorksTeaser({ showCta = true }) {
                 </div>
               </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );

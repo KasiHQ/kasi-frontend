@@ -15,7 +15,7 @@ export default function VendorProfile() {
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy] = useState('newest');
   
   // Show Phone state
   const [showPhone, setShowPhone] = useState(false);

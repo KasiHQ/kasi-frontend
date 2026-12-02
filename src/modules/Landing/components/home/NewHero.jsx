@@ -142,7 +142,7 @@ export function NewHero() {
                 scale: { type: "spring", stiffness: 280, damping: 20, delay: 0.35 },
                 y: { duration: 5.4, repeat: Infinity, ease: "easeInOut", delay: 0.9 },
               }}
-              className="relative lg:absolute lg:top-[96px] lg:left-0 z-20 mb-2 lg:mb-0 self-start sm:self-center inline-flex items-center gap-3 rounded-full bg-[#0B0F0C] text-white p-2 pr-5 shadow-[0_18px_40px_-10px_rgba(11,15,12,0.25)]"
+              className="relative lg:absolute lg:top-[58px] lg:left-[8%] z-20 mb-2 lg:mb-0 self-start sm:self-center inline-flex items-center gap-3 rounded-full bg-[#0B0F0C] text-white p-2 pr-5 shadow-[0_18px_40px_-10px_rgba(11,15,12,0.25)]"
             >
               <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#DBF361] to-[#9BE8C5] text-[#0B0F0C] flex items-center justify-center shrink-0">
                 <Lightning size={17} weight="fill" />
@@ -171,14 +171,16 @@ export function NewHero() {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative lg:absolute lg:right-0 lg:bottom-0 z-30 w-full flex justify-center lg:justify-end mt-2 lg:mt-0"
+              className="relative lg:absolute lg:right-0 lg:bottom-0 z-30 w-full lg:w-auto flex justify-center lg:justify-end mt-2 lg:mt-0 pointer-events-none"
             >
-              <ChatStage
-                activeChannel={activeChannel}
-                onChannelChange={setActiveChannel}
-                isPausedExternal={isPaused}
-                compact
-              />
+              <div className="w-full max-w-[390px] pointer-events-auto">
+                <ChatStage
+                  activeChannel={activeChannel}
+                  onChannelChange={setActiveChannel}
+                  isPausedExternal={isPaused}
+                  compact
+                />
+              </div>
             </motion.div>
           </div>
         </div>

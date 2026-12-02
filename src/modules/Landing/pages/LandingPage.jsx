@@ -4,6 +4,7 @@ import { WaitlistModal } from "../components/WaitlistModal";
 // Bloop-Style Modular Homepage Sections
 import { NewNav } from "../components/home/NewNav";
 import { NewHero } from "../components/home/NewHero";
+import { PositioningBand } from "../components/home/PositioningBand";
 import { PillarsSection } from "../components/home/PillarsSection";
 import { HowItWorksTeaser } from "../components/home/HowItWorksTeaser";
 import { ActivityStatsSection } from "../components/home/ActivityStatsSection";
@@ -30,6 +31,9 @@ const LandingPage = () => {
 
       {/* Split Hero + Animated Mascot + Floating Chips + Live ChatStage + Dual Logo Marquee */}
       <NewHero />
+
+      {/* Scroll-Driven Pitch Card */}
+      <PositioningBand />
 
       {/* Three Pastel Capability Cards (It sells / It fulfils / It grows) + Peeking Mascot */}
       <PillarsSection />

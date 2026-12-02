@@ -33,12 +33,6 @@ export function NewNav() {
   const location = useLocation();
 
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setFeaturesOpen(false);
-    setCompanyOpen(false);
-  }, [location.pathname]);
-
-  useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 18);
     };
@@ -118,6 +112,7 @@ export function NewNav() {
                         <Link
                           key={item.href}
                           to={item.href}
+                          onClick={() => setFeaturesOpen(false)}
                           className={`p-3 rounded-[18px] hover:bg-[#F4F6F1] transition-colors block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A] ${
                             item.href === "/features" ? "col-span-2 bg-[#F4F6F1]/70" : ""
                           }`}
@@ -227,6 +222,7 @@ export function NewNav() {
                           <Link
                             key={item.title}
                             to={item.href}
+                            onClick={() => setCompanyOpen(false)}
                             className="p-3 rounded-[18px] hover:bg-[#F4F6F1] transition-colors block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A]"
                           >
                             <div className="text-[13px] font-semibold text-[#0B0F0C] group-hover:text-[#1A7A4A] transition-colors">

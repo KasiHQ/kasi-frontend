@@ -51,14 +51,10 @@ function CountUpNumber({ target, prefix = "", suffix = "" }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.5 });
   const shouldReduceMotion = useReducedMotion();
-  const [value, setValue] = useState(shouldReduceMotion ? target : 0);
+  const [value, setValue] = useState(0);
 
   useEffect(() => {
-    if (shouldReduceMotion) {
-      setValue(target);
-      return;
-    }
-    if (!isInView) return;
+    if (shouldReduceMotion || !isInView) return;
 
     const duration = 900;
     const start = performance.now();
@@ -77,10 +73,12 @@ function CountUpNumber({ target, prefix = "", suffix = "" }) {
     return () => cancelAnimationFrame(rafId);
   }, [isInView, target, shouldReduceMotion]);
 
+  const displayValue = shouldReduceMotion ? target : value;
+
   return (
     <span ref={ref}>
       {prefix}
-      {value.toLocaleString()}
+      {displayValue.toLocaleString()}
       {suffix}
     </span>
   );
