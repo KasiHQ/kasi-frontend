@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check } from "@phosphor-icons/react";
-import { Mascot } from "../../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../../components/PlushSpotAvatar";
 
 const KASI_FAQS = [
   {
@@ -40,7 +40,18 @@ const KASI_FAQS = [
 export function BloopFaqSection({ customFaqs }) {
   const faqs = customFaqs || KASI_FAQS;
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [isAnswering, setIsAnswering] = useState(false);
+  const answerTimerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const handleSelectFaq = (idx) => {
+    setSelectedIdx(idx);
+    if (!shouldReduceMotion) {
+      setIsAnswering(true);
+      clearTimeout(answerTimerRef.current);
+      answerTimerRef.current = setTimeout(() => setIsAnswering(false), 680);
+    }
+  };
 
   const current = faqs[selectedIdx] || faqs[0];
 
@@ -61,7 +72,7 @@ export function BloopFaqSection({ customFaqs }) {
               <button
                 key={item.q}
                 type="button"
-                onClick={() => setSelectedIdx(idx)}
+                onClick={() => handleSelectFaq(idx)}
                 className={`w-full text-left rounded-[24px] px-6 py-5 flex items-center justify-between gap-4 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A] ${
                   isActive
                     ? "bg-[#0B0F0C] text-white shadow-[0_14px_34px_-10px_rgba(11,15,12,0.28)]"
@@ -90,7 +101,14 @@ export function BloopFaqSection({ customFaqs }) {
           {/* Chat Header */}
           <div className="flex items-center justify-between gap-4 pb-5">
             <div className="flex items-center gap-3">
-              <Mascot pose="avatar" size={44} alt="Kasi mascot avatar" />
+              <div className="w-11 h-11 rounded-full bg-[#F4F6F1] flex items-center justify-center shrink-0">
+                <PlushSpotAvatar
+                  preset="faq"
+                  size={42}
+                  state={isAnswering ? "working" : "default"}
+                  label="Kasi FAQ assistant avatar"
+                />
+              </div>
               <div>
                 <div className="text-sm font-semibold text-[#0B0F0C]">Kasi</div>
                 <div className="text-xs text-[#4E5851]">

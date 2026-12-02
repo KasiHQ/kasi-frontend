@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useId } from "react";
 import {
   motion,
   AnimatePresence,
   useMotionValue,
   useSpring,
+  useTransform,
   useReducedMotion,
 } from "framer-motion";
 
@@ -18,14 +19,9 @@ export type MascotPose =
   | "holding-box"
   | "avatar";
 
+export type MascotActivityState = "default" | "working" | "sleeping";
 export type MascotSizePreset = "avatar" | "sm" | "md" | "lg" | "hero";
 
-/**
- * One-line-per-pose asset manifest.
- * Currently wired to the real 3D Kasi mascot (optimized from public/images/mascot.png).
- * When dedicated Recraft renders are dropped into public/mascot/, change any single line below
- * (e.g. headset: "/mascot/headset.png") — zero component code changes needed.
- */
 const DEFAULT_RIG_BASE = "/mascot/mascot-rig-base.webp";
 const DEFAULT_RIG_BASE_SM = "/mascot/mascot-rig-base-sm.webp";
 
@@ -41,6 +37,20 @@ export const MASCOT_POSE_ASSETS: Record<MascotPose, string> = {
   avatar: "/mascot/avatar.webp",
 };
 
+/**
+ * Optional layered rig paths if separate transparent parts are dropped into public/mascot/.
+ * Leaving entries null uses the unified rig-base WebP + live SVG 3D eye overlay.
+ */
+export const MASCOT_LAYER_ASSETS: {
+  body: string | null;
+  eyes: string | null;
+  arm: string | null;
+} = {
+  body: null,
+  eyes: null,
+  arm: null,
+};
+
 const SIZE_MAP: Record<MascotSizePreset, number> = {
   avatar: 40,
   sm: 96,
@@ -50,14 +60,18 @@ const SIZE_MAP: Record<MascotSizePreset, number> = {
 };
 
 const REAL_KASI_CHIPS = [
+  "Sale closed ✓",
   "Order confirmed ✓",
   "Payment verified · ₦18,500",
   "Replied in 3s ✓",
-  "Delivery fee locked ✓",
 ];
+
+const SLEEP_IDLE_MS = 20_000;
 
 export interface MascotProps {
   pose?: MascotPose;
+  /** Controlled activity state ('default' | 'working' | 'sleeping'). Auto-sleeps after 20s idle when omitted. */
+  state?: MascotActivityState;
   size?: number | MascotSizePreset;
   peek?: boolean;
   perched?: boolean;
@@ -65,22 +79,28 @@ export interface MascotProps {
   waveOnMount?: boolean;
   interactive?: boolean;
   forcePlaceholder?: boolean;
+  forceReducedMotion?: boolean;
+  enableAutoSleep?: boolean;
   showShadow?: boolean;
+  /** Biases eye + head direction (e.g. { x: 0.78, y: 0.05 } to watch the hero chat card). */
+  lookBias?: { x: number; y: number } | null;
+  /** Incrementing counter that triggers a celebratory happy hop (e.g. when "REPLIED IN 3S" appears). */
+  happyTrigger?: number;
+  /** Incrementing counter that triggers a brief glance toward glanceDirection (e.g. on channel switch). */
+  glanceTrigger?: number;
+  glanceDirection?: { x: number; y: number };
   alt?: string;
   className?: string;
 }
 
-/**
- * Neutral Kasi-green capsule fallback rig (used only if asset fails to load or forcePlaceholder=true).
- */
 function CapsuleFallback({
   eyeX,
   eyeY,
-  isBlinking,
+  eyesClosed,
 }: {
   eyeX: number;
   eyeY: number;
-  isBlinking: boolean;
+  eyesClosed: boolean;
 }) {
   return (
     <svg viewBox="0 0 200 220" className="w-full h-full overflow-visible" aria-hidden="true">
@@ -91,17 +111,13 @@ function CapsuleFallback({
           <stop offset="100%" stopColor="#1A7A4A" />
         </linearGradient>
       </defs>
-      {/* Feet */}
       <ellipse cx="78" cy="196" rx="18" ry="11" fill="#1A7A4A" />
       <ellipse cx="122" cy="196" rx="18" ry="11" fill="#1A7A4A" />
-      {/* Rounded Capsule Body */}
       <rect x="38" y="24" width="124" height="168" rx="62" fill="url(#kasiCapsuleGrad)" />
-      {/* Rosy Cheeks */}
       <ellipse cx="64" cy="112" rx="11" ry="7" fill="#F59E8B" opacity="0.45" />
       <ellipse cx="136" cy="112" rx="11" ry="7" fill="#F59E8B" opacity="0.45" />
-      {/* Eyes */}
       <g transform={`translate(${eyeX * 3.2}, ${eyeY * 3.2})`}>
-        {isBlinking ? (
+        {eyesClosed ? (
           <>
             <path d="M68 96 Q76 102 84 96" stroke="#0B0F0C" strokeWidth="4" strokeLinecap="round" fill="none" />
             <path d="M116 96 Q124 102 132 96" stroke="#0B0F0C" strokeWidth="4" strokeLinecap="round" fill="none" />
@@ -115,7 +131,6 @@ function CapsuleFallback({
           </>
         )}
       </g>
-      {/* Kasi Lime Smile */}
       <path
         d="M86 112 Q100 125 114 112"
         stroke="#DBF361"
@@ -127,19 +142,10 @@ function CapsuleFallback({
   );
 }
 
-/**
- * Subtle pose accessories rendered when using the shared base mascot image.
- * Automatically hidden once a dedicated pose PNG/WebP is configured in MASCOT_POSE_ASSETS.
- */
 function PoseAccessoryOverlay({ pose }: { pose: MascotPose }) {
   if (pose === "headset") {
     return (
-      <svg
-        viewBox="0 0 1024 1024"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        aria-hidden="true"
-      >
-        {/* Clean white 3D-styled support headset matching Bloop's Support Agent card */}
+      <svg viewBox="0 0 1024 1024" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
         <path
           d="M 235 450 C 205 225, 420 120, 560 155 C 690 188, 765 280, 742 395"
           fill="none"
@@ -183,12 +189,7 @@ function PoseAccessoryOverlay({ pose }: { pose: MascotPose }) {
 
   if (pose === "holding-box") {
     return (
-      <svg
-        viewBox="0 0 1024 1024"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        aria-hidden="true"
-      >
-        {/* Crisp mini dispatch/fulfilment parcel badge held in front */}
+      <svg viewBox="0 0 1024 1024" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
         <g transform="translate(410, 565) rotate(-5)">
           <rect
             x="0"
@@ -222,12 +223,7 @@ function PoseAccessoryOverlay({ pose }: { pose: MascotPose }) {
 
   if (pose === "holding-card") {
     return (
-      <svg
-        viewBox="0 0 1024 1024"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        aria-hidden="true"
-      >
-        {/* Crisp mini CRM/ledger card held in front */}
+      <svg viewBox="0 0 1024 1024" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
         <g transform="translate(405, 560) rotate(4)">
           <rect
             x="0"
@@ -252,11 +248,7 @@ function PoseAccessoryOverlay({ pose }: { pose: MascotPose }) {
 
   if (pose === "thinking") {
     return (
-      <svg
-        viewBox="0 0 1024 1024"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 1024 1024" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
         <circle cx="775" cy="185" r="16" fill="#FFFFFF" opacity="0.9" />
         <circle cx="825" cy="132" r="26" fill="#FFFFFF" opacity="0.95" />
         <rect x="845" y="46" width="136" height="68" rx="34" fill="#0B0F0C" />
@@ -272,6 +264,7 @@ function PoseAccessoryOverlay({ pose }: { pose: MascotPose }) {
 
 export function Mascot({
   pose = "idle",
+  state: controlledState,
   size = "md",
   peek = false,
   perched = false,
@@ -279,11 +272,19 @@ export function Mascot({
   waveOnMount = false,
   interactive = true,
   forcePlaceholder = false,
+  forceReducedMotion = false,
+  enableAutoSleep,
   showShadow = true,
+  lookBias = null,
+  happyTrigger = 0,
+  glanceTrigger = 0,
+  glanceDirection = { x: 0.84, y: -0.06 },
   alt = "Kasi mascot",
   className = "",
 }: MascotProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const shouldReduceMotion = Boolean(prefersReducedMotion || forceReducedMotion);
+  const uid = useId().replace(/:/g, "");
   const containerRef = useRef<HTMLDivElement>(null);
 
   const pxSize = typeof size === "number" ? size : SIZE_MAP[size] || 168;
@@ -293,55 +294,158 @@ export function Mascot({
   const [isHovered, setIsHovered] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const [isWavingIntro, setIsWavingIntro] = useState(false);
+  const [isAutoSleeping, setIsAutoSleeping] = useState(false);
+  const [isHappyHopping, setIsHappyHopping] = useState(false);
+  const [isGlancing, setIsGlancing] = useState(false);
   const [clickBurst, setClickBurst] = useState<{ id: number; text: string } | null>(null);
   const clickIndexRef = useRef(0);
+  const prevHappyRef = useRef(happyTrigger);
+  const prevGlanceRef = useRef(glanceTrigger);
 
-  // Normalized eye gaze target in [-1, 1] combining cursor + scroll!
+  const autoSleepEnabled = enableAutoSleep ?? controlledState === undefined;
+  const effectiveState: MascotActivityState =
+    controlledState ?? (isAutoSleeping ? "sleeping" : "default");
+  const isSleeping = effectiveState === "sleeping";
+  const isWorking = effectiveState === "working";
+
+  // Normalized eye & head gaze target in [-1, 1]
   const rawEyeX = useMotionValue(0);
   const rawEyeY = useMotionValue(0);
-  const eyeX = useSpring(rawEyeX, { stiffness: 260, damping: 24, mass: 0.5 });
-  const eyeY = useSpring(rawEyeY, { stiffness: 260, damping: 24, mass: 0.5 });
+  const eyeX = useSpring(rawEyeX, { stiffness: 220, damping: 24, mass: 0.55 });
+  const eyeY = useSpring(rawEyeY, { stiffness: 220, damping: 24, mass: 0.55 });
 
-  // Track smoothed values in state for fallback or SVG transforms where needed,
-  // while using motion values directly on the glossy 3D eye rig for 60fps zero-re-render tracking!
+  // Subtle smoothed head follow (small range so the plush body feels responsive, never sliding wildly)
+  const headX = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-4.5, 4.5]);
+  const headY = useTransform(eyeY, [-1, 1], shouldReduceMotion ? [0, 0] : [-2.8, 2.8]);
+  const headTilt = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-2.2, 2.2]);
+
+  const pupilShiftX = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-14.5, 14.5]);
+  const pupilShiftY = useTransform(eyeY, [-1, 1], shouldReduceMotion ? [0, 0] : [-11, 11]);
+
   const lastCursorOffset = useRef({ x: 0, y: 0 });
+  const lastTiltOffset = useRef({ x: 0, y: 0 });
   const lastScrollOffset = useRef(0);
+  const lookBiasRef = useRef(lookBias);
+  const isGlancingRef = useRef(isGlancing);
+  const glanceDirRef = useRef(glanceDirection);
+
+  useEffect(() => {
+    lookBiasRef.current = lookBias;
+    isGlancingRef.current = isGlancing;
+    glanceDirRef.current = glanceDirection;
+  });
 
   const syncGaze = useCallback(() => {
-    const combinedX = Math.max(-1, Math.min(1, lastCursorOffset.current.x));
-    const combinedY = Math.max(
-      -1,
-      Math.min(1, lastCursorOffset.current.y + lastScrollOffset.current)
-    );
-    rawEyeX.set(combinedX);
-    rawEyeY.set(combinedY);
-  }, [rawEyeX, rawEyeY]);
+    if (shouldReduceMotion || isSleeping) {
+      rawEyeX.set(0);
+      rawEyeY.set(0);
+      return;
+    }
+
+    if (isGlancingRef.current) {
+      rawEyeX.set(Math.max(-1, Math.min(1, glanceDirRef.current.x)));
+      rawEyeY.set(Math.max(-1, Math.min(1, glanceDirRef.current.y)));
+      return;
+    }
+
+    const bias = lookBiasRef.current;
+    const pointerX = lastCursorOffset.current.x || lastTiltOffset.current.x;
+    const pointerY = lastCursorOffset.current.y || lastTiltOffset.current.y;
+
+    const targetX = bias ? bias.x * 0.72 + pointerX * 0.28 : pointerX;
+    const targetY = bias
+      ? bias.y * 0.72 + pointerY * 0.28
+      : pointerY + lastScrollOffset.current;
+
+    rawEyeX.set(Math.max(-1, Math.min(1, targetX)));
+    rawEyeY.set(Math.max(-1, Math.min(1, targetY)));
+  }, [rawEyeX, rawEyeY, shouldReduceMotion, isSleeping]);
+
+  useEffect(() => {
+    syncGaze();
+  }, [isWorking, isSleeping, isGlancing, lookBias, syncGaze]);
+
+  // 20-second inactivity auto-sleep, waking immediately on pointer/touch/keyboard input
+  useEffect(() => {
+    if (!autoSleepEnabled || shouldReduceMotion || isAvatar) return;
+
+    let sleepTimer: ReturnType<typeof setTimeout>;
+    const resetIdleTimer = () => {
+      setIsAutoSleeping((prev) => (prev ? false : prev));
+      clearTimeout(sleepTimer);
+      sleepTimer = setTimeout(() => {
+        setIsAutoSleeping(true);
+      }, SLEEP_IDLE_MS);
+    };
+
+    resetIdleTimer();
+    window.addEventListener("pointermove", resetIdleTimer, { passive: true });
+    window.addEventListener("pointerdown", resetIdleTimer, { passive: true });
+    window.addEventListener("keydown", resetIdleTimer, { passive: true });
+    window.addEventListener("touchstart", resetIdleTimer, { passive: true });
+
+    return () => {
+      clearTimeout(sleepTimer);
+      window.removeEventListener("pointermove", resetIdleTimer);
+      window.removeEventListener("pointerdown", resetIdleTimer);
+      window.removeEventListener("keydown", resetIdleTimer);
+      window.removeEventListener("touchstart", resetIdleTimer);
+    };
+  }, [autoSleepEnabled, shouldReduceMotion, isAvatar]);
 
   // Hero wave-on-load behavior
   useEffect(() => {
     if (!waveOnMount || shouldReduceMotion || isAvatar) return;
-    const tStart = setTimeout(() => setIsWavingIntro(true), 350);
-    const tEnd = setTimeout(() => setIsWavingIntro(false), 2200);
+    const tStart = setTimeout(() => setIsWavingIntro(true), 320);
+    const tEnd = setTimeout(() => setIsWavingIntro(false), 2100);
     return () => {
       clearTimeout(tStart);
       clearTimeout(tEnd);
     };
   }, [waveOnMount, shouldReduceMotion, isAvatar]);
 
-  // Natural random blink every 3.2s to 6.0s
+  // React to external happy hop trigger (e.g. "REPLIED IN 3S" in hero chat)
   useEffect(() => {
-    if (shouldReduceMotion || isAvatar) return;
+    if (happyTrigger === prevHappyRef.current) return;
+    prevHappyRef.current = happyTrigger;
+    if (shouldReduceMotion || isAvatar || isSleeping) return;
+
+    const raf = requestAnimationFrame(() => setIsHappyHopping(true));
+    const timer = setTimeout(() => setIsHappyHopping(false), 680);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [happyTrigger, shouldReduceMotion, isAvatar, isSleeping]);
+
+  // React to external glance trigger (e.g. channel tab switch WhatsApp -> Instagram -> Telegram)
+  useEffect(() => {
+    if (glanceTrigger === prevGlanceRef.current) return;
+    prevGlanceRef.current = glanceTrigger;
+    if (shouldReduceMotion || isAvatar || isSleeping) return;
+
+    const raf = requestAnimationFrame(() => setIsGlancing(true));
+    const timer = setTimeout(() => setIsGlancing(false), 1150);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [glanceTrigger, shouldReduceMotion, isAvatar, isSleeping]);
+
+  // Random natural blink every 3.0s to 6.0s
+  useEffect(() => {
+    if (shouldReduceMotion || isAvatar || isSleeping) return;
     let timeoutId: ReturnType<typeof setTimeout>;
     let closeTimeoutId: ReturnType<typeof setTimeout>;
 
     const scheduleBlink = () => {
-      const nextDelay = 3200 + Math.random() * 2800;
+      const nextDelay = 3000 + Math.random() * 3000;
       timeoutId = setTimeout(() => {
         setIsBlinking(true);
         closeTimeoutId = setTimeout(() => {
           setIsBlinking(false);
           scheduleBlink();
-        }, 145);
+        }, 150);
       }, nextDelay);
     };
 
@@ -350,9 +454,9 @@ export function Mascot({
       clearTimeout(timeoutId);
       clearTimeout(closeTimeoutId);
     };
-  }, [shouldReduceMotion, isAvatar]);
+  }, [shouldReduceMotion, isAvatar, isSleeping]);
 
-  // Cursor + Scroll eye tracking (eyes move inside sockets, NOT the image sliding!)
+  // Desktop cursor + scroll gaze & mobile deviceorientation tilt tracking
   useEffect(() => {
     if (shouldReduceMotion || isAvatar) return;
 
@@ -363,7 +467,6 @@ export function Mascot({
       const el = containerRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      // Only compute if within reasonable viewport proximity
       if (rect.bottom < -300 || rect.top > window.innerHeight + 300) return;
 
       const eyeCenterX = rect.left + rect.width * 0.49;
@@ -379,6 +482,16 @@ export function Mascot({
       syncGaze();
     };
 
+    const handleDeviceOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      // Only apply tilt when no mouse cursor is driving gaze
+      if (lastCursorOffset.current.x !== 0 || lastCursorOffset.current.y !== 0) return;
+      const tx = Math.max(-0.75, Math.min(0.75, e.gamma / 28));
+      const ty = Math.max(-0.65, Math.min(0.65, (e.beta - 45) / 32));
+      lastTiltOffset.current = { x: tx, y: ty };
+      syncGaze();
+    };
+
     const handleScroll = () => {
       const currentY = window.scrollY;
       const delta = currentY - prevScrollY;
@@ -387,46 +500,47 @@ export function Mascot({
       const el = containerRef.current;
       if (el) {
         const rect = el.getBoundingClientRect();
-        // Look slightly toward viewport center + scroll velocity impulse
         const viewportProgress =
           (window.innerHeight * 0.5 - (rect.top + rect.height * 0.4)) /
           (window.innerHeight * 0.85);
-        const velocityImpulse = Math.max(-0.55, Math.min(0.55, delta / 45));
+        const velocityImpulse = Math.max(-0.5, Math.min(0.5, delta / 48));
         lastScrollOffset.current = Math.max(
-          -0.85,
-          Math.min(0.85, viewportProgress * 0.35 + velocityImpulse * 0.65)
+          -0.8,
+          Math.min(0.8, viewportProgress * 0.32 + velocityImpulse * 0.6)
         );
         syncGaze();
       }
 
       clearTimeout(scrollDecayTimer);
       scrollDecayTimer = setTimeout(() => {
-        lastScrollOffset.current *= 0.35;
+        lastScrollOffset.current *= 0.3;
         syncGaze();
       }, 180);
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true });
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("deviceorientation", handleDeviceOrientation);
       clearTimeout(scrollDecayTimer);
     };
   }, [shouldReduceMotion, isAvatar, syncGaze]);
 
   const handleMascotClick = () => {
     if (!interactive || isAvatar) return;
+    setIsAutoSleeping(false);
     const text = REAL_KASI_CHIPS[clickIndexRef.current % REAL_KASI_CHIPS.length];
     clickIndexRef.current += 1;
     const id = Date.now();
     setClickBurst({ id, text });
     setTimeout(() => {
       setClickBurst((curr) => (curr?.id === id ? null : curr));
-    }, 2100);
+    }, 2200);
   };
 
-  // Fast avatar render for FAQ chat & compact badges
   if (isAvatar) {
     return (
       <div
@@ -450,48 +564,64 @@ export function Mascot({
   const useCustomStaticAsset =
     assetSrc !== DEFAULT_RIG_BASE && !forcePlaceholder && !assetError;
 
-  // Maximum pupil travel inside the 1024x1024 SVG coordinate space
-  const pupilShiftX = useSpring(0, { stiffness: 260, damping: 22 });
-  const pupilShiftY = useSpring(0, { stiffness: 260, damping: 22 });
-
-  useEffect(() => {
-    const unsubX = eyeX.on("change", (v) => pupilShiftX.set(v * 14));
-    const unsubY = eyeY.on("change", (v) => pupilShiftY.set(v * 11));
-    return () => {
-      unsubX();
-      unsubY();
-    };
-  }, [eyeX, eyeY, pupilShiftX, pupilShiftY]);
-
-  // Compute organic body animation (grounded at feet so the mascot moves itself, never slides like a flat sticker!)
   const getBodyAnimate = () => {
     if (shouldReduceMotion) {
-      return { y: 0, rotate: 0, scaleX: 1, scaleY: 1 };
+      return { y: 0, rotate: 0, rotateY: 0, scaleX: 1, scaleY: 1 };
     }
 
+    // Click / tap: crouch squash -> mid-air stretch + playful 3D spin -> landing squash -> settle
     if (clickBurst) {
       return {
-        y: [0, 6, -18, 0],
-        scaleX: [1, 1.07, 0.94, 1.02, 1],
-        scaleY: [1, 0.92, 1.07, 0.98, 1],
-        rotate: [0, -3, 3, 0],
+        y: [0, 5, -28, -24, 4, 0],
+        scaleX: [1, 1.09, 0.91, 0.94, 1.1, 1],
+        scaleY: [1, 0.89, 1.1, 1.06, 0.89, 1],
+        rotate: [0, -5, 7, -4, 2, 0],
+        rotateY: [0, 0, 180, 360, 360, 360],
+      };
+    }
+
+    // Happy hop when "REPLIED IN 3S" lands in the hero chat
+    if (isHappyHopping) {
+      return {
+        y: [0, 4, -22, 3, 0],
+        scaleX: [1, 1.07, 0.92, 1.08, 1],
+        scaleY: [1, 0.91, 1.09, 0.91, 1],
+        rotate: [0, -4, 5, -2, 0],
+        rotateY: 0,
+      };
+    }
+
+    // Working mode: attentive small bounces facing the chat
+    if (isWorking) {
+      return {
+        y: [0, -10, 0],
+        scaleX: [1.025, 0.975, 1.025],
+        scaleY: [0.975, 1.038, 0.975],
+        rotate: [1.5, 4, 1.5],
+        rotateY: 0,
+      };
+    }
+
+    // Sleeping mode: eyes shut, cozy slow deep breathing
+    if (isSleeping) {
+      return {
+        y: [2, 4, 2],
+        scaleX: [1, 0.986, 1],
+        scaleY: [1, 1.024, 1],
+        rotate: [2.8, 3.8, 2.8],
+        rotateY: 0,
       };
     }
 
     if (isHovered) {
-      // Smooth elastic lift + joyful tilt & squishy spring bloom (no jittery shiver)
       return peek
-        ? {
-            y: -14,
-            rotate: -4,
+        ? { y: -14, rotate: -4, rotateY: 0, scaleX: 1.04, scaleY: 1.04 }
+        : {
+            y: -11,
+            rotate: [0, -3, 2, 0],
+            rotateY: 0,
             scaleX: 1.04,
             scaleY: 1.04,
-          }
-        : {
-            y: -12,
-            rotate: [0, -3.5, 2.5, 0],
-            scaleX: 1.045,
-            scaleY: 1.045,
           };
     }
 
@@ -499,17 +629,19 @@ export function Mascot({
       return {
         y: [0, -6, 0],
         rotate: [0, -3.5, 2.5, -2.5, 1.5, 0],
+        rotateY: 0,
         scaleX: [1, 1.015, 0.99, 1],
-        scaleY: [1, 0.985, 1.018, 1],
+        scaleY: [1, 0.985, 1.02, 1],
       };
     }
 
     if (pose === "happy") {
       return {
-        y: [0, -8, 0],
-        scaleX: [1, 0.985, 1.018, 1],
-        scaleY: [1, 1.022, 0.985, 1],
-        rotate: [0, 1.2, -1.2, 0],
+        y: [0, -9, 0],
+        scaleX: [1, 0.982, 1.02, 1],
+        scaleY: [1, 1.025, 0.985, 1],
+        rotate: [0, 1.4, -1.4, 0],
+        rotateY: 0,
       };
     }
 
@@ -517,40 +649,109 @@ export function Mascot({
       return {
         y: [0, -5, 0],
         rotate: [-1.5, 1.5, -1.5],
+        rotateY: 0,
         scaleX: 1,
-        scaleY: [1, 1.015, 1],
+        scaleY: [1, 1.02, 1],
       };
     }
 
-    // Gentle organic breathing + floating bob
+    // Default breathing: slow 4s scale 1 -> 1.02 on a subtle squash-and-stretch loop
     return {
-      y: peek ? [4, -2, 4] : [0, -6, 0],
-      scaleX: [1, 0.992, 1.008, 1],
-      scaleY: [1, 1.014, 0.992, 1],
-      rotate: [0, 0.6, -0.6, 0],
+      y: peek ? [4, -1, 4] : [0, -5, 0],
+      scaleX: [1, 0.988, 1],
+      scaleY: [1, 1.02, 1],
+      rotate: [0, 0.55, -0.55, 0],
+      rotateY: 0,
     };
   };
 
   const getBodyTransition = () => {
     if (shouldReduceMotion) return { duration: 0 };
-    if (clickBurst) return { duration: 0.52, ease: [0.22, 1, 0.36, 1] };
+    if (clickBurst) return { duration: 0.68, ease: [0.22, 1, 0.36, 1] };
+    if (isHappyHopping) return { duration: 0.62, ease: [0.22, 1, 0.36, 1] };
+    if (isWorking) {
+      return { duration: 0.54, repeat: Infinity, ease: "easeInOut" };
+    }
+    if (isSleeping) {
+      return { duration: 5.6, repeat: Infinity, ease: "easeInOut" };
+    }
     if (isHovered) {
       return {
         y: { type: "spring", stiffness: 320, damping: 18 },
         scaleX: { type: "spring", stiffness: 300, damping: 16 },
         scaleY: { type: "spring", stiffness: 300, damping: 16 },
-        rotate: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+        rotate: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
       };
     }
     if (isWavingIntro) {
       return { duration: 1.5, ease: "easeInOut" };
     }
     return {
-      duration: 4.2,
+      duration: 4.0,
       repeat: Infinity,
       ease: "easeInOut",
     };
   };
+
+  const getShadowAnimate = () => {
+    if (shouldReduceMotion) return { scaleX: 1, scaleY: 1, opacity: 0.18 };
+    if (clickBurst) {
+      return {
+        scaleX: [1, 1.12, 0.56, 0.6, 1.15, 1],
+        opacity: [0.2, 0.25, 0.08, 0.09, 0.26, 0.2],
+      };
+    }
+    if (isHappyHopping) {
+      return {
+        scaleX: [1, 1.08, 0.64, 1.1, 1],
+        opacity: [0.2, 0.24, 0.1, 0.24, 0.2],
+      };
+    }
+    if (isWorking) {
+      return {
+        scaleX: [1.02, 0.78, 1.02],
+        opacity: [0.22, 0.12, 0.22],
+      };
+    }
+    if (isSleeping) {
+      return {
+        scaleX: [1.03, 1.07, 1.03],
+        opacity: [0.22, 0.25, 0.22],
+      };
+    }
+    if (isHovered) {
+      return { scaleX: 0.78, opacity: 0.12 };
+    }
+    return {
+      scaleX: [1, 0.88, 1],
+      opacity: [0.2, 0.13, 0.2],
+    };
+  };
+
+  const getShadowTransition = () => {
+    if (shouldReduceMotion) return { duration: 0 };
+    if (clickBurst) return { duration: 0.68, ease: [0.22, 1, 0.36, 1] };
+    if (isHappyHopping) return { duration: 0.62, ease: [0.22, 1, 0.36, 1] };
+    if (isWorking) return { duration: 0.54, repeat: Infinity, ease: "easeInOut" };
+    if (isSleeping) return { duration: 5.6, repeat: Infinity, ease: "easeInOut" };
+    if (isHovered) return { duration: 0.3, ease: "easeOut" };
+    return { duration: 4.0, repeat: Infinity, ease: "easeInOut" };
+  };
+
+  const leftEyeClipId = `kasiLeftEyeClip_${uid}`;
+  const rightEyeClipId = `kasiRightEyeClip_${uid}`;
+  const irisGlowId = `kasiIrisGlow_${uid}`;
+  const eyesClosed = isSleeping || isBlinking;
+
+  const imgSrc = MASCOT_LAYER_ASSETS.body || (isUsingRigBase ? DEFAULT_RIG_BASE_SM : assetSrc);
+  const imgSrcSet =
+    !MASCOT_LAYER_ASSETS.body && isUsingRigBase
+      ? `${DEFAULT_RIG_BASE_SM} 420w, ${DEFAULT_RIG_BASE} 768w`
+      : undefined;
+  const imgSizes =
+    !MASCOT_LAYER_ASSETS.body && isUsingRigBase
+      ? `(max-width: 640px) ${Math.min(pxSize, 290)}px, ${pxSize}px`
+      : undefined;
 
   return (
     <motion.div
@@ -567,6 +768,7 @@ export function Mascot({
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-label={interactive ? `${alt} — click for live Kasi status` : alt}
+      data-mascot-state={effectiveState}
       initial={
         perched && !shouldReduceMotion
           ? { opacity: 0, y: 18, scale: 0.85 }
@@ -581,9 +783,9 @@ export function Mascot({
       className={`relative inline-flex flex-col items-center justify-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[#1A7A4A] rounded-3xl ${
         interactive ? "cursor-pointer" : ""
       } ${className}`}
-      style={{ width: pxSize, height: pxSize }}
+      style={{ width: pxSize, height: pxSize, perspective: 700 }}
     >
-      {/* Playful click/tap reaction chip */}
+      {/* Playful click/tap reaction chip ("Sale closed ✓") */}
       <AnimatePresence>
         {clickBurst && (
           <motion.div
@@ -600,14 +802,30 @@ export function Mascot({
         )}
       </AnimatePresence>
 
-      {/* Soft radiant pastel aura on hover */}
+      {/* Cozy floating "z z" indicator while sleeping */}
+      <AnimatePresence>
+        {isSleeping && !shouldReduceMotion && pxSize >= 120 && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: [0.35, 0.85, 0.35], y: [-2, -12, -2] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+            aria-hidden="true"
+            className="absolute top-[6%] right-[14%] z-30 font-mono-labels text-xs font-semibold text-[#1A7A4A]/75 pointer-events-none select-none"
+          >
+            z z
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Soft radiant pastel aura on hover or working */}
       <motion.div
         aria-hidden="true"
         animate={
           shouldReduceMotion
             ? { opacity: 0, scale: 0.9 }
-            : isHovered
-            ? { opacity: 0.85, scale: 1.08 }
+            : isHovered || isWorking
+            ? { opacity: 0.82, scale: 1.07 }
             : { opacity: 0, scale: 0.85 }
         }
         transition={{ duration: 0.35, ease: "easeOut" }}
@@ -619,181 +837,245 @@ export function Mascot({
         }}
       />
 
-      {/* Soft contact shadow beneath feet that scales inversely with floating bob */}
+      {/* Soft contact shadow beneath feet that scales with hop, working bounce, and bob */}
       {showShadow && !peek && (
         <motion.div
           aria-hidden="true"
-          animate={
-            shouldReduceMotion
-              ? { scaleX: 1, opacity: 0.18 }
-              : isHovered
-              ? { scaleX: 0.78, opacity: 0.12 }
-              : { scaleX: [1, 0.86, 1], opacity: [0.2, 0.12, 0.2] }
-          }
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: isHovered ? 0.3 : 4.2, repeat: isHovered ? 0 : Infinity, ease: "easeInOut" }
-          }
+          animate={getShadowAnimate()}
+          transition={getShadowTransition()}
           className="absolute bottom-[5%] w-[52%] h-[7%] rounded-full bg-[#0B0F0C] blur-md pointer-events-none"
         />
       )}
 
-      {/* Grounded animated character body */}
+      {/* Smoothed subtle head/body lean following pointer or chat card */}
       <motion.div
-        style={{ transformOrigin: "50% 88%" }}
-        animate={getBodyAnimate()}
-        transition={getBodyTransition()}
+        style={{
+          x: headX,
+          y: headY,
+          rotate: headTilt,
+          transformOrigin: "50% 88%",
+        }}
         className="relative w-full h-full flex items-center justify-center"
       >
-        {forcePlaceholder || assetError ? (
-          <CapsuleFallback eyeX={0} eyeY={0} isBlinking={isBlinking} />
-        ) : (
-          <>
-            <img
-              src={isUsingRigBase ? DEFAULT_RIG_BASE_SM : assetSrc}
-              srcSet={
-                isUsingRigBase
-                  ? `${DEFAULT_RIG_BASE_SM} 420w, ${DEFAULT_RIG_BASE} 768w`
-                  : undefined
-              }
-              sizes={
-                isUsingRigBase
-                  ? `(max-width: 640px) ${Math.min(pxSize, 290)}px, ${pxSize}px`
-                  : undefined
-              }
-              alt={alt}
-              width={pxSize}
-              height={pxSize}
-              loading={priority || size === "hero" ? "eager" : "lazy"}
-              fetchPriority={priority || size === "hero" ? "high" : undefined}
-              decoding={priority || size === "hero" ? "sync" : "async"}
-              onError={() => setAssetError(true)}
-              draggable={false}
-              className="w-full h-full object-contain pointer-events-none select-none"
-            />
+        {/* Grounded squash-and-stretch + hop/spin character body */}
+        <motion.div
+          style={{ transformOrigin: "50% 88%" }}
+          animate={getBodyAnimate()}
+          transition={getBodyTransition()}
+          className="relative w-full h-full flex items-center justify-center"
+        >
+          {forcePlaceholder || assetError ? (
+            <CapsuleFallback eyeX={0} eyeY={0} eyesClosed={eyesClosed} />
+          ) : (
+            <>
+              {/* Subtle plush fur edge-sway layer (low-opacity feathered silhouette, zero filter lag) */}
+              {!shouldReduceMotion && pxSize >= 120 && (
+                <motion.img
+                  src={imgSrc}
+                  alt=""
+                  aria-hidden="true"
+                  width={pxSize}
+                  height={pxSize}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  animate={{
+                    scaleX: [1.02, 1.036, 1.02],
+                    scaleY: [1.016, 1.03, 1.016],
+                    rotate: [-1.1, 1.1, -1.1],
+                  }}
+                  transition={{
+                    duration: isSleeping ? 5.2 : 3.3,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none opacity-[0.22] blur-[2.5px]"
+                />
+              )}
 
-            {/* Live Interactive 3D Eye Rig (tracks cursor + scroll inside exact eye sockets of mascot.png) */}
-            {isUsingRigBase && (
-              <svg
-                viewBox="0 0 1024 1024"
-                className="absolute inset-0 w-full h-full pointer-events-none"
-                aria-hidden="true"
-              >
-                <defs>
-                  {/* Exact clip masks matching Left Eye (380,397) & Right Eye (622,337) on 1024x1024 */}
-                  <clipPath id="kasiLeftEyeClip">
-                    <ellipse
-                      cx="380"
-                      cy="397"
-                      rx="38"
-                      ry="32"
-                      transform="rotate(-14 380 397)"
-                    />
-                  </clipPath>
-                  <clipPath id="kasiRightEyeClip">
-                    <ellipse
-                      cx="622"
-                      cy="337"
-                      rx="37"
-                      ry="34"
-                      transform="rotate(-14 622 337)"
-                    />
-                  </clipPath>
-                  <radialGradient id="kasiIrisGlow" cx="50%" cy="68%" r="55%">
-                    <stop offset="0%" stopColor="#090D0A" />
-                    <stop offset="68%" stopColor="#0E1811" />
-                    <stop offset="100%" stopColor="#3B7A49" stopOpacity="0.85" />
-                  </radialGradient>
-                </defs>
+              {/* Crisp foreground Recraft Mascot PNG/WebP */}
+              <img
+                src={imgSrc}
+                srcSet={imgSrcSet}
+                sizes={imgSizes}
+                alt={alt}
+                width={pxSize}
+                height={pxSize}
+                loading={priority || size === "hero" ? "eager" : "lazy"}
+                fetchPriority={priority || size === "hero" ? "high" : undefined}
+                decoding={priority || size === "hero" ? "sync" : "async"}
+                onError={() => setAssetError(true)}
+                draggable={false}
+                className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
+              />
 
-                {/* LEFT EYE GAZE LAYER */}
-                <g clipPath="url(#kasiLeftEyeClip)">
-                  <motion.g
-                    style={{
-                      x: pupilShiftX,
-                      y: pupilShiftY,
-                      scale: isHovered ? 1.08 : 1,
-                      transformOrigin: "380px 397px",
-                    }}
-                  >
-                    <circle cx="380" cy="397" r="32" fill="url(#kasiIrisGlow)" />
-                    <circle cx="380" cy="395" r="22" fill="#070A08" />
-                    {/* Primary & secondary 3D glossy catchlights */}
-                    <ellipse
-                      cx="390"
-                      cy="383"
-                      rx="9.5"
-                      ry="8.5"
-                      transform="rotate(-15 390 383)"
-                      fill="#FFFFFF"
-                    />
-                    <circle cx="369" cy="406" r="4.2" fill="#FFFFFF" opacity="0.72" />
-                  </motion.g>
+              {/* Optional separate arm layer if provided later */}
+              {MASCOT_LAYER_ASSETS.arm && (
+                <img
+                  src={MASCOT_LAYER_ASSETS.arm}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 z-20 w-full h-full object-contain pointer-events-none select-none"
+                />
+              )}
 
-                  {/* Natural sage-green blink eyelid */}
-                  <motion.rect
-                    x="332"
-                    y="355"
-                    width="98"
-                    height="84"
-                    rx="24"
-                    transform="rotate(-14 380 397)"
-                    fill="#95BA87"
-                    initial={false}
-                    animate={{ scaleY: isBlinking ? 1 : 0 }}
-                    transition={{ duration: 0.09, ease: "easeInOut" }}
-                    style={{ transformOrigin: "380px 360px" }}
-                  />
-                </g>
+              {/* Live Interactive 3D Eye Rig (tracks cursor, tilt, and hero chat events inside exact eye sockets) */}
+              {isUsingRigBase && (
+                <svg
+                  viewBox="0 0 1024 1024"
+                  className="absolute inset-0 z-20 w-full h-full pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <clipPath id={leftEyeClipId}>
+                      <ellipse
+                        cx="380"
+                        cy="397"
+                        rx="41"
+                        ry="36"
+                        transform="rotate(-14 380 397)"
+                      />
+                    </clipPath>
+                    <clipPath id={rightEyeClipId}>
+                      <ellipse
+                        cx="622"
+                        cy="337"
+                        rx="40"
+                        ry="37"
+                        transform="rotate(-14 622 337)"
+                      />
+                    </clipPath>
+                    <radialGradient id={irisGlowId} cx="50%" cy="68%" r="55%">
+                      <stop offset="0%" stopColor="#090D0A" />
+                      <stop offset="68%" stopColor="#0E1811" />
+                      <stop offset="100%" stopColor="#3B7A49" stopOpacity="0.85" />
+                    </radialGradient>
+                    <linearGradient id={`kasiLidGrad_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#ABC69D" />
+                      <stop offset="60%" stopColor="#97BA89" />
+                      <stop offset="100%" stopColor="#89AE7B" />
+                    </linearGradient>
+                  </defs>
 
-                {/* RIGHT EYE GAZE LAYER */}
-                <g clipPath="url(#kasiRightEyeClip)">
-                  <motion.g
-                    style={{
-                      x: pupilShiftX,
-                      y: pupilShiftY,
-                      scale: isHovered ? 1.08 : 1,
-                      transformOrigin: "622px 337px",
-                    }}
-                  >
-                    <circle cx="622" cy="337" r="32" fill="url(#kasiIrisGlow)" />
-                    <circle cx="622" cy="335" r="22" fill="#070A08" />
-                    {/* Primary & secondary 3D glossy catchlights */}
-                    <ellipse
-                      cx="632"
-                      cy="323"
-                      rx="9.5"
-                      ry="8.5"
-                      transform="rotate(-15 632 323)"
-                      fill="#FFFFFF"
-                    />
-                    <circle cx="611" cy="346" r="4.2" fill="#FFFFFF" opacity="0.72" />
-                  </motion.g>
+                  {/* LEFT EYE GAZE LAYER */}
+                  <g clipPath={`url(#${leftEyeClipId})`}>
+                    <motion.g
+                      style={{
+                        x: pupilShiftX,
+                        y: pupilShiftY,
+                        scale: isHovered || isHappyHopping ? 1.08 : 1,
+                        transformOrigin: "380px 397px",
+                      }}
+                    >
+                      <circle cx="380" cy="397" r="32" fill={`url(#${irisGlowId})`} />
+                      <circle cx="380" cy="395" r="22" fill="#070A08" />
+                      <ellipse
+                        cx="390"
+                        cy="383"
+                        rx="9.5"
+                        ry="8.5"
+                        transform="rotate(-15 390 383)"
+                        fill="#FFFFFF"
+                      />
+                      <circle cx="369" cy="406" r="4.2" fill="#FFFFFF" opacity="0.72" />
+                    </motion.g>
 
-                  {/* Natural sage-green blink eyelid */}
-                  <motion.rect
-                    x="574"
-                    y="294"
-                    width="98"
-                    height="86"
-                    rx="24"
-                    transform="rotate(-14 622 337)"
-                    fill="#95BA87"
-                    initial={false}
-                    animate={{ scaleY: isBlinking ? 1 : 0 }}
-                    transition={{ duration: 0.09, ease: "easeInOut" }}
-                    style={{ transformOrigin: "622px 300px" }}
-                  />
-                </g>
+                    {/* Sage-green eyelid for natural blink and sleeping */}
+                    <motion.g
+                      initial={false}
+                      animate={{ scaleY: eyesClosed ? 1 : 0 }}
+                      transition={{
+                        duration: isSleeping ? 0.35 : 0.09,
+                        ease: "easeInOut",
+                      }}
+                      style={{ transformOrigin: "380px 358px" }}
+                    >
+                      <rect
+                        x="328"
+                        y="350"
+                        width="106"
+                        height="94"
+                        rx="28"
+                        transform="rotate(-14 380 397)"
+                        fill={`url(#kasiLidGrad_${uid})`}
+                      />
+                      {isSleeping && (
+                        <path
+                          d="M 353 402 Q 382 418 408 389"
+                          stroke="#263B25"
+                          strokeWidth="7"
+                          strokeLinecap="round"
+                          fill="none"
+                        />
+                      )}
+                    </motion.g>
+                  </g>
 
-              </svg>
-            )}
+                  {/* RIGHT EYE GAZE LAYER */}
+                  <g clipPath={`url(#${rightEyeClipId})`}>
+                    <motion.g
+                      style={{
+                        x: pupilShiftX,
+                        y: pupilShiftY,
+                        scale: isHovered || isHappyHopping ? 1.08 : 1,
+                        transformOrigin: "622px 337px",
+                      }}
+                    >
+                      <circle cx="622" cy="337" r="32" fill={`url(#${irisGlowId})`} />
+                      <circle cx="622" cy="335" r="22" fill="#070A08" />
+                      <ellipse
+                        cx="632"
+                        cy="323"
+                        rx="9.5"
+                        ry="8.5"
+                        transform="rotate(-15 632 323)"
+                        fill="#FFFFFF"
+                      />
+                      <circle cx="611" cy="346" r="4.2" fill="#FFFFFF" opacity="0.72" />
+                    </motion.g>
 
-            {/* Pose-specific accessories until custom Recraft pose files are swapped in */}
-            {!useCustomStaticAsset && <PoseAccessoryOverlay pose={pose} />}
-          </>
-        )}
+                    {/* Sage-green eyelid for natural blink and sleeping */}
+                    <motion.g
+                      initial={false}
+                      animate={{ scaleY: eyesClosed ? 1 : 0 }}
+                      transition={{
+                        duration: isSleeping ? 0.35 : 0.09,
+                        ease: "easeInOut",
+                      }}
+                      style={{ transformOrigin: "622px 298px" }}
+                    >
+                      <rect
+                        x="570"
+                        y="290"
+                        width="106"
+                        height="96"
+                        rx="28"
+                        transform="rotate(-14 622 337)"
+                        fill={`url(#kasiLidGrad_${uid})`}
+                      />
+                      {isSleeping && (
+                        <path
+                          d="M 596 342 Q 624 358 650 329"
+                          stroke="#263B25"
+                          strokeWidth="7"
+                          strokeLinecap="round"
+                          fill="none"
+                        />
+                      )}
+                    </motion.g>
+                  </g>
+                </svg>
+              )}
+
+              {/* Pose-specific accessories until custom Recraft pose files are swapped in */}
+              {!useCustomStaticAsset && (
+                <div className="absolute inset-0 z-30 pointer-events-none">
+                  <PoseAccessoryOverlay pose={pose} />
+                </div>
+              )}
+            </>
+          )}
+        </motion.div>
       </motion.div>
     </motion.div>
   );

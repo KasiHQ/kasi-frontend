@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Play } from "@phosphor-icons/react";
@@ -9,11 +9,33 @@ import { Mascot } from "../../../../components/Mascot";
 
 export function NewHero() {
   const [activeChannel, setActiveChannel] = useState("whatsapp");
+  const [isChatTyping, setIsChatTyping] = useState(false);
+  const [happyTrigger, setHappyTrigger] = useState(0);
+  const [glanceTrigger, setGlanceTrigger] = useState(0);
   const [isHeroOffscreen, setIsHeroOffscreen] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
   const heroRef = useRef(null);
+  const prevStepRef = useRef(4);
+
+  const handleChannelChange = useCallback((nextChannel) => {
+    setActiveChannel((prev) => {
+      if (prev !== nextChannel) {
+        setGlanceTrigger((c) => c + 1);
+      }
+      return nextChannel;
+    });
+  }, []);
+
+  const handleDemoActivityChange = useCallback(({ step, isTyping }) => {
+    setIsChatTyping(isTyping);
+    // When timeline transitions from typing (step 3) into "REPLIED IN 3S" (step 4), trigger happy hop
+    if (prevStepRef.current === 3 && step === 4) {
+      setHappyTrigger((c) => c + 1);
+    }
+    prevStepRef.current = step;
+  }, []);
 
   useEffect(() => {
     const handleVisibility = () => {
@@ -105,6 +127,11 @@ export function NewHero() {
             <div className="relative lg:mr-[-36px] lg:self-end lg:mb-6 z-20 shrink-0">
               <Mascot
                 pose="idle"
+                state={!isPaused && isChatTyping ? "working" : undefined}
+                lookBias={!isPaused && isChatTyping ? { x: 0.78, y: 0.06 } : null}
+                happyTrigger={happyTrigger}
+                glanceTrigger={glanceTrigger}
+                glanceDirection={{ x: 0.85, y: -0.06 }}
                 size={340}
                 priority
                 waveOnMount
@@ -122,7 +149,8 @@ export function NewHero() {
             >
               <ChatStage
                 activeChannel={activeChannel}
-                onChannelChange={setActiveChannel}
+                onChannelChange={handleChannelChange}
+                onDemoActivityChange={handleDemoActivityChange}
                 isPausedExternal={isPaused}
                 compact
               />

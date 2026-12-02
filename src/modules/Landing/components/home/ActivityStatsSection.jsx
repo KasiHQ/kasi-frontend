@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Mascot } from "../../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../../components/PlushSpotAvatar";
 
 const FLOATING_ACTIVITY_CHIPS = [
   {
@@ -129,21 +130,21 @@ export function ActivityStatsSection() {
             </div>
           </div>
 
-          {/* Activity Legend */}
-          <div className="mt-4 px-2 flex flex-wrap items-center gap-4 text-xs text-[#4E5851]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#DBF361]" />
+          {/* Specialist Agent Roster Legend (max 3 lazy offscreen-pausing plush avatars) */}
+          <div className="mt-4 px-2 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-[#4E5851]">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white shadow-[0_2px_8px_rgba(11,15,12,0.04)]">
+              <PlushSpotAvatar preset="sales" size={26} label="Sales specialist avatar" />
               Sales &amp; Payment
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#7CE4CC]" />
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white shadow-[0_2px_8px_rgba(11,15,12,0.04)]">
+              <PlushSpotAvatar preset="fulfilment" size={26} label="Fulfilment specialist avatar" />
               Fulfilment &amp; CRM
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F8C6B0]" />
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white shadow-[0_2px_8px_rgba(11,15,12,0.04)]">
+              <PlushSpotAvatar preset="crm" size={26} label="Delivery specialist avatar" />
               Delivery Pin
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-white border border-[#0B0F0C]/15" />
               Owner Control
             </span>

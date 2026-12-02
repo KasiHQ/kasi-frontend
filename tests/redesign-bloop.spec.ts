@@ -89,13 +89,13 @@ test('mascot interactivity, hero LCP optimization, zero /auth/me on /, and SEO J
   expect(html).toContain('Omobolaji Durojaiye');
   expect(html).toContain('Euodia Peleg');
 
-  // 3. Verify Hero Mascot renders and reacts to click with status chip
+  // 3. Verify Hero Mascot renders and reacts to click with "Sale closed ✓" chip
   const heroMascot = page.locator('[aria-label*="Kasi 3D mascot"]').first();
   await expect(heroMascot).toBeVisible();
   await heroMascot.hover();
   await page.waitForTimeout(150);
   await heroMascot.click();
-  await expect(page.locator('text=Order confirmed ✓')).toBeVisible();
+  await expect(page.locator('text=Sale closed ✓')).toBeVisible();
 });
 
 test('Navbar links, dropdowns (hover+click), and mobile menu switch pages quickly', async ({ page }) => {
@@ -142,6 +142,34 @@ test('Navbar links, dropdowns (hover+click), and mobile menu switch pages quickl
   await page.locator('button[aria-label="Toggle navigation menu"]').click();
   await page.locator('nav[aria-label="Mobile navigation"] a[href="/pricing"]').click();
   await expect(page).toHaveURL(/\/pricing$/);
+
+  expect(consoleErrors).toEqual([]);
+});
+
+test('/mascot-lab enforces noindex, not linked in nav, and toggles states & reduced motion', async ({ page }) => {
+  const consoleErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => consoleErrors.push(err.message));
+
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('a[href="/mascot-lab"]')).toHaveCount(0);
+
+  await page.goto('/mascot-lab', { waitUntil: 'networkidle' });
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.locator('[data-testid="surface-hero"]')).toBeVisible();
+  await expect(page.locator('[data-testid="surface-footer"]')).toBeVisible();
+
+  await page.locator('[data-testid="state-working"]').click();
+  await expect(page.locator('[data-mascot-state="working"]').first()).toBeVisible();
+
+  await page.locator('[data-testid="state-sleeping"]').click();
+  await expect(page.locator('[data-mascot-state="sleeping"]').first()).toBeVisible();
+
+  await page.locator('[data-testid="toggle-reduced-motion"]').click();
+  await expect(page.locator('[data-testid="toggle-reduced-motion"]')).toHaveAttribute('aria-pressed', 'true');
 
   expect(consoleErrors).toEqual([]);
 });

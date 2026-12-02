@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { InstagramLogo, XLogo, LinkedinLogo, Copy, Check } from "@phosphor-icons/react";
 import KasiLogo from "./KasiLogo";
 import { Mascot } from "../Mascot";
+import { PlushSpotAvatar } from "../PlushSpotAvatar";
 
 export function GlobalFooter() {
   const [copied, setCopied] = useState(false);
@@ -42,8 +43,14 @@ export function GlobalFooter() {
               The operating system for businesses that sell on WhatsApp, Instagram, Messenger and Telegram.
             </p>
 
-            {/* Bloop-style Email + Lime Copy Pill */}
-            <div className="mt-7 inline-flex items-center gap-3 sm:gap-4 rounded-full bg-white/[0.08] pl-5 pr-1.5 py-1.5 max-w-full">
+            {/* Bloop-style Email + Lime Copy Pill with Plush Support Avatar */}
+            <div className="mt-7 inline-flex items-center gap-2.5 sm:gap-3.5 rounded-full bg-white/[0.08] pl-2 pr-1.5 py-1.5 max-w-full">
+              <PlushSpotAvatar
+                preset="footer"
+                size={32}
+                theme="dark"
+                label="Kasi support avatar"
+              />
               <a
                 href={`mailto:${supportEmail}`}
                 className="text-xs sm:text-sm text-white/90 hover:text-white font-normal truncate transition-colors"

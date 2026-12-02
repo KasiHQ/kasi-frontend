@@ -58,6 +58,7 @@ function TypingBubble({ isKasi }) {
 export function ChatStage({
   activeChannel,
   onChannelChange,
+  onDemoActivityChange,
   isPausedExternal = false,
   compact = false,
 }) {
@@ -130,6 +131,16 @@ export function ChatStage({
   const showCustomerTyping2 = !shouldReduceMotion && effectiveStep === 5;
   const showKasiTyping2 = !shouldReduceMotion && effectiveStep === 7;
   const showOrderCard = shouldReduceMotion || effectiveStep >= 9;
+  const hasTypingDots = showKasiTyping1 || showCustomerTyping2 || showKasiTyping2;
+
+  useEffect(() => {
+    if (!onDemoActivityChange) return;
+    onDemoActivityChange({
+      step: effectiveStep,
+      isTyping: hasTypingDots,
+      repliedIn3sJustAppeared: !shouldReduceMotion && effectiveStep === 4,
+    });
+  }, [effectiveStep, hasTypingDots, shouldReduceMotion, onDemoActivityChange]);
 
   return (
     <div

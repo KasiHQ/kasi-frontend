@@ -42,6 +42,7 @@ const ProductDetail = lazy(() => import('./modules/Marketplace/pages/ProductDeta
 const VendorProfile = lazy(() => import('./modules/Marketplace/pages/VendorProfile'));
 const DevLogos = lazy(() => import('./pages/DevLogos'));
 const DevType = lazy(() => import('./pages/DevType'));
+const MascotLab = lazy(() => import('./pages/MascotLab'));
 
 class RouteErrorBoundary extends Component {
   constructor(props) {
@@ -255,6 +256,7 @@ function App() {
                     {/* Dev-only inspection routes */}
                     <Route path="/dev/logos" element={<DevLogos />} />
                     <Route path="/dev/type" element={<DevType />} />
+                    <Route path="/mascot-lab" element={<MascotLab />} />
 
                     <Route element={<MainLayout />}>
                       <Route
