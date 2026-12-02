@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { HOME_COPY } from "../../../../content/home";
-import { Mascot } from "../../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../../components/PlushSpotAvatar";
 
 export function FinalCtaSection() {
   const copy = HOME_COPY["2.9"];
@@ -35,11 +35,10 @@ export function FinalCtaSection() {
           </div>
 
           <div className="lg:col-span-4 flex justify-center lg:justify-end">
-            <Mascot
-              pose="pointing"
-              size={180}
-              alt="Kasi mascot pointing to get started"
-              className="w-[148px] h-[148px] sm:w-[180px] sm:h-[180px]"
+            <PlushSpotAvatar
+              preset="cta-crown"
+              size={156}
+              label="Kasi assistant ready to start"
             />
           </div>
         </div>

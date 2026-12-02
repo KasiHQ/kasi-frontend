@@ -3,24 +3,24 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check } from "@phosphor-icons/react";
 import { HOME_COPY } from "../../../../content/home";
-import { Mascot } from "../../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../../components/PlushSpotAvatar";
 
 const CARD_CONFIGS = [
   {
     bgClass: "bg-[#E6F89C]",
-    pose: "headset",
+    preset: "sales-card",
     proofNumber: "3s",
     proofSub: "reply speed day or night, inside your price floor",
   },
   {
     bgClass: "bg-[#CCF4E8]",
-    pose: "holding-box",
+    preset: "fulfilment-card",
     proofNumber: "4 steps",
     proofSub: "from paid to delivered in one list",
   },
   {
     bgClass: "bg-[#FDE1D3]",
-    pose: "holding-card",
+    preset: "crm-card",
     proofNumber: "100%",
     proofSub: "of buyer chats saved to your customer list",
   },
@@ -121,15 +121,12 @@ export function PillarsSection() {
                 </Link>
               </div>
 
-              {/* Peeking 3D Mascot in Bottom-Right Corner */}
-              <div className="absolute -bottom-5 -right-3 sm:-right-2 z-0 transition-transform duration-300 group-hover:-translate-y-2">
-                <Mascot
-                  pose={cfg.pose}
-                  size={152}
-                  peek
-                  showShadow={false}
-                  alt={`Kasi mascot — ${title}`}
-                  className="w-[132px] h-[132px] sm:w-[152px] sm:h-[152px]"
+              {/* Peeking Distinct Plush Specialist in Bottom-Right Corner */}
+              <div className="absolute -bottom-3 right-2 sm:right-3 z-0 transition-transform duration-300 group-hover:-translate-y-2">
+                <PlushSpotAvatar
+                  preset={cfg.preset}
+                  size={136}
+                  label={`Kasi specialist — ${title}`}
                 />
               </div>
             </motion.article>

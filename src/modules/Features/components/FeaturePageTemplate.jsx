@@ -3,7 +3,20 @@ import { Link } from "react-router-dom";
 import { NewNav } from "../../Landing/components/home/NewNav";
 import { PartnerStrip } from "../../Landing/components/home/PartnerStrip";
 import { GlobalFooter } from "../../../components/common/GlobalFooter";
-import { Mascot } from "../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../components/PlushSpotAvatar";
+
+function getFeatureAvatarPreset(badge = "") {
+  const b = badge.toLowerCase();
+  if (b.includes("sales")) return "sales-card";
+  if (b.includes("fulfil")) return "fulfilment-card";
+  if (b.includes("deliver")) return "step-fulfil";
+  if (b.includes("pay")) return "cta-crown";
+  if (b.includes("chat")) return "support-headset";
+  if (b.includes("customer") || b.includes("crm")) return "crm-card";
+  if (b.includes("analytic") || b.includes("book")) return "step-rules";
+  if (b.includes("platform")) return "step-connect";
+  return "support-bowtie";
+}
 
 /**
  * Frameless rounded product screenshot card (no fake browser chrome or URL bars).
@@ -240,7 +253,11 @@ export function FeaturePageTemplate({
             </div>
 
             <div className="lg:col-span-4 flex justify-center lg:justify-end">
-              <Mascot pose="pointing" size={168} alt="Kasi mascot" />
+              <PlushSpotAvatar
+                preset={getFeatureAvatarPreset(badge)}
+                size={148}
+                label={`Kasi ${badge || "feature"} specialist avatar`}
+              />
             </div>
           </div>
         </div>

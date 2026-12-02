@@ -1,6 +1,11 @@
 import React, { Suspense, lazy, useEffect, useId, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import type { BotAvatarState, BotAvatarType } from "bot-avatars";
+import type {
+  BotAvatarGlasses,
+  BotAvatarHat,
+  BotAvatarState,
+  BotAvatarType,
+} from "bot-avatars";
 
 const LazyBotAvatar = lazy(() =>
   import("bot-avatars").then((mod) => ({ default: mod.BotAvatar }))
@@ -40,17 +45,117 @@ function releaseCanvasSlot(id: string) {
   }
 }
 
-export type PlushSpotPreset = "faq" | "footer" | "sales" | "fulfilment" | "crm";
+export type PlushSpotPreset =
+  | "faq"
+  | "footer"
+  | "sales"
+  | "fulfilment"
+  | "crm"
+  | "sales-card"
+  | "fulfilment-card"
+  | "crm-card"
+  | "step-connect"
+  | "step-rules"
+  | "step-sell"
+  | "step-fulfil"
+  | "cta-crown"
+  | "support-headset"
+  | "support-bowtie"
+  | "lost-ghost";
 
-const PRESETS: Record<
-  PlushSpotPreset,
-  { type: BotAvatarType; color: string; useTuftedPath?: boolean; seed: number }
-> = {
+interface PresetDefinition {
+  type: BotAvatarType;
+  color: string;
+  useTuftedPath?: boolean;
+  headphones?: boolean;
+  glasses?: BotAvatarGlasses;
+  hat?: BotAvatarHat;
+  bowTie?: boolean;
+  accessoryColor?: string;
+  seed: number;
+}
+
+const PRESETS: Record<PlushSpotPreset, PresetDefinition> = {
   faq: { type: "pebble", color: "#95BA87", useTuftedPath: true, seed: 0.14 },
   footer: { type: "pebble", color: "#7ED8BE", useTuftedPath: true, seed: 0.37 },
   sales: { type: "clover", color: "#C8E45B", seed: 0.52 },
   fulfilment: { type: "pill", color: "#6CD8BA", seed: 0.71 },
   crm: { type: "blob", color: "#F2B69B", seed: 0.89 },
+  "sales-card": {
+    type: "clover",
+    color: "#7EB672",
+    headphones: true,
+    accessoryColor: "#FFFFFF",
+    seed: 0.21,
+  },
+  "fulfilment-card": {
+    type: "pill",
+    color: "#53B58B",
+    hat: "beanie",
+    accessoryColor: "#0B0F0C",
+    seed: 0.44,
+  },
+  "crm-card": {
+    type: "blob",
+    color: "#93BC6B",
+    glasses: "round",
+    accessoryColor: "#0B0F0C",
+    seed: 0.68,
+  },
+  "step-connect": {
+    type: "cloud",
+    color: "#6BCEB1",
+    seed: 0.19,
+  },
+  "step-rules": {
+    type: "square",
+    color: "#89B678",
+    glasses: "square",
+    accessoryColor: "#0B0F0C",
+    seed: 0.38,
+  },
+  "step-sell": {
+    type: "clover",
+    color: "#98CA59",
+    headphones: true,
+    accessoryColor: "#0B0F0C",
+    seed: 0.57,
+  },
+  "step-fulfil": {
+    type: "pebble",
+    color: "#74B483",
+    hat: "beret",
+    accessoryColor: "#0B0F0C",
+    seed: 0.79,
+  },
+  "cta-crown": {
+    type: "star",
+    color: "#6FB076",
+    hat: "crown",
+    accessoryColor: "#0B0F0C",
+    seed: 0.31,
+  },
+  "support-headset": {
+    type: "clover",
+    color: "#87B67A",
+    headphones: true,
+    accessoryColor: "#0B0F0C",
+    seed: 0.26,
+  },
+  "support-bowtie": {
+    type: "flower",
+    color: "#77C6A8",
+    bowTie: true,
+    accessoryColor: "#0B0F0C",
+    seed: 0.63,
+  },
+  "lost-ghost": {
+    type: "ghost",
+    color: "#8CB580",
+    glasses: "round",
+    accessoryColor: "#0B0F0C",
+    seed: 0.82,
+  },
 };
 
 export interface PlushSpotAvatarProps {
@@ -58,6 +163,7 @@ export interface PlushSpotAvatarProps {
   size?: number;
   state?: BotAvatarState;
   theme?: "light" | "dark";
+  interactive?: boolean;
   label?: string;
   className?: string;
 }
@@ -67,6 +173,7 @@ export function PlushSpotAvatar({
   size = 40,
   state = "default",
   theme = "light",
+  interactive = true,
   label = "Kasi helper avatar",
   className = "",
 }: PlushSpotAvatarProps) {
@@ -137,8 +244,8 @@ export function PlushSpotAvatar({
           fallback={
             <span
               aria-hidden="true"
-              className="w-[78%] h-[78%] rounded-full"
-              style={{ backgroundColor: cfg.color, opacity: 0.45 }}
+              className="w-[76%] h-[76%] rounded-full"
+              style={{ backgroundColor: cfg.color, opacity: 0.42 }}
             />
           }
         >
@@ -155,6 +262,12 @@ export function PlushSpotAvatar({
             furCurl={0.7}
             roundness={1}
             depth={0.8}
+            headphones={cfg.headphones}
+            glasses={cfg.glasses}
+            hat={cfg.hat}
+            bowTie={cfg.bowTie}
+            accessoryColor={cfg.accessoryColor}
+            interactive={interactive}
             theme={theme}
             state={state}
             seed={cfg.seed}
@@ -166,8 +279,8 @@ export function PlushSpotAvatar({
       ) : (
         <span
           aria-hidden="true"
-          className="w-[78%] h-[78%] rounded-full"
-          style={{ backgroundColor: cfg.color, opacity: 0.35 }}
+          className="w-[76%] h-[76%] rounded-full"
+          style={{ backgroundColor: cfg.color, opacity: 0.32 }}
         />
       )}
     </span>

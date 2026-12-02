@@ -3,14 +3,14 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check } from "@phosphor-icons/react";
 import { HOME_COPY } from "../../../../content/home";
-import { Mascot } from "../../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../../components/PlushSpotAvatar";
 
 const STEP_DETAILS = [
   {
     eyebrow: "Step 1 of 4",
     shortMeta: "Sign in to your channels",
     panelBg: "bg-[#CCF4E8]",
-    mascotPose: "wave",
+    avatarPreset: "step-connect",
     cardTitle: "Channels · Connected",
     rows: [
       { text: "WhatsApp Business Cloud API linked", highlight: false },
@@ -22,7 +22,7 @@ const STEP_DETAILS = [
     eyebrow: "Step 2 of 4",
     shortMeta: "Your limits, on one page",
     panelBg: "bg-[#CCF4E8]",
-    mascotPose: "thinking",
+    avatarPreset: "step-rules",
     cardTitle: "Rules · Sales Engine",
     rows: [
       { text: "Ankara two-piece · Quote ₦18,500", highlight: false },
@@ -34,7 +34,7 @@ const STEP_DETAILS = [
     eyebrow: "Step 3 of 4",
     shortMeta: "Replies in seconds",
     panelBg: "bg-[#E6F89C]",
-    mascotPose: "happy",
+    avatarPreset: "step-sell",
     cardTitle: "Checkout · Paystack Rail",
     rows: [
       { text: "Buyer asks size & delivery to Lekki", highlight: false },
@@ -46,7 +46,7 @@ const STEP_DETAILS = [
     eyebrow: "Step 4 of 4",
     shortMeta: "You prepare & hand off",
     panelBg: "bg-[#FDE1D3]",
-    mascotPose: "happy",
+    avatarPreset: "step-fulfil",
     cardTitle: "Queue · Fulfilment Center",
     rows: [
       { text: "Paid order lands in your packing list", highlight: false },
@@ -217,12 +217,11 @@ export function HowItWorksTeaser({ showCta = true }) {
                   </div>
                 </div>
 
-                <div className="hidden sm:flex items-end justify-center shrink-0 self-end -mb-4">
-                  <Mascot
-                    pose={detail.mascotPose}
-                    size={136}
-                    showShadow={false}
-                    alt="Kasi mascot"
+                <div className="hidden sm:flex items-end justify-center shrink-0 self-end -mb-1">
+                  <PlushSpotAvatar
+                    preset={detail.avatarPreset}
+                    size={126}
+                    label={`Kasi step helper — ${detail.cardTitle}`}
                   />
                 </div>
               </div>

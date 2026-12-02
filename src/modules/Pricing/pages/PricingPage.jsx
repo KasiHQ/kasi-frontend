@@ -5,7 +5,7 @@ import { NewNav } from "../../Landing/components/home/NewNav";
 import { BloopFaqSection } from "../../Landing/components/home/BloopFaqSection";
 import { GlobalFooter } from "../../../components/common/GlobalFooter";
 import { PRICING_DATA } from "../../../content/pricing";
-import { Mascot } from "../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../components/PlushSpotAvatar";
 
 const TIER_STYLES = [
   {
@@ -143,8 +143,13 @@ export function PricingPage() {
                   </div>
 
                   {isPopular && (
-                    <div className="hidden xl:block absolute -bottom-6 -right-4 opacity-95 pointer-events-none">
-                      <Mascot pose="happy" size={112} peek showShadow={false} interactive={false} />
+                    <div className="hidden xl:block absolute -bottom-3 right-2 opacity-95 pointer-events-none">
+                      <PlushSpotAvatar
+                        preset="cta-crown"
+                        size={96}
+                        interactive={false}
+                        label="Growth plan assistant"
+                      />
                     </div>
                   )}
                 </div>

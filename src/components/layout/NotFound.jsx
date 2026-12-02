@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, House, ChatText, ShoppingBag } from "@phosphor-icons/react";
 import { NewNav } from "../../modules/Landing/components/home/NewNav";
 import { GlobalFooter } from "../common/GlobalFooter";
-import { Mascot } from "../Mascot";
+import { PlushSpotAvatar } from "../PlushSpotAvatar";
 
 export function NotFound() {
   return (
@@ -13,7 +13,11 @@ export function NotFound() {
       <main className="flex-1 flex items-center justify-center px-4 pt-32 pb-20">
         <div className="max-w-2xl w-full text-center">
           <div className="flex justify-center mb-4">
-            <Mascot pose="thinking" size={160} alt="Kasi mascot looking around" />
+            <PlushSpotAvatar
+              preset="lost-ghost"
+              size={148}
+              label="Lost page plush ghost"
+            />
           </div>
 
           <span className="inline-block px-4 py-1.5 rounded-full bg-[#ECEFE8] font-mono-labels text-xs text-[#4E5851] uppercase tracking-wider mb-5">

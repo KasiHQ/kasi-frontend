@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { NewNav } from "../../Landing/components/home/NewNav";
 import { GlobalFooter } from "../../../components/common/GlobalFooter";
-import { Mascot } from "../../../components/Mascot";
+import { PlushSpotAvatar } from "../../../components/PlushSpotAvatar";
 import api from "../../../api/axios";
 
 function TiktokLogo({ size = 20, className = "" }) {
@@ -121,10 +121,14 @@ export function ContactPage() {
           </p>
         </div>
 
-        {/* Flanked Form Layout with Animated Mascot */}
+        {/* Flanked Form Layout with Distinct Support Specialist Avatars */}
         <div className="flex flex-col lg:flex-row items-center justify-center gap-8 max-w-[1120px] mx-auto">
           <div className="hidden lg:flex flex-col items-center justify-center w-52 shrink-0">
-            <Mascot pose="headset" size={184} alt="Kasi support mascot" />
+            <PlushSpotAvatar
+              preset="support-headset"
+              size={156}
+              label="Kasi support desk avatar"
+            />
           </div>
 
           {/* Center Form Card */}
@@ -268,7 +272,11 @@ export function ContactPage() {
           </div>
 
           <div className="hidden lg:flex flex-col items-center justify-center w-52 shrink-0">
-            <Mascot pose="wave" size={184} alt="Kasi mascot waving" />
+            <PlushSpotAvatar
+              preset="support-bowtie"
+              size={156}
+              label="Kasi onboarding team avatar"
+            />
           </div>
         </div>
 
