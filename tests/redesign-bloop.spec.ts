@@ -97,3 +97,51 @@ test('mascot interactivity, hero LCP optimization, zero /auth/me on /, and SEO J
   await heroMascot.click();
   await expect(page.locator('text=Order confirmed ✓')).toBeVisible();
 });
+
+test('Navbar links, dropdowns (hover+click), and mobile menu switch pages quickly', async ({ page }) => {
+  const consoleErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => consoleErrors.push(err.message));
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+
+  // Direct link: How it works (eager marketing bundle -> instant transition)
+  await page.locator('header a', { hasText: 'How it works' }).first().click();
+  await expect(page).toHaveURL(/\/how-it-works$/);
+  await expect(page.locator('h1').first()).toContainText('See a real order happen');
+
+  // Direct link: Pricing
+  await page.locator('header a', { hasText: 'Pricing' }).first().click();
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page.locator('h1').first()).toContainText('pricing');
+
+  // Features dropdown: clicking button right after hover must keep menu open, not close it
+  const featuresBtn = page.locator('header button', { hasText: 'Features' }).first();
+  await featuresBtn.click();
+  await page.waitForTimeout(200);
+  const salesEngineLink = page.locator('header a[href="/features/sales-engine"]').first();
+  await expect(salesEngineLink).toBeVisible();
+  await salesEngineLink.click();
+  await expect(page).toHaveURL(/\/features\/sales-engine$/);
+
+  // About dropdown: clicking button then picking Contact
+  const aboutBtn = page.locator('header button', { hasText: 'About' }).first();
+  await aboutBtn.click();
+  await page.waitForTimeout(200);
+  const contactLink = page.locator('header a[href="/contact"]').first();
+  await expect(contactLink).toBeVisible();
+  await contactLink.click();
+  await expect(page).toHaveURL(/\/contact$/);
+
+  // Mobile menu navigation at 375px
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('button[aria-label="Toggle navigation menu"]').click();
+  await page.locator('nav[aria-label="Mobile navigation"] a[href="/pricing"]').click();
+  await expect(page).toHaveURL(/\/pricing$/);
+
+  expect(consoleErrors).toEqual([]);
+});

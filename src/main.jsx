@@ -1,6 +1,5 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/bricolage-grotesque';
 import './index.css'
 import App from './App.jsx'
 
@@ -12,7 +11,7 @@ createRoot(document.getElementById('root')).render(
 
 import { registerSW } from 'virtual:pwa-register'
 
-const updateSW = registerSW({
+registerSW({
   onNeedRefresh() {
     console.log("New content available, click on reload button to update.");
   },

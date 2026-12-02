@@ -12,6 +12,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
       workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        globPatterns: ['**/*.{css,ico,svg,webmanifest}', 'assets/index-*.js'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MiB to allow app bundle precaching
       },
       manifest: {
