@@ -30,46 +30,37 @@ export function RotatingChannelHeadline({ activeChannel }) {
 
   return (
     <div className="w-full">
-      {/* Spec Part A 1.1: H1 clamp(2rem, 1rem + 3.2vw, 4rem), line-height ~1.05, tracking -0.03em */}
-      <h1 className="font-poppins font-bold tracking-[-0.03em] leading-[1.05] text-[#141C17] text-[clamp(2.1rem,1rem+3vw,3.75rem)]">
-        {/* Screen-reader static title */}
+      <h1 className="font-display font-normal tracking-[-0.038em] leading-[1.03] text-[#0B0F0C] text-[clamp(2.35rem,1.25rem+3.4vw,4.35rem)]">
         <span className="sr-only">
           Automate your DMs. Answer every WhatsApp, Instagram and Telegram DM.
         </span>
 
-        {/* Visual presentation */}
         <span aria-hidden="true" className="block select-none">
-          {/* Hard requirement: from 768px up, line 1 never wraps */}
           <span className="block md:whitespace-nowrap">Automate your DMs.</span>
           <span className="block mt-1 sm:mt-1.5 md:whitespace-nowrap">Answer every</span>
 
           <span className="flex items-baseline flex-nowrap mt-1 sm:mt-1.5">
             <span className="relative inline-grid grid-cols-1 grid-rows-1 align-baseline items-baseline">
-              {/* Highlight marker bar: lower 40% of x-height, overhang ~0.08em, clean baseline */}
+              {/* Soft pastel pill marker behind active channel word */}
               <motion.span
                 key={`highlight-${activeChannel}`}
-                className="absolute left-[-0.08em] bottom-[0.06em] h-[0.38em] rounded-[2px] -z-10 pointer-events-none origin-left"
+                className="absolute left-[-0.1em] bottom-[0.04em] h-[0.42em] rounded-full -z-10 pointer-events-none origin-left opacity-75"
                 initial={
                   shouldReduceMotion
                     ? false
-                    : { clipPath: "inset(0 100% 0 0)", opacity: 0.7 }
+                    : { clipPath: "inset(0 100% 0 0)", opacity: 0.5 }
                 }
-                animate={
-                  shouldReduceMotion
-                    ? { clipPath: "inset(0 0% 0 0)", opacity: 1 }
-                    : { clipPath: "inset(0 0% 0 0)", opacity: 1 }
-                }
+                animate={{ clipPath: "inset(0 0% 0 0)", opacity: 0.72 }}
                 transition={{
                   duration: shouldReduceMotion ? 0 : 0.45,
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 style={{
-                  width: `${wordWidth + 10}px`,
+                  width: `${wordWidth + 14}px`,
                   background: currentTheme.highlight,
                 }}
               />
 
-              {/* Stacked animated word */}
               <AnimatePresence mode="popLayout">
                 <motion.span
                   key={activeChannel}
@@ -77,37 +68,32 @@ export function RotatingChannelHeadline({ activeChannel }) {
                   initial={
                     shouldReduceMotion
                       ? false
-                      : { y: "0.35em", opacity: 0, filter: "blur(3px)" }
+                      : { y: "0.32em", opacity: 0, filter: "blur(3px)" }
                   }
-                  animate={
-                    shouldReduceMotion
-                      ? { y: 0, opacity: 1, filter: "blur(0px)" }
-                      : { y: 0, opacity: 1, filter: "blur(0px)" }
-                  }
+                  animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
                   exit={
                     shouldReduceMotion
                       ? undefined
-                      : { y: "-0.35em", opacity: 0, filter: "blur(3px)" }
+                      : { y: "-0.32em", opacity: 0, filter: "blur(3px)" }
                   }
                   transition={{
-                    duration: shouldReduceMotion ? 0 : 0.4,
+                    duration: shouldReduceMotion ? 0 : 0.38,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="col-start-1 row-start-1 whitespace-nowrap text-[#141C17] z-10"
+                  className="col-start-1 row-start-1 whitespace-nowrap font-medium text-[#0B0F0C] z-10"
                 >
                   {currentTheme.word}
                 </motion.span>
               </AnimatePresence>
             </span>
 
-            {/* Trailing " DM." smoothly shifts with layout */}
             <motion.span
               layout
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.4,
+                duration: shouldReduceMotion ? 0 : 0.38,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="inline-block ml-2.5 sm:ml-3.5 text-[#141C17] whitespace-nowrap"
+              className="inline-block ml-2.5 sm:ml-3.5 text-[#0B0F0C] whitespace-nowrap"
             >
               DM.
             </motion.span>
@@ -117,3 +103,5 @@ export function RotatingChannelHeadline({ activeChannel }) {
     </div>
   );
 }
+
+export default RotatingChannelHeadline;
