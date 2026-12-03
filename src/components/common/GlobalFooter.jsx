@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 import { InstagramLogo, XLogo, LinkedinLogo, Copy, Check } from "@phosphor-icons/react";
 import KasiLogo from "./KasiLogo";
@@ -7,6 +7,34 @@ import { PlushSpotAvatar } from "../PlushSpotAvatar";
 
 export function GlobalFooter() {
   const [copied, setCopied] = useState(false);
+  const wordmarkTextRef = useRef(null);
+  const [wordmarkBox, setWordmarkBox] = useState("136 -10 695 378");
+
+  useLayoutEffect(() => {
+    const updateBBox = () => {
+      const el = wordmarkTextRef.current;
+      if (!el) return;
+      try {
+        const b = el.getBBox();
+        if (b.width > 0 && b.height > 0) {
+          // Strip font left/right side-bearings and empty descender space so 'k' & 'i' touch exact edges
+          const leftTrim = b.width * 0.026;
+          const rightTrim = b.width * 0.018;
+          const topTrim = b.height * 0.05;
+          const bottomTrim = b.height * 0.165;
+          setWordmarkBox(
+            `${(b.x + leftTrim).toFixed(1)} ${(b.y + topTrim).toFixed(1)} ${(b.width - leftTrim - rightTrim).toFixed(1)} ${(b.height - topTrim - bottomTrim).toFixed(1)}`
+          );
+        }
+      } catch {
+        // Fallback static box already matches Plus Jakarta Sans 700
+      }
+    };
+    updateBBox();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateBBox);
+    }
+  }, []);
 
   const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2348000000000";
   const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -197,35 +225,35 @@ export function GlobalFooter() {
           </span>
         </div>
 
-        {/* Full-Width Smoky-Ash Background "kasi" Wordmark + Perched Animated Mascot */}
-        <div className="relative z-0 -mx-6 sm:-mx-12 lg:-mx-16 mt-2 sm:mt-4 pt-8 sm:pt-12 select-none">
+        {/* Full-Width Thick White "kasi" Wordmark + Perched Animated Mascot */}
+        <div className="relative z-0 -mx-6 sm:-mx-12 lg:-mx-16 mt-4 sm:mt-8 pt-10 sm:pt-14 select-none">
           <div className="relative w-full">
-            {/* Small Mascot perched cleanly on the top curve of the 's' */}
-            <div className="absolute bottom-[57%] sm:bottom-[62%] right-[22.5%] sm:right-[23%] z-20 pointer-events-auto">
+            {/* Small Mascot perched squarely on the top arch of the 's' */}
+            <div className="absolute bottom-[51%] sm:bottom-[53%] right-[17.5%] sm:right-[18.2%] z-20 pointer-events-auto">
               <Mascot
                 pose="wave"
                 size={84}
                 perched
                 showShadow={false}
                 alt="Kasi mascot perched on wordmark"
-                className="w-[46px] h-[46px] sm:w-[70px] sm:h-[70px] lg:w-[88px] lg:h-[88px]"
+                className="w-[48px] h-[48px] sm:w-[74px] sm:h-[74px] lg:w-[92px] lg:h-[92px]"
               />
             </div>
 
             <svg
-              viewBox="0 0 1200 355"
+              viewBox={wordmarkBox}
+              preserveAspectRatio="xMidYMax meet"
               aria-hidden="true"
               className="w-full h-auto block pointer-events-none overflow-visible"
             >
               <text
-                x="600"
-                y="346"
+                ref={wordmarkTextRef}
+                x="480"
+                y="360"
                 textAnchor="middle"
-                textLength="1120"
-                lengthAdjust="spacing"
-                fill="rgba(222, 226, 220, 0.24)"
-                className="font-display font-medium"
-                style={{ fontSize: "430px", letterSpacing: "-0.06em" }}
+                fill="#F4F6F1"
+                className="font-display font-bold"
+                style={{ fontSize: "430px", letterSpacing: "-0.068em" }}
               >
                 kasi
               </text>
