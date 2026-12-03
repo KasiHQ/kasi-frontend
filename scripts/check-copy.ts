@@ -104,7 +104,7 @@ const REQUIRED_SPEC_COPY = [
   { section: '03.5', label: 'Close Button 2', needle: 'Start free' },
 
   // Spec 01 Footer
-  { section: '01', label: 'Footer Sign-off', needle: 'Kasi is a product of Endogenous Technologies. Built in Nigeria, for the businesses that run on WhatsApp. © 2026 Endogenous Technologies Ltd.' },
+  { section: '01', label: 'Footer Sign-off', needle: 'Kasi is a product of Endogenous Technologies. Built in Nigeria, for businesses that run on social DMs. © 2026 Endogenous Technologies Ltd.' },
 ];
 
 const BANNED_COPY = [

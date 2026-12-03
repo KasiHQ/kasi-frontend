@@ -1,40 +1,11 @@
-import React, { useState, useRef, useLayoutEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { InstagramLogo, XLogo, LinkedinLogo, Copy, Check } from "@phosphor-icons/react";
 import KasiLogo from "./KasiLogo";
-import { Mascot } from "../Mascot";
 import { PlushSpotAvatar } from "../PlushSpotAvatar";
 
 export function GlobalFooter() {
   const [copied, setCopied] = useState(false);
-  const wordmarkTextRef = useRef(null);
-  const [wordmarkBox, setWordmarkBox] = useState("136 -10 695 378");
-
-  useLayoutEffect(() => {
-    const updateBBox = () => {
-      const el = wordmarkTextRef.current;
-      if (!el) return;
-      try {
-        const b = el.getBBox();
-        if (b.width > 0 && b.height > 0) {
-          // Strip font left/right side-bearings and empty descender space so 'k' & 'i' touch exact edges
-          const leftTrim = b.width * 0.026;
-          const rightTrim = b.width * 0.018;
-          const topTrim = b.height * 0.05;
-          const bottomTrim = b.height * 0.165;
-          setWordmarkBox(
-            `${(b.x + leftTrim).toFixed(1)} ${(b.y + topTrim).toFixed(1)} ${(b.width - leftTrim - rightTrim).toFixed(1)} ${(b.height - topTrim - bottomTrim).toFixed(1)}`
-          );
-        }
-      } catch {
-        // Fallback static box already matches Plus Jakarta Sans 700
-      }
-    };
-    updateBBox();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(updateBBox);
-    }
-  }, []);
 
   const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2348000000000";
   const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -55,7 +26,7 @@ export function GlobalFooter() {
 
   return (
     <footer className="bg-[#F4F6F1] px-3 sm:px-5 lg:px-7 pt-6 pb-4 sm:pb-6 font-bloop select-none">
-      <div className="max-w-[1360px] mx-auto rounded-[36px] sm:rounded-[44px] bg-[#0B0F0C] text-white pt-14 sm:pt-20 pb-0 px-6 sm:px-12 lg:px-16 overflow-hidden relative">
+      <div className="max-w-[1360px] mx-auto rounded-[36px] sm:rounded-[44px] bg-[#0B0F0C] text-white pt-14 sm:pt-20 pb-10 sm:pb-12 px-6 sm:px-12 lg:px-16 overflow-hidden relative">
         {/* Top Row: Left Brand + Email Copy Pill | Right 3 Columns (Product / Talk / Legal) */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 pb-12 sm:pb-16">
           {/* Brand + Email Copy Pill */}
@@ -216,49 +187,13 @@ export function GlobalFooter() {
         </div>
 
         {/* Official Sign-Off */}
-        <div className="relative z-10 pt-4 pb-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/45">
+        <div className="relative z-10 pt-5 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/45">
           <p className="text-center sm:text-left leading-relaxed">
-            Kasi is a product of Endogenous Technologies. Built in Nigeria, for the businesses that run on WhatsApp. © 2026 Endogenous Technologies Ltd.
+            Kasi is a product of Endogenous Technologies. Built in Nigeria, for businesses that run on social DMs. © 2026 Endogenous Technologies Ltd.
           </p>
           <span className="font-mono-labels text-[11px] text-white/35 shrink-0">
             RC 9599224 · Abuja, Nigeria
           </span>
-        </div>
-
-        {/* Full-Width Thick White "kasi" Wordmark + Perched Animated Mascot */}
-        <div className="relative z-0 -mx-6 sm:-mx-12 lg:-mx-16 mt-4 sm:mt-8 pt-10 sm:pt-14 select-none">
-          <div className="relative w-full">
-            {/* Small Mascot perched squarely on the top arch of the 's' */}
-            <div className="absolute bottom-[51%] sm:bottom-[53%] right-[17.5%] sm:right-[18.2%] z-20 pointer-events-auto">
-              <Mascot
-                pose="wave"
-                size={84}
-                perched
-                showShadow={false}
-                alt="Kasi mascot perched on wordmark"
-                className="w-[48px] h-[48px] sm:w-[74px] sm:h-[74px] lg:w-[92px] lg:h-[92px]"
-              />
-            </div>
-
-            <svg
-              viewBox={wordmarkBox}
-              preserveAspectRatio="xMidYMax meet"
-              aria-hidden="true"
-              className="w-full h-auto block pointer-events-none overflow-visible"
-            >
-              <text
-                ref={wordmarkTextRef}
-                x="480"
-                y="360"
-                textAnchor="middle"
-                fill="#F4F6F1"
-                className="font-display font-bold"
-                style={{ fontSize: "430px", letterSpacing: "-0.068em" }}
-              >
-                kasi
-              </text>
-            </svg>
-          </div>
         </div>
       </div>
     </footer>
