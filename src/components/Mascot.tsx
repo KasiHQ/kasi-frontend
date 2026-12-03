@@ -3,6 +3,7 @@ import {
   motion,
   AnimatePresence,
   useMotionValue,
+  useMotionTemplate,
   useSpring,
   useTransform,
   useReducedMotion,
@@ -67,6 +68,18 @@ const REAL_KASI_CHIPS = [
 ];
 
 const SLEEP_IDLE_MS = 20_000;
+
+/**
+ * Progressive rear cushion extrusion slices for volumetric 3D depth during turns & tilts.
+ * Uses CSS mask-image over the mascot silhouette so turns show rounded fur thickness, never a flat sheet.
+ */
+const VOLUME_DEPTH_SLICES = [
+  { z: -4, scale: 0.992, color: "#7B9F6B" },
+  { z: -9, scale: 0.98, color: "#688D59" },
+  { z: -14, scale: 0.964, color: "#577A49" },
+  { z: -19, scale: 0.944, color: "#47683B" },
+  { z: -24, scale: 0.918, color: "#39562F" },
+];
 
 export interface MascotProps {
   pose?: MascotPose;
@@ -314,10 +327,17 @@ export function Mascot({
   const eyeX = useSpring(rawEyeX, { stiffness: 220, damping: 24, mass: 0.55 });
   const eyeY = useSpring(rawEyeY, { stiffness: 220, damping: 24, mass: 0.55 });
 
-  // Subtle smoothed head follow (small range so the plush body feels responsive, never sliding wildly)
-  const headX = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-4.5, 4.5]);
-  const headY = useTransform(eyeY, [-1, 1], shouldReduceMotion ? [0, 0] : [-2.8, 2.8]);
-  const headTilt = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-2.2, 2.2]);
+  // Subtle smoothed head follow & real 3D stereo turn (small range so plush depth reads cleanly)
+  const headX = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-4, 4]);
+  const headY = useTransform(eyeY, [-1, 1], shouldReduceMotion ? [0, 0] : [-2.5, 2.5]);
+  const headTilt = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-2, 2]);
+  const headRotateY = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-12, 12]);
+  const headRotateX = useTransform(eyeY, [-1, 1], shouldReduceMotion ? [0, 0] : [8, -8]);
+
+  // Shifting spherical studio highlight + edge contour across the plush belly and forehead
+  const sheenSpotX = useTransform(eyeX, [-1, 1], [32, 68]);
+  const sheenSpotY = useTransform(eyeY, [-1, 1], [24, 52]);
+  const dynamicSheenBg = useMotionTemplate`radial-gradient(circle at ${sheenSpotX}% ${sheenSpotY}%, rgba(255,255,255,0.28) 0%, rgba(219,243,97,0.12) 28%, rgba(255,255,255,0) 56%, rgba(11,15,12,0.2) 100%)`;
 
   const pupilShiftX = useTransform(eyeX, [-1, 1], shouldReduceMotion ? [0, 0] : [-14.5, 14.5]);
   const pupilShiftY = useTransform(eyeY, [-1, 1], shouldReduceMotion ? [0, 0] : [-11, 11]);
@@ -566,17 +586,18 @@ export function Mascot({
 
   const getBodyAnimate = () => {
     if (shouldReduceMotion) {
-      return { y: 0, rotate: 0, rotateY: 0, scaleX: 1, scaleY: 1 };
+      return { y: 0, rotate: 0, rotateX: 0, rotateY: 0, scaleX: 1, scaleY: 1 };
     }
 
-    // Click / tap: crouch squash -> mid-air stretch + playful 3D spin -> landing squash -> settle
+    // Click / tap: crouch squash -> mid-air stretch hop + volumetric 3D plush twist (no flat 180/360 card flip!)
     if (clickBurst) {
       return {
-        y: [0, 5, -28, -24, 4, 0],
-        scaleX: [1, 1.09, 0.91, 0.94, 1.1, 1],
-        scaleY: [1, 0.89, 1.1, 1.06, 0.89, 1],
-        rotate: [0, -5, 7, -4, 2, 0],
-        rotateY: [0, 0, 180, 360, 360, 360],
+        y: [0, 5, -26, -22, 4, 0],
+        scaleX: [1, 1.09, 0.91, 0.95, 1.1, 1],
+        scaleY: [1, 0.89, 1.1, 1.05, 0.89, 1],
+        rotate: [0, -4, 6, -3, 1.5, 0],
+        rotateY: [0, -10, 20, -14, 6, 0],
+        rotateX: [0, 7, -9, 5, -3, 0],
       };
     }
 
@@ -586,19 +607,21 @@ export function Mascot({
         y: [0, 4, -22, 3, 0],
         scaleX: [1, 1.07, 0.92, 1.08, 1],
         scaleY: [1, 0.91, 1.09, 0.91, 1],
-        rotate: [0, -4, 5, -2, 0],
-        rotateY: 0,
+        rotate: [0, -3.5, 4.5, -2, 0],
+        rotateY: [0, 8, -6, 3, 0],
+        rotateX: [0, -5, 4, 0, 0],
       };
     }
 
-    // Working mode: attentive small bounces facing the chat
+    // Working mode: attentive small bounces facing the chat with subtle 3D lean
     if (isWorking) {
       return {
         y: [0, -10, 0],
         scaleX: [1.025, 0.975, 1.025],
         scaleY: [0.975, 1.038, 0.975],
-        rotate: [1.5, 4, 1.5],
-        rotateY: 0,
+        rotate: [1.5, 3.5, 1.5],
+        rotateY: [8, 13, 8],
+        rotateX: [-2, 3, -2],
       };
     }
 
@@ -610,16 +633,18 @@ export function Mascot({
         scaleY: [1, 1.024, 1],
         rotate: [2.8, 3.8, 2.8],
         rotateY: 0,
+        rotateX: 4,
       };
     }
 
     if (isHovered) {
       return peek
-        ? { y: -14, rotate: -4, rotateY: 0, scaleX: 1.04, scaleY: 1.04 }
+        ? { y: -14, rotate: -4, rotateX: -3, rotateY: -6, scaleX: 1.04, scaleY: 1.04 }
         : {
             y: -11,
-            rotate: [0, -3, 2, 0],
-            rotateY: 0,
+            rotate: [0, -2.5, 2, 0],
+            rotateY: [-6, 8, 0],
+            rotateX: [-3, 3, 0],
             scaleX: 1.04,
             scaleY: 1.04,
           };
@@ -629,7 +654,8 @@ export function Mascot({
       return {
         y: [0, -6, 0],
         rotate: [0, -3.5, 2.5, -2.5, 1.5, 0],
-        rotateY: 0,
+        rotateY: [0, -10, 8, -5, 3, 0],
+        rotateX: [0, -3, 2, 0],
         scaleX: [1, 1.015, 0.99, 1],
         scaleY: [1, 0.985, 1.02, 1],
       };
@@ -641,7 +667,8 @@ export function Mascot({
         scaleX: [1, 0.982, 1.02, 1],
         scaleY: [1, 1.025, 0.985, 1],
         rotate: [0, 1.4, -1.4, 0],
-        rotateY: 0,
+        rotateY: [-5, 5, -5],
+        rotateX: 0,
       };
     }
 
@@ -649,19 +676,21 @@ export function Mascot({
       return {
         y: [0, -5, 0],
         rotate: [-1.5, 1.5, -1.5],
-        rotateY: 0,
+        rotateY: [-7, 7, -7],
+        rotateX: 0,
         scaleX: 1,
         scaleY: [1, 1.02, 1],
       };
     }
 
-    // Default breathing: slow 4s scale 1 -> 1.02 on a subtle squash-and-stretch loop
+    // Default breathing: slow 4s scale 1 -> 1.02 + subtle continuous 3D depth sway
     return {
       y: peek ? [4, -1, 4] : [0, -5, 0],
       scaleX: [1, 0.988, 1],
       scaleY: [1, 1.02, 1],
       rotate: [0, 0.55, -0.55, 0],
-      rotateY: 0,
+      rotateY: [-5, 5, -5],
+      rotateX: [-2, 2.5, -2],
     };
   };
 
@@ -847,19 +876,25 @@ export function Mascot({
         />
       )}
 
-      {/* Smoothed subtle head/body lean following pointer or chat card */}
+      {/* Smoothed 3D head/body turn & lean following cursor, tilt, or chat card */}
       <motion.div
         style={{
           x: headX,
           y: headY,
           rotate: headTilt,
-          transformOrigin: "50% 88%",
+          rotateY: headRotateY,
+          rotateX: headRotateX,
+          transformOrigin: "50% 80%",
+          transformStyle: "preserve-3d",
         }}
         className="relative w-full h-full flex items-center justify-center"
       >
-        {/* Grounded squash-and-stretch + hop/spin character body */}
+        {/* Grounded squash-and-stretch + volumetric 3D twist body */}
         <motion.div
-          style={{ transformOrigin: "50% 88%" }}
+          style={{
+            transformOrigin: "50% 85%",
+            transformStyle: "preserve-3d",
+          }}
           animate={getBodyAnimate()}
           transition={getBodyTransition()}
           className="relative w-full h-full flex items-center justify-center"
@@ -868,7 +903,30 @@ export function Mascot({
             <CapsuleFallback eyeX={0} eyeY={0} eyesClosed={eyesClosed} />
           ) : (
             <>
-              {/* Subtle plush fur edge-sway layer (low-opacity feathered silhouette, zero filter lag) */}
+              {/* Volumetric 3D Extruded Back Slices: reveals rounded fur cushion thickness when turning */}
+              {!shouldReduceMotion &&
+                pxSize >= 120 &&
+                VOLUME_DEPTH_SLICES.map((slice) => (
+                  <span
+                    key={slice.z}
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none select-none"
+                    style={{
+                      transform: `translateZ(${slice.z}px) scale(${slice.scale})`,
+                      backgroundColor: slice.color,
+                      WebkitMaskImage: `url(${imgSrc})`,
+                      maskImage: `url(${imgSrc})`,
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                    }}
+                  />
+                ))}
+
+              {/* Subtle plush fur edge-sway layer */}
               {!shouldReduceMotion && pxSize >= 120 && (
                 <motion.img
                   src={imgSrc}
@@ -889,6 +947,7 @@ export function Mascot({
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
+                  style={{ transform: "translateZ(-1px)" }}
                   className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none opacity-[0.22] blur-[2.5px]"
                 />
               )}
@@ -906,8 +965,30 @@ export function Mascot({
                 decoding={priority || size === "hero" ? "sync" : "async"}
                 onError={() => setAssetError(true)}
                 draggable={false}
+                style={{ transform: "translateZ(2px)" }}
                 className="relative z-10 w-full h-full object-contain pointer-events-none select-none"
               />
+
+              {/* Dynamic spherical key-light sheen & contour masked to the mascot silhouette */}
+              {!shouldReduceMotion && pxSize >= 120 && (
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute inset-0 z-15 pointer-events-none select-none"
+                  style={{
+                    transform: "translateZ(4px)",
+                    background: dynamicSheenBg,
+                    mixBlendMode: "soft-light",
+                    WebkitMaskImage: `url(${imgSrc})`,
+                    maskImage: `url(${imgSrc})`,
+                    WebkitMaskSize: "contain",
+                    maskSize: "contain",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskPosition: "center",
+                    maskPosition: "center",
+                  }}
+                />
+              )}
 
               {/* Optional separate arm layer if provided later */}
               {MASCOT_LAYER_ASSETS.arm && (
@@ -915,14 +996,16 @@ export function Mascot({
                   src={MASCOT_LAYER_ASSETS.arm}
                   alt=""
                   aria-hidden="true"
+                  style={{ transform: "translateZ(8px)" }}
                   className="absolute inset-0 z-20 w-full h-full object-contain pointer-events-none select-none"
                 />
               )}
 
-              {/* Live Interactive 3D Eye Rig (tracks cursor, tilt, and hero chat events inside exact eye sockets) */}
+              {/* Live Interactive 3D Eye Rig raised in Z-space for stereo parallax on head turns */}
               {isUsingRigBase && (
                 <svg
                   viewBox="0 0 1024 1024"
+                  style={{ transform: "translateZ(10px)" }}
                   className="absolute inset-0 z-20 w-full h-full pointer-events-none"
                   aria-hidden="true"
                 >
