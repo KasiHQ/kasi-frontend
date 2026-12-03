@@ -27,9 +27,9 @@ export function GlobalFooter() {
 
   return (
     <footer className="bg-[#F4F6F1] px-3 sm:px-5 lg:px-7 pt-6 pb-4 sm:pb-6 font-bloop select-none">
-      <div className="max-w-[1360px] mx-auto rounded-[36px] sm:rounded-[44px] bg-[#0B0F0C] text-white pt-14 sm:pt-20 pb-3 sm:pb-5 px-6 sm:px-12 lg:px-16 overflow-hidden relative">
+      <div className="max-w-[1360px] mx-auto rounded-[36px] sm:rounded-[44px] bg-[#0B0F0C] text-white pt-14 sm:pt-20 pb-0 px-6 sm:px-12 lg:px-16 overflow-hidden relative">
         {/* Top Row: Left Brand + Email Copy Pill | Right 3 Columns (Product / Talk / Legal) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 pb-12 sm:pb-16">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 pb-12 sm:pb-16">
           {/* Brand + Email Copy Pill */}
           <div className="lg:col-span-5 flex flex-col items-start">
             <Link
@@ -188,7 +188,7 @@ export function GlobalFooter() {
         </div>
 
         {/* Official Sign-Off */}
-        <div className="pt-4 pb-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/45">
+        <div className="relative z-10 pt-4 pb-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/45">
           <p className="text-center sm:text-left leading-relaxed">
             Kasi is a product of Endogenous Technologies. Built in Nigeria, for the businesses that run on WhatsApp. © 2026 Endogenous Technologies Ltd.
           </p>
@@ -197,27 +197,39 @@ export function GlobalFooter() {
           </span>
         </div>
 
-        {/* Giant Solid "kasi" Wordmark + Perched Animated Mascot */}
-        <div className="relative mt-10 sm:mt-14 pt-8 sm:pt-12 flex items-end justify-center overflow-visible">
-          <div className="relative inline-block">
-            {/* Small Mascot resting right on the top curve of the 's' in "kasi" */}
-            <div className="absolute top-[25%] right-[17.5%] sm:right-[18.5%] -translate-y-[86%] z-20">
+        {/* Full-Width Smoky-Ash Background "kasi" Wordmark + Perched Animated Mascot */}
+        <div className="relative z-0 -mx-6 sm:-mx-12 lg:-mx-16 mt-2 sm:mt-4 pt-8 sm:pt-12 select-none">
+          <div className="relative w-full">
+            {/* Small Mascot perched cleanly on the top curve of the 's' */}
+            <div className="absolute bottom-[57%] sm:bottom-[62%] right-[22.5%] sm:right-[23%] z-20 pointer-events-auto">
               <Mascot
                 pose="wave"
                 size={84}
                 perched
                 showShadow={false}
                 alt="Kasi mascot perched on wordmark"
-                className="w-[52px] h-[52px] sm:w-[72px] sm:h-[72px] lg:w-[86px] lg:h-[86px]"
+                className="w-[46px] h-[46px] sm:w-[70px] sm:h-[70px] lg:w-[88px] lg:h-[88px]"
               />
             </div>
 
-            <div
+            <svg
+              viewBox="0 0 1200 355"
               aria-hidden="true"
-              className="font-display font-medium tracking-[-0.055em] leading-[0.78] text-[clamp(6.8rem,23vw,20.5rem)] text-[#F4F6F1] select-none pointer-events-none"
+              className="w-full h-auto block pointer-events-none overflow-visible"
             >
-              kasi
-            </div>
+              <text
+                x="600"
+                y="346"
+                textAnchor="middle"
+                textLength="1120"
+                lengthAdjust="spacing"
+                fill="rgba(222, 226, 220, 0.24)"
+                className="font-display font-medium"
+                style={{ fontSize: "430px", letterSpacing: "-0.06em" }}
+              >
+                kasi
+              </text>
+            </svg>
           </div>
         </div>
       </div>
