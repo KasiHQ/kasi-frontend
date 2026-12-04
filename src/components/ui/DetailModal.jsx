@@ -17,21 +17,21 @@ const DetailModal = ({ isOpen, onClose, title, subtitle, icon: Icon, accentColor
     if (!isOpen) return null;
 
     const colorMap = {
-        primary: { bar: 'from-green-500 to-green-600', bg: 'bg-green-50', text: 'text-green-600' },
-        blue: { bar: 'from-blue-500 to-blue-600', bg: 'bg-blue-50', text: 'text-blue-600' },
-        orange: { bar: 'from-orange-500 to-orange-600', bg: 'bg-orange-50', text: 'text-orange-600' },
-        purple: { bar: 'from-purple-500 to-purple-600', bg: 'bg-purple-50', text: 'text-purple-600' },
+        primary: { bar: 'from-[#1A7A4A] to-[#0F5533]', bg: 'bg-[#CCF4E8]', text: 'text-[#1A7A4A]' },
+        blue: { bar: 'from-[#0B0F0C] to-[#2C352E]', bg: 'bg-[#ECEFE8]', text: 'text-[#0B0F0C]' },
+        orange: { bar: 'from-[#D97706] to-[#B45309]', bg: 'bg-[#FDE1D3]', text: 'text-[#9A3412]' },
+        purple: { bar: 'from-[#1A7A4A] to-[#DBF361]', bg: 'bg-[#E6F89C]', text: 'text-[#0B0F0C]' },
     };
     const colors = colorMap[accentColor] || colorMap.primary;
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={onClose}>
             {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-[#0B0F0C]/45 backdrop-blur-sm" />
 
             {/* Modal */}
             <div
-                className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95"
+                className="relative bg-white rounded-3xl border border-[#E4E8DF] shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Accent bar */}
@@ -41,18 +41,18 @@ const DetailModal = ({ isOpen, onClose, title, subtitle, icon: Icon, accentColor
                 <div className="flex items-center justify-between px-6 pt-5 pb-3">
                     <div className="flex items-center gap-3">
                         {Icon && (
-                            <div className={`w-10 h-10 rounded-xl ${colors.bg} ${colors.text} flex items-center justify-center`}>
+                            <div className={`w-10 h-10 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center`}>
                                 <Icon size={20} />
                             </div>
                         )}
                         <div>
-                            <h3 className="text-lg font-bold text-gray-900">{title}</h3>
-                            {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+                            <h3 className="font-display text-lg font-semibold text-[#0B0F0C] tracking-[-0.02em]">{title}</h3>
+                            {subtitle && <p className="text-xs text-[#4E5851] mt-0.5">{subtitle}</p>}
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+                        className="w-8 h-8 rounded-full hover:bg-[#ECEFE8] flex items-center justify-center text-[#4E5851] hover:text-[#0B0F0C] transition-colors cursor-pointer"
                     >
                         <X size={18} />
                     </button>

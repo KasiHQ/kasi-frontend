@@ -200,11 +200,11 @@ const Sidebar = ({ onWidthChange }) => {
       style={{ width: collapsed ? 72 : 230, transition: 'width 0.25s ease' }}
     >
       {/* Brand Header */}
-      <div className={clsx('flex items-center py-3.5', collapsed ? 'px-3 justify-center' : 'px-4 justify-between')}>
+      <div className={clsx('flex items-center py-4', collapsed ? 'px-3 justify-center' : 'px-4 justify-between')}>
         {!collapsed ? (
           <div className="flex items-center gap-2.5">
             <img src="/kasi.png" alt="Kasi" className="w-6 h-6 rounded-md" />
-            <span className="text-lg font-bold tracking-tight text-[#101828] dark:text-white">Kasi</span>
+            <span className="font-display text-lg font-semibold tracking-[-0.03em] text-[#0B0F0C] dark:text-white">Kasi</span>
           </div>
         ) : (
           <img src="/kasi.png" alt="K" className="w-6 h-6 rounded-md" />
@@ -212,7 +212,7 @@ const Sidebar = ({ onWidthChange }) => {
         <button
           onClick={() => setCollapsed(!collapsed)}
           className={clsx(
-            'p-1.5 rounded-lg text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer',
+            'p-1.5 rounded-full text-[#4E5851] hover:text-[#0B0F0C] dark:hover:text-white hover:bg-[#ECEFE8] dark:hover:bg-gray-800 transition-colors cursor-pointer',
             collapsed && 'hidden'
           )}
           title="Collapse sidebar"
@@ -234,7 +234,7 @@ const Sidebar = ({ onWidthChange }) => {
           <div key={groupIdx} className="space-y-1">
             {!collapsed && group.title && (
               <div className="px-3 pt-1 pb-1">
-                <span className="text-[10px] font-bold tracking-wider text-gray-400 dark:text-gray-500 uppercase">
+                <span className="font-mono-labels text-[10px] font-medium tracking-[0.08em] text-[#6B756D] dark:text-gray-500 uppercase">
                   {group.title}
                 </span>
               </div>
@@ -248,11 +248,11 @@ const Sidebar = ({ onWidthChange }) => {
                 onMouseLeave={handleItemLeave}
                 className={({ isActive }) =>
                   clsx(
-                    'kasi-nav-item flex items-center rounded-lg transition-all duration-150 group font-medium text-xs relative',
-                    collapsed ? 'justify-center px-0 py-2' : 'gap-2.5 px-3 py-2',
+                    'kasi-nav-item flex items-center transition-all duration-150 group text-xs relative',
+                    collapsed ? 'justify-center px-0 py-2.5 rounded-xl' : 'gap-2.5 px-3.5 py-2.5 rounded-full',
                     isActive
-                      ? 'kasi-nav-active bg-[#0D7043] dark:bg-[#0D7043] text-white shadow-xs'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100/70 dark:hover:bg-gray-800/60'
+                      ? 'kasi-nav-active bg-[#0B0F0C] dark:bg-[#1A7A4A] text-white font-semibold'
+                      : 'text-[#4E5851] dark:text-gray-400 font-medium hover:text-[#0B0F0C] dark:hover:text-white hover:bg-[#ECEFE8] dark:hover:bg-gray-800/60'
                   )
                 }
               >
@@ -260,12 +260,12 @@ const Sidebar = ({ onWidthChange }) => {
                 {!collapsed && <span className="truncate">{item.label}</span>}
                 {/* Badge */}
                 {item.badgeKey && badgeCounts[item.badgeKey] > 0 && !collapsed && (
-                  <span className="ml-auto px-1.5 py-0.5 min-w-[20px] h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="ml-auto px-1.5 py-0.5 min-w-[20px] h-5 rounded-full bg-[#DBF361] text-[#0B0F0C] text-[10px] font-bold flex items-center justify-center">
                     {badgeCounts[item.badgeKey]}
                   </span>
                 )}
                 {item.badgeKey && badgeCounts[item.badgeKey] > 0 && collapsed && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600 border-2 border-white dark:border-gray-900" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#1A7A4A] border-2 border-white dark:border-gray-900" />
                 )}
               </NavLink>
             ))}
@@ -274,7 +274,7 @@ const Sidebar = ({ onWidthChange }) => {
       </nav>
 
       {/* Bottom Section */}
-      <div className={clsx('border-t border-gray-100 space-y-1', collapsed ? 'p-2' : 'p-3')}>
+      <div className={clsx('border-t border-[#E4E8DF] dark:border-[#2B302B] space-y-1', collapsed ? 'p-2' : 'p-3')}>
         {/* Settings - Only for standard users */}
         {!isAdmin && (
           <NavLink
@@ -283,11 +283,11 @@ const Sidebar = ({ onWidthChange }) => {
             onMouseLeave={handleItemLeave}
             className={({ isActive }) =>
               clsx(
-                'kasi-nav-item flex items-center rounded-lg transition-all duration-200 group font-medium text-xs relative',
-                collapsed ? 'justify-center px-0 py-2' : 'gap-2.5 px-3 py-2',
+                'kasi-nav-item flex items-center transition-all duration-200 group text-xs relative',
+                collapsed ? 'justify-center px-0 py-2.5 rounded-xl' : 'gap-2.5 px-3.5 py-2.5 rounded-full',
                 isActive
-                  ? 'kasi-nav-active bg-[#0D7043] text-white shadow-xs'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100/70 dark:hover:bg-gray-800/60'
+                  ? 'kasi-nav-active bg-[#0B0F0C] dark:bg-[#1A7A4A] text-white font-semibold'
+                  : 'text-[#4E5851] dark:text-gray-400 font-medium hover:text-[#0B0F0C] dark:hover:text-white hover:bg-[#ECEFE8] dark:hover:bg-gray-800/60'
               )
             }
           >
@@ -303,7 +303,7 @@ const Sidebar = ({ onWidthChange }) => {
               onClick={() => setCollapsed(false)}
               onMouseEnter={(e) => handleItemHover(e, 'Expand sidebar')}
               onMouseLeave={handleItemLeave}
-              className="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors cursor-pointer"
+              className="p-2 text-[#4E5851] hover:text-[#0B0F0C] dark:hover:text-white hover:bg-[#ECEFE8] dark:hover:bg-gray-800 rounded-full transition-colors cursor-pointer"
               title="Expand sidebar"
             >
               <PiSidebarSimple size={18} />
@@ -313,14 +313,14 @@ const Sidebar = ({ onWidthChange }) => {
 
         {/* Business Card */}
         {!collapsed && user && (
-          <div className="mt-2 px-3 py-3 bg-gray-50 dark:bg-gray-800/80 rounded-xl border border-gray-100/50 dark:border-gray-700/50">
+          <div className="mt-2 px-3 py-3 bg-[#ECEFE8] dark:bg-gray-800/80 rounded-2xl border border-[#DCE2D6] dark:border-gray-700/50">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#0B0F0C] text-[#DBF361] flex items-center justify-center font-bold text-xs shrink-0">
                 {(isAdmin ? 'Kasi Admin' : (user.business_name || 'K')).charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-dark dark:text-white truncate">{isAdmin ? 'Kasi Admin' : (user.business_name || 'My Business')}</p>
-                <p className="text-[11px] text-gray-400 dark:text-gray-500 truncate">
+                <p className="text-sm font-semibold text-[#0B0F0C] dark:text-white truncate">{isAdmin ? 'Kasi Admin' : (user.business_name || 'My Business')}</p>
+                <p className="text-[11px] text-[#4E5851] dark:text-gray-400 truncate">
                   {getPlanStatusText()}
                 </p>
               </div>
@@ -330,14 +330,13 @@ const Sidebar = ({ onWidthChange }) => {
 
         {/* Upgrade Plan CTA Card */}
         {!collapsed && user && !isAdmin && user.subscription_tier !== 'premium' && (
-          <div className="mt-2.5 px-3 py-3 bg-gradient-to-tr from-primary/10 via-emerald-500/5 to-transparent border border-primary/20 rounded-xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-16 h-16 bg-primary/5 rounded-full blur-xl group-hover:scale-150 transition-all duration-500" />
+          <div className="mt-2.5 px-3.5 py-3.5 bg-[#E6F89C] dark:bg-emerald-950/30 border border-[#D4E68A] dark:border-emerald-800/40 rounded-2xl relative overflow-hidden group">
             <div className="relative">
-              <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-1">Upgrade to Premium</p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2 leading-relaxed">Unlock maximum payout routing split limits & premium features.</p>
+              <p className="font-mono-labels text-[10px] font-semibold text-[#0B0F0C] dark:text-[#DBF361] uppercase tracking-wider mb-1">Upgrade to Premium</p>
+              <p className="text-[11px] text-[#2C352E] dark:text-gray-300 mb-2.5 leading-relaxed">Unlock maximum payout routing split limits & premium features.</p>
               <button
                 onClick={() => navigate('/settings?tab=billing')}
-                className="w-full text-center py-1.5 px-3 bg-primary hover:bg-green-700 text-white rounded-lg text-[10px] font-bold shadow-md shadow-green-100 dark:shadow-none transition-all duration-200 hover:scale-[1.02]"
+                className="w-full text-center py-2 px-3 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[11px] font-semibold transition-colors cursor-pointer"
               >
                 Upgrade Plan
               </button>
@@ -346,7 +345,7 @@ const Sidebar = ({ onWidthChange }) => {
         )}
       </div>
 
-      {/* Modern ProofDeck-Style Tooltip */}
+      {/* Collapsed Tooltip */}
       {collapsed && hoveredTooltip && (
         <div
           className="fixed z-[99999] pointer-events-none transition-all duration-150 animate-in fade-in zoom-in-95"
@@ -356,9 +355,9 @@ const Sidebar = ({ onWidthChange }) => {
             transform: 'translateY(-50%)'
           }}
         >
-          <div className="relative bg-[#0F172A] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl flex items-center whitespace-nowrap border border-slate-700/50">
+          <div className="relative bg-[#0B0F0C] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-xl flex items-center whitespace-nowrap border border-white/10">
             {/* Tooltip notch / pointer arrow on left */}
-            <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#0F172A] border-l border-b border-slate-700/50 rotate-45" />
+            <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#0B0F0C] border-l border-b border-white/10 rotate-45" />
             <span>{hoveredTooltip.label}</span>
           </div>
         </div>

@@ -241,7 +241,7 @@ const MainLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] kasi-app text-[#101828] flex flex-col w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F4F6F1] dark:bg-[#111411] kasi-app text-[#0B0F0C] dark:text-[#E8ECE6] flex flex-col w-full overflow-x-hidden">
       <ImpersonationBanner />
       <BroadcastBanner />
       <div className="flex flex-1 min-w-0">
@@ -255,7 +255,7 @@ const MainLayout = () => {
           <style>{`@media(min-width:768px){.main-content-area{margin-left:${sidebarWidth}px !important;transition:margin-left 0.25s ease}}`}</style>
           
           {isInstallable && (
-            <div className="bg-[#D4F263] border-b border-black py-2.5 px-4 md:px-10 flex items-center justify-between text-xs font-bold text-black animate-in slide-in-from-top-4 duration-300 select-none shrink-0 shadow-sm">
+            <div className="bg-[#DBF361] border-b border-[#0B0F0C]/15 py-2.5 px-4 md:px-10 flex items-center justify-between text-xs font-semibold text-[#0B0F0C] animate-in slide-in-from-top-4 duration-300 select-none shrink-0">
               <div className="flex items-center gap-2">
                 <span role="img" aria-label="phone">📱</span>
                 <span>Install Kasi on your device for real-time notifications and faster access!</span>
@@ -263,13 +263,13 @@ const MainLayout = () => {
               <div className="flex items-center gap-3">
                 <button 
                   onClick={handleInstallClick}
-                  className="px-3 py-1 bg-[#1A7A4A] text-white hover:bg-[#0F5533] rounded-lg transition-all border border-black shadow-[2px_2px_0px_#0A0A0A] font-bold text-[10px] cursor-pointer"
+                  className="px-3.5 py-1.5 bg-[#0B0F0C] text-white hover:bg-[#1E241F] rounded-full transition-colors font-semibold text-[11px] cursor-pointer"
                 >
                   Install App
                 </button>
                 <button 
                   onClick={() => setIsInstallable(false)}
-                  className="text-black/60 hover:text-black cursor-pointer shrink-0 p-1"
+                  className="text-[#0B0F0C]/60 hover:text-[#0B0F0C] cursor-pointer shrink-0 p-1 rounded-full hover:bg-black/5 transition-colors"
                   title="Dismiss"
                 >
                   <X size={14} />
@@ -279,13 +279,13 @@ const MainLayout = () => {
           )}
           
           {/* Top Bar of Main Content */}
-          <header className="h-16 bg-white border-b border-[#EAECF0] px-4 md:px-8 flex items-center justify-between sticky top-0 z-40 shrink-0">
+          <header className="h-16 bg-white/90 dark:bg-[#181B18]/90 backdrop-blur-md border-b border-[#E4E8DF] dark:border-[#2B302B] px-4 md:px-8 flex items-center justify-between sticky top-0 z-40 shrink-0">
             <div className="flex items-center gap-3">
-              {/* ProofDeck-style Sidebar Toggle Button (visible on desktop when sidebar is collapsed) */}
+              {/* Sidebar Toggle Button (visible on desktop when sidebar is collapsed) */}
               {sidebarCollapsed && (
                 <button
                   onClick={toggleSidebar}
-                  className="hidden md:flex p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer border border-gray-200/80"
+                  className="hidden md:flex p-2 text-[#4E5851] hover:text-[#0B0F0C] hover:bg-[#ECEFE8] rounded-full transition-colors cursor-pointer border border-[#E4E8DF]"
                   title="Open sidebar"
                 >
                   <PiSidebarSimple size={18} />
@@ -297,20 +297,20 @@ const MainLayout = () => {
                   <img src="/kasi.png" alt="Kasi" className="h-6 md:h-7 w-auto object-contain select-none" />
                 </div>
               ) : (
-                <span className="text-sm font-bold text-[#101828] tracking-tight capitalize">
+                <span className="font-display text-[15px] font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em] capitalize">
                   {getPageTitle()}
                 </span>
               )}
             </div>
             
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               {/* Search input (global) */}
               <div className="relative hidden sm:block">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" size={15} />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B756D]" size={15} />
                 <input
                   type="text"
-                  placeholder="Search for products, invoices..."
-                  className="w-[240px] pl-9 pr-3 py-1.5 bg-[#F2F4F7] border-0 rounded-lg text-xs outline-none text-[#101828] placeholder-[#98A2B3] focus:ring-1 focus:ring-[#1A7A4A] focus:bg-white transition-all"
+                  placeholder="Search products, invoices..."
+                  className="w-[240px] pl-9 pr-4 py-2 bg-[#ECEFE8] border border-transparent rounded-full text-xs outline-none text-[#0B0F0C] placeholder-[#6B756D] focus:border-[#CFD6C8] focus:ring-1 focus:ring-[#1A7A4A] focus:bg-white transition-all"
                 />
               </div>
               
@@ -318,26 +318,26 @@ const MainLayout = () => {
               <div className="relative">
                 <button 
                   onClick={() => setShowNotifications(!showNotifications)}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors shrink-0 relative cursor-pointer border border-[#EAECF0]"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-[#4E5851] hover:bg-[#ECEFE8] hover:text-[#0B0F0C] transition-colors shrink-0 relative cursor-pointer border border-[#E4E8DF] bg-white"
                 >
-                  <Bell size={18} />
+                  <Bell size={17} />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#E53E3E] ring-2 ring-white animate-pulse" />
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#1A7A4A] ring-2 ring-white animate-pulse" />
                   )}
                 </button>
               </div>
               
-              {/* User Profile Avatar & Buvvo-Style Dropdown Menu */}
+              {/* User Profile Avatar & Dropdown Menu */}
               <div className="relative" ref={profileMenuRef}>
                 <button
                   onClick={() => setShowProfileMenu(!showProfileMenu)}
-                  className="w-9 h-9 rounded-full bg-[#0D7043] text-white hover:ring-2 hover:ring-[#0D7043]/30 flex items-center justify-center font-bold text-xs shrink-0 select-none cursor-pointer transition-all shadow-xs"
+                  className="w-9 h-9 rounded-full bg-[#0B0F0C] text-[#DBF361] hover:ring-2 hover:ring-[#1A7A4A]/30 flex items-center justify-center font-bold text-xs shrink-0 select-none cursor-pointer transition-all"
                 >
                   {user?.business_name ? user.business_name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
                 </button>
 
                 {showProfileMenu && (
-                  <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200/80 dark:border-gray-700/80 py-1.5 z-50 animate-in fade-in zoom-in-95 origin-top-right select-none">
+                  <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-[#1E211E] rounded-2xl shadow-lg border border-[#E4E8DF] dark:border-gray-700/80 py-1.5 z-50 animate-in fade-in zoom-in-95 origin-top-right select-none">
                     {/* User Identity Header */}
                     <div className="px-3.5 py-2.5 flex items-center gap-2.5 border-b border-gray-100 dark:border-gray-700/80 mb-1">
                       <div className="w-8 h-8 rounded-full bg-[#0D7043] text-white flex items-center justify-center font-bold text-xs shrink-0">
@@ -429,33 +429,33 @@ const MainLayout = () => {
             onClick={() => setShowNotifications(false)}
           />
           {/* Off-canvas Panel */}
-          <div className="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#EAECF0] shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-350 ease-out">
+          <div className="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#E4E8DF] shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-350 ease-out">
             {/* Header */}
-            <div className="px-6 py-5 border-b border-[#EAECF0] flex items-center justify-between select-none">
+            <div className="px-6 py-5 border-b border-[#E4E8DF] flex items-center justify-between select-none">
               <div>
-                <h2 className="text-base font-extrabold text-[#101828] flex items-center gap-2">
+                <h2 className="font-display text-base font-semibold text-[#0B0F0C] flex items-center gap-2 tracking-[-0.02em]">
                   <Bell size={18} className="text-[#1A7A4A]" />
                   Notifications
                   {unreadCount > 0 && (
-                    <span className="bg-[#1A7A4A] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
+                    <span className="bg-[#0B0F0C] text-[#DBF361] text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
                       {unreadCount}
                     </span>
                   )}
                 </h2>
-                <p className="text-xs text-[#667085] mt-0.5">Stay updated with customer activity and system alerts</p>
+                <p className="text-xs text-[#4E5851] mt-0.5">Stay updated with customer activity and system alerts</p>
               </div>
               <div className="flex items-center gap-3">
                 {unreadCount > 0 && (
                   <button 
                     onClick={handleMarkAllAsRead}
-                    className="text-xs font-bold text-[#1A7A4A] hover:text-[#0F5533] cursor-pointer hover:underline"
+                    className="text-xs font-semibold text-[#1A7A4A] hover:text-[#0F5533] cursor-pointer hover:underline"
                   >
                     Mark all read
                   </button>
                 )}
                 <button 
                   onClick={() => setShowNotifications(false)}
-                  className="p-1.5 hover:bg-[#F2F4F7] rounded-lg text-[#667085] hover:text-[#101828] transition-colors cursor-pointer"
+                  className="p-2 hover:bg-[#ECEFE8] rounded-full text-[#4E5851] hover:text-[#0B0F0C] transition-colors cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -463,7 +463,7 @@ const MainLayout = () => {
             </div>
 
             {/* Compartment Tabs: all | unread | attention | paid */}
-            <div className="px-6 py-3 border-b border-[#EAECF0] bg-[#F8F9FC] flex gap-1.5 overflow-x-auto select-none no-scrollbar">
+            <div className="px-6 py-3 border-b border-[#E4E8DF] bg-[#F4F6F1] flex gap-1.5 overflow-x-auto select-none no-scrollbar">
               {[
                 { id: 'all', label: 'All' },
                 { id: 'unread', label: 'Unread', count: unreadCount },
@@ -473,16 +473,18 @@ const MainLayout = () => {
                 <button
                   key={tab.id}
                   onClick={() => setNotificationTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                     notificationTab === tab.id
-                      ? 'bg-white text-[#1A7A4A] shadow-sm border border-[#EAECF0]'
-                      : 'text-[#667085] hover:text-[#101828] hover:bg-[#EAECF0]/50'
+                      ? 'bg-[#0B0F0C] text-white'
+                      : 'text-[#4E5851] hover:text-[#0B0F0C] hover:bg-[#ECEFE8]'
                   }`}
                 >
                   <span className="flex items-center gap-1.5">
                     {tab.label}
                     {tab.count > 0 && (
-                      <span className="bg-[#12B76A]/15 text-[#1A7A4A] text-[9px] font-extrabold px-1.5 py-0.5 rounded-md">
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                        notificationTab === tab.id ? 'bg-[#DBF361] text-[#0B0F0C]' : 'bg-[#CCF4E8] text-[#1A7A4A]'
+                      }`}>
                         {tab.count}
                       </span>
                     )}
@@ -492,15 +494,15 @@ const MainLayout = () => {
             </div>
 
             {/* Notification Items List */}
-            <div className="flex-1 overflow-y-auto divide-y divide-[#EAECF0] custom-scrollbar">
+            <div className="flex-1 overflow-y-auto divide-y divide-[#E4E8DF] custom-scrollbar">
               {filteredNotifications.length === 0 ? (
-                <div className="py-24 px-6 text-center text-[#667085] flex flex-col items-center justify-center space-y-3 select-none">
-                  <div className="w-12 h-12 rounded-full bg-[#F2F4F7] flex items-center justify-center">
-                    <Bell size={20} className="text-[#98A2B3]" />
+                <div className="py-24 px-6 text-center text-[#4E5851] flex flex-col items-center justify-center space-y-3 select-none">
+                  <div className="w-12 h-12 rounded-full bg-[#ECEFE8] flex items-center justify-center">
+                    <Bell size={20} className="text-[#4E5851]" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-[#344054]">No notifications found</p>
-                    <p className="text-xs text-[#667085] mt-1">
+                    <p className="text-sm font-semibold text-[#0B0F0C]">No notifications found</p>
+                    <p className="text-xs text-[#4E5851] mt-1">
                       {notificationTab === 'unread' ? "You have read all notifications."
                        : notificationTab === 'attention' ? "No alerts requiring attention."
                        : notificationTab === 'paid' ? "No invoice payment events."
@@ -514,32 +516,32 @@ const MainLayout = () => {
                              : noti.type === 'booking_created' ? Calendar
                              : noti.type === 'attention_needed' ? AlertTriangle
                              : Bell;
-                  const bgClass = noti.type === 'invoice_paid' ? 'bg-[#ECFDF3] text-[#027A48]'
-                                : noti.type === 'booking_created' ? 'bg-[#F4F3FF] text-[#7A5AF8]'
-                                : noti.type === 'attention_needed' ? 'bg-[#FFFAEB] text-[#B54708]'
-                                : 'bg-[#F2F4F7] text-[#667085]';
+                  const bgClass = noti.type === 'invoice_paid' ? 'bg-[#CCF4E8] text-[#1A7A4A]'
+                                : noti.type === 'booking_created' ? 'bg-[#E6F89C] text-[#0B0F0C]'
+                                : noti.type === 'attention_needed' ? 'bg-[#FDE1D3] text-[#9A3412]'
+                                : 'bg-[#ECEFE8] text-[#4E5851]';
                   return (
                     <div 
                       key={noti.id}
                       onClick={() => handleNotificationClick(noti)}
-                      className={`px-6 py-4 hover:bg-[#F8F9FC] transition-colors cursor-pointer flex gap-4 ${!noti.is_read ? 'bg-[#F8F9FC]/40' : ''}`}
+                      className={`px-6 py-4 hover:bg-[#F4F6F1]/70 transition-colors cursor-pointer flex gap-4 ${!noti.is_read ? 'bg-[#F4F6F1]/45' : ''}`}
                     >
-                      <div className={`w-9 h-9 rounded-xl ${bgClass} flex items-center justify-center shrink-0`}>
+                      <div className={`w-9 h-9 rounded-full ${bgClass} flex items-center justify-center shrink-0`}>
                         <Icon size={16} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-1">
-                          <p className={`text-xs leading-normal ${!noti.is_read ? 'font-extrabold text-[#101828]' : 'font-bold text-[#344054]'}`}>
+                          <p className={`text-xs leading-normal ${!noti.is_read ? 'font-bold text-[#0B0F0C]' : 'font-semibold text-[#2C352E]'}`}>
                             {noti.title}
                           </p>
                           {!noti.is_read && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#12B76A] shrink-0 mt-1" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A4A] shrink-0 mt-1" />
                           )}
                         </div>
-                        <p className="text-[11px] text-[#667085] mt-1 leading-relaxed">
+                        <p className="text-[11px] text-[#4E5851] mt-1 leading-relaxed">
                           {noti.message}
                         </p>
-                        <span className="text-[10px] text-[#98A2B3] mt-2 block font-medium">
+                        <span className="text-[10px] text-[#8A948D] mt-2 block font-medium">
                           {formatTimeAgo(noti.created_at)}
                         </span>
                       </div>
@@ -553,23 +555,23 @@ const MainLayout = () => {
       )}
 
       {showRiderMigrator && (
-        <div className="fixed inset-0 z-50 bg-[#101828]/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md border border-[#EAECF0] p-6 animate-in scale-in duration-200">
+        <div className="fixed inset-0 z-50 bg-[#0B0F0C]/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-xl w-full max-w-md border border-[#E4E8DF] p-6 animate-in scale-in duration-200">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-[#ECFDF3] text-[#027A48] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center shrink-0">
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#101828]">Logistics Update</h3>
-                <p className="text-xs text-[#667085]">Add names to your existing riders list</p>
+                <h3 className="font-display text-sm font-semibold text-[#0B0F0C]">Logistics Update</h3>
+                <p className="text-xs text-[#4E5851]">Add names to your existing riders list</p>
               </div>
             </div>
             
             <form onSubmit={handleMigrateRiders} className="space-y-4">
               <div className="max-h-[300px] overflow-y-auto pr-1 space-y-3 custom-scrollbar">
                 {legacyRiders.map((rider, idx) => (
-                  <div key={idx} className="p-3 bg-[#F8F9FC] border border-[#EAECF0] rounded-xl space-y-2">
-                    <label className="text-[10px] font-bold text-[#667085] block">
+                  <div key={idx} className="p-3 bg-[#F4F6F1] border border-[#E4E8DF] rounded-2xl space-y-2">
+                    <label className="text-[10px] font-semibold text-[#4E5851] block">
                       Rider Phone: {rider.phone}
                     </label>
                     <input
@@ -581,7 +583,7 @@ const MainLayout = () => {
                         updated[idx].name = e.target.value;
                         setLegacyRiders(updated);
                       }}
-                      className="w-full px-3 py-2 bg-white border border-[#D0D5DD] rounded-lg text-xs outline-none focus:ring-1 focus:ring-[#1A7A4A] transition-all"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#CFD6C8] rounded-xl text-xs outline-none focus:ring-1 focus:ring-[#1A7A4A] transition-all"
                       required
                     />
                   </div>
@@ -592,7 +594,7 @@ const MainLayout = () => {
                 <button
                   type="submit"
                   disabled={legacyRiders.some(r => !r.name.trim())}
-                  className="w-full py-2 bg-[#1A7A4A] text-white hover:bg-[#125D37] disabled:bg-[#D0D5DD] disabled:text-[#98A2B3] disabled:cursor-not-allowed rounded-lg transition-all border border-black shadow-[2px_2px_0px_#0A0A0A] font-bold text-xs cursor-pointer text-center"
+                  className="w-full py-2.5 bg-[#0B0F0C] text-white hover:bg-[#1E241F] disabled:bg-[#E4E8DF] disabled:text-[#8A948D] disabled:cursor-not-allowed rounded-full transition-colors font-semibold text-xs cursor-pointer text-center"
                 >
                   Save & Update Riders
                 </button>

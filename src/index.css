@@ -254,21 +254,21 @@ body {
 
 /* ── Kasi Sidebar ──────────────────────── */
 .kasi-sidebar {
-  background-color: #fff;
-  border-right: 1px solid #f0f0f0;
+  background-color: #FFFFFF;
+  border-right: 1px solid #E4E8DF;
 }
 
 .dark .kasi-sidebar {
-  background-color: #1e1e1e;
-  border-right-color: #2f2f2f;
+  background-color: #181B18;
+  border-right-color: #2B302B;
 }
 
 .kasi-nav-active {
-  box-shadow: 0 2px 8px rgba(15, 140, 85, 0.25);
+  box-shadow: 0 2px 10px rgba(11, 15, 12, 0.12);
 }
 
 .dark .kasi-nav-active {
-  box-shadow: 0 2px 8px rgba(15, 140, 85, 0.15);
+  box-shadow: 0 2px 10px rgba(26, 122, 74, 0.22);
 }
 
 /* ========================================
@@ -988,37 +988,37 @@ body {
    CLEAN PRODUCT DESIGN SYSTEM (INNER APP)
    ======================================== */
 :root {
-  --app-bg: #F7F8FA;
+  --app-bg: #F4F6F1;
   --app-surface: #FFFFFF;
   --app-surface-raised: #FFFFFF;
-  --app-border: #EAECF0;
-  --app-border-strong: #D0D5DD;
+  --app-border: #E4E8DF;
+  --app-border-strong: #CFD6C8;
 
   --brand-green: #1A7A4A;
-  --brand-green-light: #E8F5EE;
+  --brand-green-light: #CCF4E8;
   --brand-green-dark: #0F5533;
 
-  --status-success: #12B76A;
-  --status-success-bg: #ECFDF3;
-  --status-warning: #F79009;
-  --status-warning-bg: #FFFAEB;
-  --status-error: #F04438;
+  --status-success: #1A7A4A;
+  --status-success-bg: #E6F8EE;
+  --status-warning: #D97706;
+  --status-warning-bg: #FEF6E6;
+  --status-error: #D92D20;
   --status-error-bg: #FEF3F2;
-  --status-info: #2E90FA;
-  --status-info-bg: #EFF8FF;
+  --status-info: #1A7A4A;
+  --status-info-bg: #ECEFE8;
 
-  --text-primary: #101828;
-  --text-secondary: #344054;
-  --text-tertiary: #667085;
-  --text-disabled: #98A2B3;
+  --text-primary: #0B0F0C;
+  --text-secondary: #2C352E;
+  --text-tertiary: #4E5851;
+  --text-disabled: #8A948D;
 
-  --accent-lime: #D4F263;
+  --accent-lime: #DBF361;
   --accent-orange: #F97316;
 }
 
-/* Force high-fidelity Inter font family inside Kasi Inner App and Auth screens */
+/* Editorial Plus Jakarta Sans typography inside Kasi Inner App to match website */
 .kasi-app {
-  font-family: "Inter", system-ui, -apple-system, sans-serif !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
   background-color: var(--app-bg) !important;
 }
 
@@ -1040,7 +1040,11 @@ body {
 .kasi-app th,
 .kasi-app td,
 .kasi-app a {
-  font-family: "Inter", system-ui, -apple-system, sans-serif !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
+}
+
+.kasi-app .font-mono-labels {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
 }
 
 /* Standard input in Clean Product Design */

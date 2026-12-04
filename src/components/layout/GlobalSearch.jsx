@@ -105,7 +105,7 @@ const GlobalSearch = () => {
   return (
     <div ref={wrapperRef} className="relative w-full">
       <div className="relative flex items-center">
-        <Search size={16} className="absolute left-3 text-gray-400" />
+        <Search size={16} className="absolute left-3.5 text-[#6B756D]" />
         <input
           type="text"
           value={query}
@@ -114,17 +114,17 @@ const GlobalSearch = () => {
             if (!isOpen) setIsOpen(true);
           }}
           onFocus={() => query.trim().length > 0 && setIsOpen(true)}
-          placeholder="Search for products, invoices..."
-          className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-dark placeholder:text-gray-400"
+          placeholder="Search products, invoices..."
+          className="w-full pl-9 pr-4 py-2 bg-[#ECEFE8] border border-transparent rounded-full text-[13px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 focus:border-[#1A7A4A] transition-all text-[#0B0F0C] placeholder:text-[#6B756D]"
         />
         {loading && (
-          <div className="absolute right-3 w-3.5 h-3.5 border-2 border-gray-300 border-t-primary rounded-full animate-spin" />
+          <div className="absolute right-3 w-3.5 h-3.5 border-2 border-[#CFD6C8] border-t-[#1A7A4A] rounded-full animate-spin" />
         )}
       </div>
 
       {/* Dropdown Results */}
       {isOpen && query.trim().length >= 2 && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-[#E4E8DF] overflow-hidden z-50">
           <div className="max-h-[400px] overflow-y-auto py-2 scrollbar-hide">
             
             {/* Navigation Pages */}
