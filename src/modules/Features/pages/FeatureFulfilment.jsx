@@ -12,6 +12,7 @@ export function FeatureFulfilment() {
       headlinePart2="one next move."
       sub="No spreadsheets, no 'which order was this again?' Kasi lines up every paid order and tells you the single next thing to do. Tap it. The customer gets told. Move on."
       screenshot="/images/fulfilment & orders.png"
+      mobileScreenshot="/images/fulfilment-mobile.png"
       screenshotAlt="Kasi Fulfilment & Order Pipeline UI"
       screenshotCaption="Orders & Fulfilment pipeline with the phase tracker: packed, dispatched, delivered. The customer hears about each one before you finish tapping."
       problemHeading="Where ecommerce actually breaks down"

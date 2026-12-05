@@ -13,6 +13,7 @@ export function FeatureSalesEngine() {
       headlinePart2="never forgets, and never goes off-script."
       sub="The Sales Engine is the brain behind every Kasi chat. It greets, recommends, negotiates inside the limits you set, and closes the order with payment taken. In your voice, at your prices."
       screenshot="/images/products & store.png"
+      mobileScreenshot="/images/products-mobile.png"
       screenshotAlt="Kasi Store & Product Negotiation Engine UI"
       screenshotCaption="Store & product view with negotiation pricing fields: set your start, happy, and floor once; Kasi respects them in every chat."
       problemHeading="Most sales die in the gap between 'hi' and 'how much?'"

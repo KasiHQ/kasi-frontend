@@ -12,6 +12,7 @@ export function FeatureChats() {
       headlinePart2=""
       sub="Watch every chat as it happens, read a one-line summary of where each buyer stands, and step in with a single instruction. Kasi runs the counter; you stay the owner."
       screenshot="/images/chats.png"
+      mobileScreenshot="/images/chats-mobile.png"
       screenshotAlt="Kasi Live Chats and Conversation Oversight UI"
       screenshotCaption="Live Chats with thread summary and 'Instruct Kasi': read the whole conversation, steer it with one line, or mute Kasi to reply yourself."
       problemHeading="Automate the replies. Keep the wheel."

@@ -12,6 +12,7 @@ export function FeaturePlatforms() {
       headlinePart2=""
       sub="Your buyers keep using WhatsApp, Instagram, Messenger, and Telegram. Every channel reads from the same catalog and lands in one inbox."
       screenshot="/images/platforms.png"
+      mobileScreenshot="/images/platforms-mobile.png"
       screenshotAlt="Kasi Connected Channels Management UI"
       screenshotCaption="Channel settings: Meta WhatsApp Cloud API, Instagram Direct, Messenger, and Telegram Bot connected to one inventory."
       problemHeading="Stop splitting stock across four separate apps"

@@ -12,6 +12,7 @@ export function FeatureCustomers() {
       headlinePart2=""
       sub="Kasi saves who they are, what they bought, and where they stopped in the conversation. Your buyer directory updates itself with every order."
       screenshot="/images/customer database.png"
+      mobileScreenshot="/images/customers-mobile.png"
       screenshotAlt="Kasi Customer Directory and CRM UI"
       screenshotCaption="Customer directory sorted by New, Regular, and VIP segments with verified spend totals."
       problemHeading="Stop losing buyer records inside old chat threads"

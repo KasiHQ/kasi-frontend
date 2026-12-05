@@ -4,6 +4,7 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { NewNav } from "../../Landing/components/home/NewNav";
 import { PartnerStrip } from "../../Landing/components/home/PartnerStrip";
 import { GlobalFooter } from "../../../components/common/GlobalFooter";
+import { ProductShowcaseFrame } from "../../../components/common/ProductShowcaseFrame";
 import { Mascot } from "../../../components/Mascot";
 
 const FEATURES_LIST = [
@@ -12,10 +13,12 @@ const FEATURES_LIST = [
     title: "Sales Engine",
     code: "01",
     bg: "bg-[#E6F89C]",
+    fade: "from-[#E6F89C]",
     span: "lg:col-span-2",
     line: "Answers product questions, negotiates inside your 3-tier price limits, and locks orders into checkout.",
     href: "/features/sales-engine",
     image: "/images/products & store.png",
+    mobileImage: "/images/products-mobile.png",
     specNote: "Starting price · Happy price · Floor lock",
   },
   {
@@ -23,10 +26,12 @@ const FEATURES_LIST = [
     title: "Fulfilment Center",
     code: "02",
     bg: "bg-white",
+    fade: "from-white",
     span: "lg:col-span-1",
     line: "Every verified paid order in one packing list. Advancing an order pings the buyer on WhatsApp.",
     href: "/features/fulfilment",
     image: "/images/fulfilment & orders.png",
+    mobileImage: "/images/fulfilment-mobile.png",
     specNote: "Paid → Prepared → Ready → Picked up",
   },
   {
@@ -34,10 +39,12 @@ const FEATURES_LIST = [
     title: "Delivery & Pricing",
     code: "03",
     bg: "bg-white",
+    fade: "from-white",
     span: "lg:col-span-1",
     line: "Reads WhatsApp location pins, computes road distance, and quotes fees before payment.",
     href: "/features/delivery",
     image: "/images/dashboard.png",
+    mobileImage: "/images/dashboard-mobile.png",
     specNote: "Road km · ₦50 ceiling · ₦0 store pickup",
   },
   {
@@ -45,10 +52,12 @@ const FEATURES_LIST = [
     title: "Payments & Checkout",
     code: "04",
     bg: "bg-[#CCF4E8]",
+    fade: "from-[#CCF4E8]",
     span: "lg:col-span-1",
     line: "Sends Paystack checkout links inside the chat and advances orders strictly on verified webhooks.",
     href: "/features/payments",
     image: "/images/sales & finance.png",
+    mobileImage: "/images/payments-mobile.png",
     specNote: "Paystack verified · Direct bank split",
   },
   {
@@ -56,10 +65,12 @@ const FEATURES_LIST = [
     title: "Chats & Control",
     code: "05",
     bg: "bg-white",
+    fade: "from-white",
     span: "lg:col-span-1",
     line: "Watch live conversations, read a one-line summary, or whisper a quick instruction to Kasi.",
     href: "/features/chats",
     image: "/images/chats.png",
+    mobileImage: "/images/chats-mobile.png",
     specNote: "Live inbox · 1-line whisper · Manual mute",
   },
   {
@@ -67,10 +78,12 @@ const FEATURES_LIST = [
     title: "Customers & CRM",
     code: "06",
     bg: "bg-[#FDE1D3]",
+    fade: "from-[#FDE1D3]",
     span: "lg:col-span-1",
     line: "Saves names, phone numbers, addresses, and past orders automatically from incoming conversations.",
     href: "/features/customers",
     image: "/images/customer database.png",
+    mobileImage: "/images/customers-mobile.png",
     specNote: "New · Regular · VIP buyer segments",
   },
   {
@@ -78,10 +91,12 @@ const FEATURES_LIST = [
     title: "Analytics & Bookings",
     code: "07",
     bg: "bg-white",
+    fade: "from-white",
     span: "lg:col-span-1",
     line: "Daily revenue, conversion rates, top-selling SKUs, plus calendar slot deposits for service shops.",
     href: "/features/analytics",
     image: "/images/analytics.png",
+    mobileImage: "/images/analytics-mobile.png",
     specNote: "Takings · Conversion · Deposit slots",
   },
   {
@@ -89,10 +104,12 @@ const FEATURES_LIST = [
     title: "Platforms & Channels",
     code: "08",
     bg: "bg-[#ECEFE8]",
+    fade: "from-[#ECEFE8]",
     span: "lg:col-span-1",
     line: "WhatsApp Cloud API, Instagram Direct, Messenger, and Telegram reading from one stock count.",
     href: "/platforms",
     image: "/images/platforms.png",
+    mobileImage: "/images/platforms-mobile.png",
     specNote: "Meta Graph · Paystack · Telegram",
   },
 ];
@@ -140,16 +157,16 @@ export function FeaturesHub() {
             </div>
           </div>
 
-          {/* Frameless Clean Rounded Product Screenshot (Zero fake browser URL/dot bars) */}
-          <div className="my-8 sm:my-12 rounded-[36px] bg-[#ECEFE8] p-4 sm:p-7">
-            <div className="rounded-[24px] overflow-hidden bg-white shadow-[0_18px_50px_-16px_rgba(11,15,12,0.12)]">
-              <img
-                src="/images/dashboard.png"
-                alt="Kasi Merchant Workspace Overview"
-                className="w-full h-auto object-cover object-left-top"
-              />
-            </div>
-          </div>
+          {/* Seamless Responsive Product Screenshot Showcase */}
+          <ProductShowcaseFrame
+            desktopSrc="/images/dashboard.png"
+            mobileSrc="/images/dashboard-mobile.png"
+            alt="Kasi Merchant Workspace Overview"
+            tone="sage"
+            variant="hero"
+            priority
+            className="my-8 sm:my-12"
+          />
 
           {/* Pastel + White Bento Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
@@ -172,14 +189,16 @@ export function FeaturesHub() {
                     {feat.line}
                   </p>
 
-                  <div className="w-full h-40 rounded-[22px] overflow-hidden bg-white/80 shadow-xs mb-5">
-                    <img
-                      src={feat.image}
-                      alt={`${feat.title} product view`}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-left-top group-hover:scale-[1.02] transition-transform duration-500"
-                    />
-                  </div>
+                  <ProductShowcaseFrame
+                    desktopSrc={feat.image}
+                    mobileSrc={feat.mobileImage}
+                    alt={`${feat.title} product view`}
+                    variant="bento"
+                    aspectClass="aspect-[16/10]"
+                    bottomFadeClass={feat.fade}
+                    enableZoom={false}
+                    className="mb-5"
+                  />
                 </div>
 
                 <div className="pt-2 flex items-center justify-between gap-2">

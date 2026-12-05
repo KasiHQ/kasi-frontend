@@ -13,6 +13,7 @@ export function FeaturePayments() {
       headlinePart2="it happens."
       sub="Kasi sends a secure Paystack checkout, and the instant payment clears it confirms to the customer and moves the order forward. No manual checking, no fake 'I've paid' screenshots slipping through."
       screenshot="/images/sales & finance.png"
+      mobileScreenshot="/images/payments-mobile.png"
       screenshotAlt="Kasi Payments, Paystack Reconciliation, and Sales Ledger UI"
       screenshotCaption="Paystack webhook verification: order states advance strictly on confirmed funds, never customer claims."
       problemHeading="The fake transfer screenshot nightmare"

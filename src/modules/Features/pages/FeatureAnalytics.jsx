@@ -12,6 +12,7 @@ export function FeatureAnalytics() {
       headlinePart2=""
       sub="Kasi turns paid orders and chat threads into readable daily numbers — and manages appointment slots and Paystack deposits for salons, clinics, and studios."
       screenshot="/images/analytics.png"
+      mobileScreenshot="/images/analytics-mobile.png"
       screenshotAlt="Kasi Sales Numbers and Service Booking Schedule UI"
       screenshotCaption="Verified revenue totals, SKU demand breakdown, and weekly service availability schedules."
       problemHeading="Built for salons, studios, and clinics too"

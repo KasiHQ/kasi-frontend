@@ -12,6 +12,7 @@ export function FeatureDelivery() {
       headlinePart2="Every time."
       sub="Kasi requests the buyer's WhatsApp location pin, calculates real road distance via Google Maps, and locks the delivery fee into the Paystack link before payment."
       screenshot="/images/dashboard.png"
+      mobileScreenshot="/images/dashboard-mobile.png"
       screenshotAlt="Kasi Road Distance Delivery Calculation UI"
       screenshotCaption="Road-distance delivery calculation rounded to the nearest ₦50 and added before checkout."
       problemHeading="Stop eating the difference on underquoted dispatch"

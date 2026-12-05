@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { NewNav } from "../../Landing/components/home/NewNav";
 import { PartnerStrip } from "../../Landing/components/home/PartnerStrip";
 import { GlobalFooter } from "../../../components/common/GlobalFooter";
+import { ProductShowcaseFrame } from "../../../components/common/ProductShowcaseFrame";
 import { PlushSpotAvatar } from "../../../components/PlushSpotAvatar";
 
 function getFeatureAvatarPreset(badge = "") {
@@ -18,32 +19,6 @@ function getFeatureAvatarPreset(badge = "") {
   return "support-bowtie";
 }
 
-/**
- * Frameless rounded product screenshot card (no fake browser chrome or URL bars).
- */
-function CleanScreenshotStage({ screenshot, screenshotAlt, screenshotCaption }) {
-  return (
-    <div>
-      <div className="rounded-[34px] bg-[#ECEFE8] p-3.5 sm:p-6">
-        <div className="max-h-[540px] rounded-[22px] overflow-hidden bg-white shadow-[0_18px_48px_-16px_rgba(11,15,12,0.12)]">
-          <img
-            src={screenshot}
-            alt={screenshotAlt}
-            className="w-full h-auto object-cover object-left-top"
-            loading="eager"
-          />
-        </div>
-      </div>
-
-      {screenshotCaption && (
-        <p className="mt-3.5 px-2 text-xs sm:text-sm text-[#4E5851]">
-          {screenshotCaption}
-        </p>
-      )}
-    </div>
-  );
-}
-
 const CONTROL_CARD_BGS = ["bg-[#E6F89C]", "bg-[#CCF4E8]", "bg-[#FDE1D3]"];
 
 export function FeaturePageTemplate({
@@ -53,6 +28,7 @@ export function FeaturePageTemplate({
   headlinePart2,
   sub,
   screenshot,
+  mobileScreenshot,
   screenshotAlt,
   screenshotCaption,
   problemHeading,
@@ -105,10 +81,14 @@ export function FeaturePageTemplate({
               </div>
 
               <div className="lg:col-span-6">
-                <CleanScreenshotStage
-                  screenshot={screenshot}
-                  screenshotAlt={screenshotAlt}
-                  screenshotCaption={screenshotCaption}
+                <ProductShowcaseFrame
+                  desktopSrc={screenshot}
+                  mobileSrc={mobileScreenshot}
+                  alt={screenshotAlt}
+                  caption={screenshotCaption}
+                  tone="sage"
+                  variant="hero"
+                  priority
                 />
               </div>
             </div>
@@ -145,10 +125,14 @@ export function FeaturePageTemplate({
             </div>
 
             <div className="mt-6">
-              <CleanScreenshotStage
-                screenshot={screenshot}
-                screenshotAlt={screenshotAlt}
-                screenshotCaption={screenshotCaption}
+              <ProductShowcaseFrame
+                desktopSrc={screenshot}
+                mobileSrc={mobileScreenshot}
+                alt={screenshotAlt}
+                caption={screenshotCaption}
+                tone="sage"
+                variant="hero"
+                priority
               />
             </div>
           </div>
