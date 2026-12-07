@@ -421,6 +421,7 @@ const Settings = () => {
     // Integration states
     const [waStatus, setWaStatus] = useState({ connected: false });
     const [igStatus, setIgStatus] = useState({ connected: false });
+    const [fbStatus, setFbStatus] = useState({ connected: false });
     const [paystackStatus, setPaystackStatus] = useState({ connected: false });
     const [loadingIntegrations, setLoadingIntegrations] = useState(true);
 
@@ -700,10 +701,12 @@ const Settings = () => {
         try {
             const res = await api.get('/api/whatsapp/status');
             setWaStatus({ connected: res.data.connected });
-            // Check for Instagram integration
+            // Check for Instagram & Facebook integrations
             const integrations = res.data.integrations || [];
             const igInt = integrations.find(i => i.platform === 'instagram');
             setIgStatus({ connected: igInt?.connection_status === 'connected' });
+            const fbInt = integrations.find(i => i.platform === 'facebook');
+            setFbStatus({ connected: fbInt?.connection_status === 'connected' });
         } catch {
             // silent
         } finally {
@@ -977,10 +980,10 @@ const Settings = () => {
                                     iconBg="bg-[#0084FF]/10"
                                     name="Facebook Messenger"
                                     description="Respond to Facebook Page messages"
-                                    connected={false}
+                                    connected={fbStatus.connected}
                                     onConnect={() => { setSelectedPlatform('facebook'); setIsModalOpen(true); }}
                                     onDisconnect={() => { setSelectedPlatform('facebook'); setIsModalOpen(true); }}
-                                    loading={false}
+                                    loading={loadingIntegrations}
                                 />
                                 <PlatformCard
                                     icon={CreditCard}

@@ -6,7 +6,7 @@ import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import useNetwork from '../../../hooks/useNetwork';
-import { META_APP_ID, META_WHATSAPP_CONFIG_ID, META_HOSTED_ONBOARD_URL } from '../../../config';
+import { META_APP_ID, META_GRAPH_VERSION, META_WHATSAPP_CONFIG_ID, META_INSTAGRAM_CONFIG_ID, META_HOSTED_ONBOARD_URL } from '../../../config';
 import { conversationAPI } from '../../../api/conversations';
 
 const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
@@ -49,7 +49,7 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
 
   const pairingCodeRef = useRef(pairingCode);
   pairingCodeRef.current = pairingCode;
-  const sessionDataRef = useRef({ phone_number_id: null, waba_id: null });
+  const sessionDataRef = useRef({ phone_number_id: null, waba_id: null, event: null, is_coexistence: false });
 
   useEffect(() => {
     const handleMetaMessage = (event) => {
@@ -57,9 +57,18 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
       try {
         const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
         if (data && data.type === 'WA_EMBEDDED_SIGNUP') {
-          if (data.event === 'FINISH') {
+          if (
+            data.event === 'FINISH' ||
+            data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING' ||
+            data.event === 'FINISH_ONLY_WABA'
+          ) {
             const { phone_number_id, waba_id } = data.data || {};
-            sessionDataRef.current = { phone_number_id, waba_id };
+            sessionDataRef.current = {
+              phone_number_id,
+              waba_id,
+              event: data.event,
+              is_coexistence: data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
+            };
           }
         }
       } catch (e) {}
@@ -244,8 +253,18 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
   const handleFacebookAuth = (platform) => {
     const clientId = META_APP_ID;
     const redirectUri = window.location.origin + '/settings';
-    const scope = 'pages_show_list,pages_messaging,pages_manage_metadata,instagram_basic,instagram_manage_messages,pages_read_engagement';
-    const authUrl = `https://www.facebook.com/v21.0/dialog/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&response_type=code&state=${platform}`;
+
+    if (platform === 'instagram' && META_INSTAGRAM_CONFIG_ID) {
+      // Instagram API with Unified Login (Facebook Login for Business -> SUAT, no Facebook Page required)
+      const authUrl = `https://www.facebook.com/${META_GRAPH_VERSION}/dialog/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&config_id=${encodeURIComponent(META_INSTAGRAM_CONFIG_ID)}&response_type=code&override_default_response_type=true&state=${platform}`;
+      window.location.href = authUrl;
+      return;
+    }
+
+    const scope = platform === 'instagram'
+      ? 'instagram_basic,instagram_manage_messages,pages_show_list,pages_manage_metadata'
+      : 'pages_show_list,pages_messaging,pages_manage_metadata,pages_read_engagement';
+    const authUrl = `https://www.facebook.com/${META_GRAPH_VERSION}/dialog/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&response_type=code&state=${platform}`;
     window.location.href = authUrl;
   };
 
@@ -285,7 +304,7 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
           appId: META_APP_ID,
           autoLogAppEvents: true,
           xfbml: true,
-          version: 'v21.0'
+          version: META_GRAPH_VERSION
         });
         resolve(window.FB);
       };
@@ -302,14 +321,15 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
 
   const connectMetaWhatsApp = async () => {
     setConnectingMetaWA(true);
+    sessionDataRef.current = { phone_number_id: null, waba_id: null, event: null, is_coexistence: false };
     try {
       const FB = await loadFacebookSDK();
       FB.login(
         (response) => {
           if (response.authResponse && response.authResponse.code) {
             const code = response.authResponse.code;
-            const { phone_number_id, waba_id } = sessionDataRef.current || {};
-            completeOAuthConnection(code, 'whatsapp_meta', { phone_number_id, waba_id });
+            const { phone_number_id, waba_id, event, is_coexistence } = sessionDataRef.current || {};
+            completeOAuthConnection(code, 'whatsapp_meta', { phone_number_id, waba_id, event, is_coexistence });
           } else {
             setConnectingMetaWA(false);
           }
@@ -319,9 +339,9 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
           response_type: 'code',
           override_default_response_type: true,
           extras: {
-            feature: 'whatsapp_embedded_signup',
-            version: 2,
-            sessionInfoVersion: 3
+            setup: {},
+            featureType: 'whatsapp_business_app_onboarding',
+            sessionInfoVersion: '3'
           }
         }
       );
@@ -344,9 +364,16 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
           code,
           phone_number_id: extraData?.phone_number_id,
           waba_id: extraData?.waba_id,
+          event: extraData?.event,
+          is_coexistence: Boolean(extraData?.is_coexistence),
           redirect_uri: redirectUri
         });
-        addToast('WhatsApp connected successfully via Meta Cloud API!', 'success');
+        addToast(
+          extraData?.is_coexistence
+            ? 'WhatsApp Business App connected in Coexistence mode!'
+            : 'WhatsApp connected successfully via Meta Cloud API!',
+          'success'
+        );
         fetchWhatsAppStatus();
       } else {
         await api.post('/api/meta/oauth/callback', {
@@ -449,7 +476,7 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
                   </div>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                  Direct connection with your Meta Business account for verified branding, highest message throughput, and guaranteed uptime.
+                  Connect your existing WhatsApp Business App number and keep using it on your phone (Coexistence), or register a dedicated Cloud API number.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
@@ -643,10 +670,10 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
               ) : (
                 <button 
                   onClick={connectInstagram} 
-                  className="w-full sm:w-auto px-4 py-2 bg-[#1877F2] hover:bg-[#166fe5] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2 shadow-xs"
+                  className="w-full sm:w-auto px-4 py-2 bg-[#E1306C] hover:bg-[#c8235b] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2 shadow-xs"
                 >
                   <SiInstagram size={14} />
-                  <span>Connect with Facebook</span>
+                  <span>Connect Instagram</span>
                 </button>
               )}
             </div>
