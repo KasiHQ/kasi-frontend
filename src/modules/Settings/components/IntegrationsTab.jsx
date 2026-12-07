@@ -26,7 +26,15 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
   const [connectingWA, setConnectingWA] = useState(false);
   const [connectingMetaWA, setConnectingMetaWA] = useState(false);
   const [disconnectingWA, setDisconnectingWA] = useState(false);
-  const [waStatus, setWaStatus] = useState({ connected: false, status: 'disconnected', platform: null, instanceName: '' });
+  const [waStatus, setWaStatus] = useState({
+    connected: false,
+    status: 'disconnected',
+    platform: null,
+    instanceName: '',
+    displayPhoneNumber: '',
+    verifiedName: '',
+    platformType: ''
+  });
   const [loadingWA, setLoadingWA] = useState(true);
   const [showDisconnectConfirm, setShowDisconnectConfirm] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
@@ -126,7 +134,10 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
         connected: isConnected,
         status: isConnected ? 'connected' : (res.data.status || 'disconnected'),
         instanceName: isConnected ? (res.data.instance_name || metaIntegration?.instance_name || '') : '',
-        platform: isConnected ? (res.data.platform || (metaIntegration ? 'whatsapp_meta' : (evoIntegration ? 'whatsapp' : null))) : null
+        platform: isConnected ? (res.data.platform || (metaIntegration ? 'whatsapp_meta' : (evoIntegration ? 'whatsapp' : null))) : null,
+        displayPhoneNumber: isConnected ? (res.data.display_phone_number || '') : '',
+        verifiedName: isConnected ? (res.data.verified_name || '') : '',
+        platformType: isConnected ? (res.data.platform_type || '') : ''
       });
       if (isConnected && pairingCodeRef.current) {
         setPairingCode('');
@@ -232,7 +243,15 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
     setShowDisconnectConfirm(false);
     try {
       await api.post('/api/whatsapp/disconnect', { platform: 'whatsapp' });
-      setWaStatus({ connected: false, status: 'disconnected', instanceName: '', platform: null });
+      setWaStatus({
+        connected: false,
+        status: 'disconnected',
+        instanceName: '',
+        platform: null,
+        displayPhoneNumber: '',
+        verifiedName: '',
+        platformType: ''
+      });
       setPairingCode('');
       setWaPhoneNumber('');
       addToast('WhatsApp disconnected successfully.', 'success');
@@ -436,8 +455,11 @@ const IntegrationsTab = ({ standalone = true, focusedPlatform = null }) => {
                       <Wifi size={16} />
                     </div>
                     <div>
-                      <p className="font-semibold text-emerald-900 dark:text-emerald-200 text-xs">WhatsApp is live!</p>
+                      <p className="font-semibold text-emerald-900 dark:text-emerald-200 text-xs">
+                        {waStatus.verifiedName ? `${waStatus.verifiedName} — WhatsApp is live!` : 'WhatsApp is live!'}
+                      </p>
                       <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">
+                        {waStatus.displayPhoneNumber ? `${waStatus.displayPhoneNumber} • ` : ''}
                         {waStatus.platform === 'whatsapp_meta' ? 'Official Meta Cloud API' : 'Evolution Engine'}
                         {waStatus.instanceName && ` • ID: ${waStatus.instanceName}`}
                       </p>
