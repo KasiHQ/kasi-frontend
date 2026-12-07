@@ -258,37 +258,33 @@ const Payments = () => {
 
         {/* Bank Connection Card */}
         {user?.bank_name ? (
-          <div className="flex items-center gap-3.5 bg-gradient-to-tr from-emerald-50 dark:from-emerald-950/20 via-white dark:via-gray-800 to-white dark:to-gray-800 px-5 py-3 rounded-2xl border border-emerald-100 dark:border-emerald-900/40 shadow-sm relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-12 h-12 bg-emerald-500/5 rounded-full blur-lg" />
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3.5 bg-white dark:bg-gray-800 px-5 py-3 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+            <div className="w-9 h-9 rounded-2xl bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <Landmark size={17} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <p className="text-xs font-bold text-gray-800 dark:text-gray-200 truncate">{user.bank_name}</p>
-                <span className="flex h-2 w-2 relative shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
+                <p className="text-xs font-bold text-[#0B0F0C] dark:text-gray-200 truncate">{user.bank_name}</p>
+                <span className="h-2 w-2 rounded-full bg-[#1A7A4A] shrink-0" />
               </div>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500 font-semibold truncate">
+              <p className="text-[11px] text-[#4E5851] dark:text-gray-400 font-medium truncate">
                 Direct split Payout Account: ****{user.account_number.slice(-4)}
               </p>
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-3.5 bg-gradient-to-tr from-amber-50 dark:from-amber-950/10 via-white dark:via-gray-800 to-white dark:to-gray-800 px-5 py-3 rounded-2xl border border-amber-100 dark:border-amber-900/30 shadow-sm">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3.5 bg-white dark:bg-gray-800 px-5 py-3 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+            <div className="w-9 h-9 rounded-2xl bg-[#FDE1D3] text-[#9A3412] dark:bg-amber-950/50 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Landmark size={17} />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <p className="text-xs font-bold text-gray-800 dark:text-gray-200">No payout account linked</p>
-                <span className="h-2 w-2 rounded-full bg-amber-500"></span>
+                <p className="text-xs font-bold text-[#0B0F0C] dark:text-gray-200">No payout account linked</p>
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
               </div>
               <button 
                 onClick={() => navigate('/settings?tab=payment')}
-                className="text-[10px] text-amber-600 dark:text-amber-400 font-bold hover:underline transition-all block mt-0.5"
+                className="text-[11px] text-[#9A3412] dark:text-amber-400 font-semibold hover:underline transition-all block mt-0.5 cursor-pointer"
               >
                 Connect bank for split payments
               </button>
@@ -300,51 +296,47 @@ const Payments = () => {
       {/* Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Gross Revenue */}
-        <div className="bg-gradient-to-tr from-white to-gray-50/50 dark:from-gray-800 dark:to-gray-850 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl group-hover:scale-150 transition-all duration-500" />
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#ECEFE8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
               <DollarSign size={16} />
             </div>
-            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Gross Sales (GMV)</p>
+            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Gross Sales (GMV)</p>
           </div>
-          <p className="text-2xl font-extrabold text-gray-900 dark:text-white">₦{totalGrossRevenue.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
+          <p className="text-2xl font-bold text-[#0B0F0C] dark:text-white">₦{totalGrossRevenue.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
         </div>
 
         {/* Net Settlement */}
-        <div className="bg-gradient-to-tr from-white to-gray-50/50 dark:from-gray-800 dark:to-gray-850 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-2xl group-hover:scale-150 transition-all duration-500" />
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
               <ShieldCheck size={16} />
             </div>
-            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Direct Vendor Revenue (100%)</p>
+            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Direct Vendor Revenue (100%)</p>
           </div>
-          <p className="text-2xl font-extrabold text-primary dark:text-emerald-400">₦{netVendorEarnings.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
+          <p className="text-2xl font-bold text-[#1A7A4A] dark:text-emerald-400">₦{netVendorEarnings.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
         </div>
 
         {/* Platform Fees */}
-        <div className="bg-gradient-to-tr from-white to-gray-50/50 dark:from-gray-800 dark:to-gray-850 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-green-500/5 rounded-full blur-2xl group-hover:scale-150 transition-all duration-500" />
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#ECEFE8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
               <Wallet size={16} />
             </div>
-            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Platform Fees (Paid by Customer)</p>
+            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Platform Fees (Paid by Customer)</p>
           </div>
-          <p className="text-2xl font-extrabold text-gray-900 dark:text-white">₦{totalPlatformFees.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
+          <p className="text-2xl font-bold text-[#0B0F0C] dark:text-white">₦{totalPlatformFees.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
         </div>
 
         {/* Paid Orders Count */}
-        <div className="bg-gradient-to-tr from-white to-gray-50/50 dark:from-gray-800 dark:to-gray-850 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-2xl group-hover:scale-150 transition-all duration-500" />
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
               <CheckCircle size={16} />
             </div>
-            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Paid Orders</p>
+            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Paid Orders</p>
           </div>
-          <p className="text-2xl font-extrabold text-gray-900 dark:text-white">{paidInvoices.length}</p>
+          <p className="text-2xl font-bold text-[#0B0F0C] dark:text-white">{paidInvoices.length}</p>
         </div>
       </div>
 

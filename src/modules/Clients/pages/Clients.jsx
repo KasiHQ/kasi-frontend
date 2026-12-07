@@ -242,7 +242,7 @@ const CustomerHistoryDrawer = ({ customer, invoices, onClose, onOpenChat }) => {
 
                 {inv.rider_name && (
                   <div className="text-[11px] bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-300 p-2 rounded-xl border border-sky-100 dark:border-sky-800 flex items-center justify-between">
-                    <span>🚚 Rider: <strong>{inv.rider_name}</strong></span>
+                    <span>Rider: <strong>{inv.rider_name}</strong></span>
                     {inv.rider_phone && <span className="font-mono">{inv.rider_phone}</span>}
                   </div>
                 )}
@@ -855,12 +855,12 @@ const Clients = () => {
                     value={broadcastMessage}
                     onChange={(e) => setBroadcastMessage(e.target.value)}
                     disabled={isBroadcasting}
-                    placeholder="Hi {name}! 🌟 Check out our brand new catalog items..."
+                    placeholder="Hi {name}! Check out our brand new catalog items..."
                     rows={4}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none transition-all placeholder-gray-400"
                   />
                   <p className="text-[10px] text-gray-400 mt-1.5 leading-normal">
-                    💡 Protip: Insert <span className="bg-gray-100 px-1 py-0.5 rounded font-mono font-bold text-dark">{'{name}'}</span> to automatically merge the recipient's first name.
+                    Tip: Insert <span className="bg-gray-100 px-1 py-0.5 rounded font-mono font-bold text-dark">{'{name}'}</span> to automatically merge the recipient's first name.
                   </p>
                 </div>
 

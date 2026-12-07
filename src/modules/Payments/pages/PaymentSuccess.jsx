@@ -33,14 +33,8 @@ const PaymentSuccess = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      {/* Background Decorative Blobs */}
-      <div className="absolute top-10 left-10 w-72 h-72 bg-green-200/20 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute bottom-10 right-10 w-72 h-72 bg-emerald-200/20 rounded-full blur-3xl animate-pulse" />
-
-      <div className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 p-8 max-w-md w-full text-center overflow-hidden">
-        {/* Glow Header */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-green-500 to-teal-500" />
+    <div className="min-h-screen bg-[#F4F6F1] flex items-center justify-center p-4">
+      <div className="relative bg-white dark:bg-slate-900 rounded-3xl border border-[#E4E8DF] dark:border-slate-800 shadow-[0_1px_2px_rgba(11,15,12,0.04)] p-8 max-w-md w-full text-center overflow-hidden">
 
         {loading ? (
           <div className="flex flex-col items-center space-y-4 py-8">
@@ -62,11 +56,10 @@ const PaymentSuccess = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center space-y-6">
-            {/* Animated checkmark circle */}
-            <div className="relative flex items-center justify-center">
-              <div className="absolute w-20 h-20 bg-green-100 dark:bg-green-950/30 rounded-full animate-ping opacity-75 duration-1000" />
-              <div className="relative w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-full flex items-center justify-center shadow-lg shadow-green-200 dark:shadow-none">
-                <CheckCircle2 size={36} strokeWidth={2.5} />
+            {/* Checkmark badge */}
+            <div className="flex items-center justify-center">
+              <div className="w-16 h-16 bg-[#1A7A4A] text-white rounded-full flex items-center justify-center">
+                <CheckCircle2 size={34} />
               </div>
             </div>
 
@@ -99,7 +92,7 @@ const PaymentSuccess = () => {
               {invoice.whatsapp_link ? (
                 <a
                   href={invoice.whatsapp_link}
-                  className="w-full h-12 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-lg shadow-emerald-100 dark:shadow-none transition-all flex items-center justify-center gap-2 text-sm hover:scale-[1.02] cursor-pointer"
+                  className="w-full h-12 bg-[#1A7A4A] hover:bg-[#14603A] text-white font-semibold rounded-2xl transition-colors flex items-center justify-center gap-2 text-sm cursor-pointer"
                 >
                   <MessageSquare size={18} fill="currentColor" className="text-white border-none" />
                   Return to WhatsApp Chat

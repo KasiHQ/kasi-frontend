@@ -1,31 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChatText as MessageSquare, MagnifyingGlass as Search, Warning as AlertTriangle, Lightning as Sparkles, Phone, ArrowRight, ArrowLeft, PaperPlaneRight as Send, User, Shield, Tag, ClockCounterClockwise as History, CheckCircle as CheckCircle2, X } from '@phosphor-icons/react';
-import { PiSpeakerSimpleSlash, PiSpeakerSimpleHigh, PiTrash, PiReceipt, PiImageSquare, PiSmiley } from 'react-icons/pi';
+import { PiSpeakerSimpleSlash, PiSpeakerSimpleHigh, PiTrash, PiReceipt, PiImageSquare } from 'react-icons/pi';
 import { SiWhatsapp, SiTelegram, SiInstagram } from 'react-icons/si';
 import { conversationAPI } from '../../../api/conversations';
 import api from '../../../api/axios';
 import DeleteConfirmModal from '../../../components/ui/DeleteConfirmModal';
 import { useToast } from '../../../context/ToastContext';
-
-const EMOJI_CATEGORIES = [
-  {
-    name: 'Frequent & Reactions',
-    emojis: ['👍', '❤️', '🙏', '🔥', '🙌', '🤝', '💯', '✨', '⭐', '🎉', '😊', '😍']
-  },
-  {
-    name: 'Smileys & Expressions',
-    emojis: ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '🥹', '☺️', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😋', '😛', '😜', '🤪', '🤩', '🥳', '😎', '🫡', '🤗', '🤝', '👍', '👌']
-  },
-  {
-    name: 'Commerce & Orders',
-    emojis: ['₦', '💰', '💳', '💵', '📦', '🛍️', '🛒', '🏷️', '🚚', '🛵', '📍', '🏢', '👗', '👟', '👠', '👜', '🕶️', '⌚', '📱', '💻']
-  },
-  {
-    name: 'Signs & Signals',
-    emojis: ['✅', '⚡', '⏳', '⏰', '🔔', '📢', '💬', '📞', '👋', '🚀', '🎯', '💡', '⚠️', '❗', '❓', '👑', '🔥', '💯', '🙏', '❤️']
-  }
-];
 
 const getLastMessageInfo = (summary, phone) => {
   if (!summary) return { snippet: phone || 'No messages yet', isCustomer: false };
@@ -372,24 +353,7 @@ const Chats = () => {
   const [sendingDirectMessage, setSendingDirectMessage] = useState(false);
   const [selectedImageFile, setSelectedImageFile] = useState(null);
   const [selectedImagePreview, setSelectedImagePreview] = useState(null);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const fileInputRef = useRef(null);
-  const emojiPickerRef = useRef(null);
-
-  // Close emoji picker when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (emojiPickerRef.current && !emojiPickerRef.current.contains(e.target)) {
-        setShowEmojiPicker(false);
-      }
-    };
-    if (showEmojiPicker) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showEmojiPicker]);
 
   const handleImageSelect = async (e) => {
     const file = e.target.files?.[0];
@@ -515,7 +479,6 @@ const Chats = () => {
 
     setDirectMessageText('');
     handleClearImage();
-    setShowEmojiPicker(false);
     setSendingDirectMessage(true);
 
     try {
@@ -746,8 +709,9 @@ const Chats = () => {
                     {/* Attention alert panel inside list item */}
                     {conv.status === 'Requires Attention' && (conv.attention_reason || conv.ai_summary) && (
                       <div className="mt-2.5 py-2 px-3 bg-[#FFFDF5] border border-[#FEC84B] rounded-[6px] overflow-hidden">
-                        <p className="text-xs text-[#92400E] leading-normal font-medium line-clamp-2 break-words">
-                          ⚠️ {conv.attention_reason || formatTwoSentenceSummary(conv.ai_summary) || 'This conversation requires manual review.'}
+                        <p className="text-xs text-[#92400E] leading-normal font-medium line-clamp-2 break-words flex items-start gap-1.5">
+                          <AlertTriangle size={13} className="shrink-0 mt-0.5 text-[#B54708]" />
+                          <span>{conv.attention_reason || formatTwoSentenceSummary(conv.ai_summary) || 'This conversation requires manual review.'}</span>
                         </p>
                       </div>
                     )}
@@ -875,7 +839,7 @@ const Chats = () => {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-[#1A7A4A] dark:text-emerald-400 flex items-center gap-1.5">
-                        <span>✦</span> Active AI Instructions
+                        <Sparkles size={14} /> Active AI Instructions
                       </p>
                       <p className="text-[13px] text-[#344054] dark:text-slate-300 mt-1.5 italic font-medium leading-relaxed">
                         "{selectedConversation.vendor_instructions}"
@@ -906,7 +870,7 @@ const Chats = () => {
                 <div className="bg-[#FFFAEB] border border-[#FEC84B] rounded-xl py-4 px-5 mx-6 mb-4 overflow-hidden">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <span className="text-[#B54708] text-sm mt-0.5 shrink-0">⚠️</span>
+                      <AlertTriangle size={16} className="text-[#B54708] mt-0.5 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-[#B54708]">Kasi needs your help</p>
                         <p className="text-[13px] text-[#344054] mt-1.5 leading-relaxed break-words">
@@ -968,46 +932,6 @@ const Chats = () => {
             {/* Bottom Direct Social Chat Input & Action Bar */}
             <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-[#EAECF0] dark:border-gray-700 p-3 md:p-4 flex flex-col gap-2 shrink-0 z-20">
               
-              {/* Emoji Picker Popover */}
-              {showEmojiPicker && (
-                <div
-                  ref={emojiPickerRef}
-                  className="absolute bottom-full mb-2 left-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-3 w-80 max-w-[calc(100vw-32px)] z-30 animate-in fade-in slide-in-from-bottom-2 duration-150"
-                >
-                  <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-700 mb-2">
-                    <span className="text-xs font-bold text-gray-800 dark:text-gray-100">Select Emoji</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowEmojiPicker(false)}
-                      className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-md cursor-pointer"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                  <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
-                    {EMOJI_CATEGORIES.map((cat, catIdx) => (
-                      <div key={catIdx}>
-                        <p className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1.5">{cat.name}</p>
-                        <div className="grid grid-cols-6 gap-1">
-                          {cat.emojis.map((emoji, emojiIdx) => (
-                            <button
-                              key={emojiIdx}
-                              type="button"
-                              onClick={() => {
-                                setDirectMessageText(prev => prev + emoji);
-                              }}
-                              className="h-8 w-8 flex items-center justify-center text-lg hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-transform active:scale-90 cursor-pointer select-none"
-                            >
-                              {emoji}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {/* Image Preview Attachment Badge */}
               {selectedImagePreview && (
                 <div className="relative inline-flex items-center gap-3 p-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl mb-1 self-start">
@@ -1056,21 +980,6 @@ const Chats = () => {
                   <PiImageSquare size={18} />
                 </button>
 
-                {/* Emoji Picker Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowEmojiPicker(prev => !prev)}
-                  title="Insert Emoji"
-                  disabled={sendingDirectMessage}
-                  className={`p-2.5 rounded-xl border transition-all cursor-pointer shrink-0 ${
-                    showEmojiPicker 
-                      ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-300 text-emerald-700 dark:text-emerald-300' 
-                      : 'bg-[#F2F4F7] dark:bg-gray-800 border-transparent hover:border-gray-300 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
-                  }`}
-                >
-                  <PiSmiley size={18} />
-                </button>
-
                 {/* Direct Message Input */}
                 <input
                   type="text"
@@ -1104,7 +1013,7 @@ const Chats = () => {
                     onClick={handleGenerateSummary}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F5EE] text-[#1A7A4A] rounded-lg text-xs font-semibold hover:bg-[#D1FAE5] transition-colors cursor-pointer"
                   >
-                    <span>✦</span>
+                    <Sparkles size={13} />
                     <span>AI Summary</span>
                   </button>
                   <button
@@ -1138,7 +1047,7 @@ const Chats = () => {
               onClick={() => setHistoryOpen(false)} 
               className="text-gray-450 hover:text-dark text-xs font-bold cursor-pointer"
             >
-              ✕
+              <X size={15} />
             </button>
           </div>
 
@@ -1199,7 +1108,7 @@ const Chats = () => {
 
                         {item.rider_name && (
                           <div className="mt-1.5 text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100/60 truncate font-semibold">
-                            🚚 Rider: {item.rider_name} {item.rider_phone ? `(${item.rider_phone})` : ''}
+                            Rider: {item.rider_name} {item.rider_phone ? `(${item.rider_phone})` : ''}
                           </div>
                         )}
 
@@ -1235,7 +1144,7 @@ const Chats = () => {
             <div className="p-6 border-b border-[#EAECF0] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-xl bg-[#1A7A4A]/10 text-[#1A7A4A] flex items-center justify-center text-sm font-bold">
-                  ✦
+                  <Sparkles size={16} />
                 </span>
                 <div>
                   <h3 className="text-base font-bold text-[#101828]">AI Conversation Summary</h3>

@@ -275,16 +275,16 @@ const ConversationCard = ({ conversation, isSelected, onSelect, onStatusUpdate, 
     return new Date(dateString).toLocaleString();
   };
 
-  const getPlatformIcon = (platform) => {
+  const getPlatformLabel = (platform) => {
     switch (platform) {
       case 'whatsapp':
-        return '📱';
+        return 'WA';
       case 'instagram':
-        return '📷';
+        return 'IG';
       case 'telegram':
-        return '✈️';
+        return 'TG';
       default:
-        return '💬';
+        return 'Chat';
     }
   };
 
@@ -301,7 +301,7 @@ const ConversationCard = ({ conversation, isSelected, onSelect, onStatusUpdate, 
           
           <div className="flex-1">
             <div className="flex items-center space-x-2 mb-1">
-              <span className="text-lg">{getPlatformIcon(conversation.platform)}</span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#ECEFE8] text-[#0B0F0C]">{getPlatformLabel(conversation.platform)}</span>
               <h3 className="text-sm font-medium text-gray-900">
                 {conversation.customer_name || conversation.customer_phone || 'Unknown Customer'}
               </h3>
@@ -359,7 +359,7 @@ const ConversationCard = ({ conversation, isSelected, onSelect, onStatusUpdate, 
       </div>
 
       {showDetails && (
-        <div className="mt-4 pl-7 border-l-2 border-gray-200">
+        <div className="mt-4 p-3.5 rounded-2xl bg-[#F4F6F1] border border-[#E4E8DF]">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <strong>Conversation ID:</strong> {conversation.id}

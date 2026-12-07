@@ -76,36 +76,28 @@ const BillingCallback = () => {
   };
 
   return (
-    <div className="min-h-[75vh] flex flex-col items-center justify-center p-6 relative overflow-hidden bg-gradient-to-tr from-green-50/50 via-white to-emerald-50/30">
-      {/* Decorative premium radial flares */}
-      <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-primary/5 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl" />
-      
-      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700/50 p-8 max-w-md w-full text-center relative z-10 animate-in fade-in zoom-in-95 duration-500">
+    <div className="min-h-[75vh] flex flex-col items-center justify-center p-6 bg-[#F4F6F1]">
+      <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/50 shadow-[0_1px_2px_rgba(11,15,12,0.04)] p-8 max-w-md w-full text-center">
         
-        {/* Pulsing Stars / Sparkles header */}
+        {/* Badge header */}
         <div className="flex justify-center mb-6">
-          <div className="relative">
-            <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-primary to-lime-400 blur-sm opacity-30 animate-pulse" />
-            <div className="relative w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center text-primary">
-              <Sparkles size={22} className="animate-spin duration-3000" />
-            </div>
+          <div className="w-12 h-12 bg-[#CCF4E8] rounded-2xl flex items-center justify-center text-[#1A7A4A]">
+            <Sparkles size={22} />
           </div>
         </div>
 
         {/* ── VERIFYING STATE ──────────────────── */}
         {status === 'verifying' && (
           <div className="flex flex-col items-center space-y-5">
-            <div className="relative py-2">
-              <Loader2 size={56} className="animate-spin text-primary relative z-10" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-primary/10 rounded-full blur-md" />
+            <div className="py-2">
+              <Loader2 size={48} className="animate-spin text-[#1A7A4A]" />
             </div>
             <div>
-              <h2 className="text-2xl font-black text-dark tracking-tight">Activating Your Plan</h2>
-              <p className="text-gray-500 text-sm mt-2 leading-relaxed">{message}</p>
+              <h2 className="font-display text-2xl font-bold text-[#0B0F0C] tracking-tight">Activating Your Plan</h2>
+              <p className="text-[#4E5851] text-sm mt-2 leading-relaxed">{message}</p>
             </div>
-            <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-lime-500 h-full rounded-full animate-infinite-loading" style={{ width: '45%' }} />
+            <div className="w-full bg-[#ECEFE8] h-1.5 rounded-full overflow-hidden">
+              <div className="bg-[#1A7A4A] h-full rounded-full animate-infinite-loading" style={{ width: '45%' }} />
             </div>
           </div>
         )}
@@ -113,28 +105,27 @@ const BillingCallback = () => {
         {/* ── SUCCESS STATE ────────────────────── */}
         {status === 'success' && (
           <div className="flex flex-col items-center space-y-5">
-            <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center relative animate-bounce">
-              <div className="absolute inset-0 rounded-full bg-primary/10 animate-ping" />
-              <CheckCircle size={44} className="text-primary relative z-10" />
+            <div className="w-16 h-16 bg-[#CCF4E8] rounded-full flex items-center justify-center">
+              <CheckCircle size={36} className="text-[#1A7A4A]" />
             </div>
             
             <div>
-              <span className="px-3.5 py-1 text-xs font-bold bg-primary/10 text-primary border border-primary/25 rounded-full inline-block uppercase tracking-wider mb-2">
+              <span className="px-3.5 py-1 text-xs font-bold bg-[#ECEFE8] text-[#1A7A4A] border border-[#E4E8DF] rounded-full inline-block uppercase tracking-wider mb-2">
                 {getPlanDetails()}
               </span>
-              <h2 className="text-2xl font-black text-dark tracking-tight">Woohoo! Welcome Aboard</h2>
-              <p className="text-gray-500 text-sm mt-3 leading-relaxed">{message}</p>
+              <h2 className="font-display text-2xl font-bold text-[#0B0F0C] tracking-tight">Welcome Aboard</h2>
+              <p className="text-[#4E5851] text-sm mt-3 leading-relaxed">{message}</p>
             </div>
 
             <div className="pt-2 w-full">
               <button 
                 onClick={() => navigate('/settings?tab=billing')}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-6 bg-primary hover:bg-green-700 text-white font-bold rounded-xl transition-all duration-200 hover:scale-[1.02] shadow-lg shadow-green-200/50"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-6 bg-[#1A7A4A] hover:bg-[#14603A] text-white font-semibold rounded-2xl transition-colors cursor-pointer"
               >
                 Go to Billing Panel
                 <ArrowRight size={16} />
               </button>
-              <p className="text-xs text-gray-400 mt-4 animate-pulse">Automatically redirecting you in a moment...</p>
+              <p className="text-xs text-[#6E7871] mt-4">Automatically redirecting you in a moment...</p>
             </div>
           </div>
         )}

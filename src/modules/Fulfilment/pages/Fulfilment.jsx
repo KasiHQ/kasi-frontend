@@ -564,7 +564,7 @@ export default function Fulfilment() {
                       onClick={() => setSelectedId(order.id)}
                       className={`cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-[#1C774E]/5 dark:bg-[#1C774E]/10 border-l-4 border-l-[#1C774E]'
+                          ? 'bg-[#ECEFE8]/80 dark:bg-[#1C774E]/10 ring-1 ring-inset ring-[#1A7A4A]/25'
                           : 'hover:bg-gray-50/70 dark:hover:bg-gray-800/50'
                       }`}
                     >

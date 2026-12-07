@@ -712,7 +712,7 @@ const Services = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full py-4 bg-primary hover:bg-green-700 text-white rounded-2xl font-bold shadow-lg shadow-green-100 transition-all disabled:opacity-50 mt-4"
+                className="w-full py-4 bg-primary hover:bg-green-700 text-white rounded-2xl font-bold transition-all disabled:opacity-50 mt-4"
               >
                 {isSaving
                   ? "Saving..."

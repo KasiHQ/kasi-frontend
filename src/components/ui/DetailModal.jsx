@@ -17,10 +17,10 @@ const DetailModal = ({ isOpen, onClose, title, subtitle, icon: Icon, accentColor
     if (!isOpen) return null;
 
     const colorMap = {
-        primary: { bar: 'from-[#1A7A4A] to-[#0F5533]', bg: 'bg-[#CCF4E8]', text: 'text-[#1A7A4A]' },
-        blue: { bar: 'from-[#0B0F0C] to-[#2C352E]', bg: 'bg-[#ECEFE8]', text: 'text-[#0B0F0C]' },
-        orange: { bar: 'from-[#D97706] to-[#B45309]', bg: 'bg-[#FDE1D3]', text: 'text-[#9A3412]' },
-        purple: { bar: 'from-[#1A7A4A] to-[#DBF361]', bg: 'bg-[#E6F89C]', text: 'text-[#0B0F0C]' },
+        primary: { bg: 'bg-[#CCF4E8]', text: 'text-[#1A7A4A]' },
+        blue: { bg: 'bg-[#ECEFE8]', text: 'text-[#0B0F0C]' },
+        orange: { bg: 'bg-[#FDE1D3]', text: 'text-[#9A3412]' },
+        purple: { bg: 'bg-[#E6F89C]', text: 'text-[#0B0F0C]' },
     };
     const colors = colorMap[accentColor] || colorMap.primary;
 
@@ -34,9 +34,6 @@ const DetailModal = ({ isOpen, onClose, title, subtitle, icon: Icon, accentColor
                 className="relative bg-white rounded-3xl border border-[#E4E8DF] shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Accent bar */}
-                <div className={`h-1 bg-gradient-to-r ${colors.bar}`} />
-
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 pt-5 pb-3">
                     <div className="flex items-center gap-3">

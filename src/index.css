@@ -491,11 +491,6 @@ body {
   background-color: rgba(15, 140, 85, 0.08) !important;
 }
 
-/* Toast */
-.dark .bg-white.border-l-4 {
-  background-color: #272727 !important;
-}
-
 /* Accent */
 .dark .text-primary {
   color: #34d399 !important;

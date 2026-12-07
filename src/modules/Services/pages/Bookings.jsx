@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../../api/axios';
 import { useToast } from '../../../context/ToastContext';
-import { CalendarBlank as CalendarIcon, Clock, MapPin, User, CheckCircle, XCircle, CaretRight as ChevronRight, CreditCard, CalendarDots as CalendarDays, ArrowLeft, DotsThree as MoreHorizontal, Pen, X } from '@phosphor-icons/react';
+import { CalendarBlank as CalendarIcon, Clock, MapPin, User, CheckCircle, XCircle, CaretRight as ChevronRight, CreditCard, CalendarDots as CalendarDays, ArrowLeft, DotsThree as MoreHorizontal, Pen, X, Wallet } from '@phosphor-icons/react';
 import clsx from 'clsx';
 import { formatCurrency } from '../../../utils/formatters';
 import useNetwork from '../../../hooks/useNetwork';
@@ -151,43 +151,43 @@ const Schedule = () => {
 
       {/* STATS OVERVIEW */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
-        <div className="bg-white dark:bg-gray-800/50 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
-            📅
+        <div className="bg-white dark:bg-gray-800/50 rounded-3xl p-5 border border-[#E4E8DF] dark:border-gray-700 shadow-[0_1px_2px_rgba(11,15,12,0.03)] flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-[#ECEFE8] text-[#1A7A4A] flex items-center justify-center">
+            <CalendarDays size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Active Bookings</p>
-            <p className="text-lg font-black text-dark dark:text-white mt-0.5">{activeBookingsCount}</p>
+            <p className="text-[11px] font-semibold text-[#6E7871] uppercase tracking-wider">Active Bookings</p>
+            <p className="text-lg font-bold text-[#0B0F0C] dark:text-white mt-0.5">{activeBookingsCount}</p>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800/50 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
-            ✅
+        <div className="bg-white dark:bg-gray-800/50 rounded-3xl p-5 border border-[#E4E8DF] dark:border-gray-700 shadow-[0_1px_2px_rgba(11,15,12,0.03)] flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center">
+            <CheckCircle size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Completed Sessions</p>
-            <p className="text-lg font-black text-dark dark:text-white mt-0.5">{completedBookingsCount}</p>
+            <p className="text-[11px] font-semibold text-[#6E7871] uppercase tracking-wider">Completed Sessions</p>
+            <p className="text-lg font-bold text-[#0B0F0C] dark:text-white mt-0.5">{completedBookingsCount}</p>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800/50 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
-            💰
+        <div className="bg-white dark:bg-gray-800/50 rounded-3xl p-5 border border-[#E4E8DF] dark:border-gray-700 shadow-[0_1px_2px_rgba(11,15,12,0.03)] flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-[#E6F89C] text-[#0B0F0C] flex items-center justify-center">
+            <Wallet size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Estimated Revenue</p>
-            <p className="text-lg font-black text-dark dark:text-white mt-0.5">₦{totalRevenue.toLocaleString()}</p>
+            <p className="text-[11px] font-semibold text-[#6E7871] uppercase tracking-wider">Estimated Revenue</p>
+            <p className="text-lg font-bold text-[#0B0F0C] dark:text-white mt-0.5">₦{totalRevenue.toLocaleString()}</p>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800/50 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold">
-            💳
+        <div className="bg-white dark:bg-gray-800/50 rounded-3xl p-5 border border-[#E4E8DF] dark:border-gray-700 shadow-[0_1px_2px_rgba(11,15,12,0.03)] flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-[#FDE1D3] text-[#9A3412] flex items-center justify-center">
+            <CreditCard size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pending Deposits</p>
-            <p className="text-lg font-black text-dark dark:text-white mt-0.5">₦{pendingDeposits.toLocaleString()}</p>
+            <p className="text-[11px] font-semibold text-[#6E7871] uppercase tracking-wider">Pending Deposits</p>
+            <p className="text-lg font-bold text-[#0B0F0C] dark:text-white mt-0.5">₦{pendingDeposits.toLocaleString()}</p>
           </div>
         </div>
       </div>
@@ -235,7 +235,7 @@ const Schedule = () => {
              <div className="space-y-3 overflow-y-auto pr-1 flex-1 custom-scrollbar">
                {upcomingBookings.length === 0 ? (
                  <div className="py-8 text-center text-gray-400 text-xs font-semibold">
-                   No upcoming sessions. 🎉
+                   No upcoming sessions.
                  </div>
                ) : (
                  upcomingBookings.map((b) => (
@@ -319,7 +319,7 @@ const Schedule = () => {
                              <div className="flex-1 border-l border-gray-200 dark:border-gray-700 pl-6">
                                <div className="flex justify-between items-start mb-1">
                                  <p className="text-base font-bold text-dark dark:text-white leading-tight flex items-center gap-2">
-                                   💅 {booking.customer?.name || 'Client'}
+                                   {booking.customer?.name || 'Client'}
                                  </p>
                                  <span className="text-xs font-bold text-dark dark:text-white">₦{((booking.service?.price || 0) / 1000).toFixed(0)}k</span>
                                </div>
@@ -356,7 +356,7 @@ const Schedule = () => {
                     </div>
                     <div>
                        <h2 className="text-2xl font-black text-dark dark:text-white">{selectedBooking.customer?.name}</h2>
-                       <p className="text-gray-500 font-medium text-sm mt-0.5">💅 {selectedBooking.service?.name} · {selectedBooking.booking_date}</p>
+                       <p className="text-gray-500 font-medium text-sm mt-0.5">{selectedBooking.service?.name} · {selectedBooking.booking_date}</p>
                     </div>
                  </div>
                  <div className="flex flex-col items-end gap-2">
@@ -383,7 +383,7 @@ const Schedule = () => {
                     <p className="text-sm font-black text-dark dark:text-white">₦{getDepositBreakdown(selectedBooking).deposit.toLocaleString()}</p>
                  </div>
                  <div className="p-5 rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex flex-col gap-1">
-                    <p className="text-[11px] font-bold text-gray-400 flex items-center gap-2">💰 Balance due</p>
+                    <p className="text-[11px] font-bold text-gray-400 flex items-center gap-2"><Wallet size={14} /> Balance due</p>
                     <p className="text-sm font-black text-dark dark:text-white">₦{getDepositBreakdown(selectedBooking).balance.toLocaleString()}</p>
                  </div>
               </div>
@@ -392,7 +392,7 @@ const Schedule = () => {
               {(selectedBooking.ai_summary || (selectedBooking.specific_details && Object.keys(selectedBooking.specific_details).length > 0) || (selectedBooking.images && selectedBooking.images.length > 0)) && (
                 <div className="mb-10 bg-primary/5 border border-primary/10 rounded-2xl p-6">
                   <h4 className="text-sm font-black text-primary mb-4 flex items-center gap-2">
-                    ✨ AI Conversation Insights
+                    AI Conversation Insights
                   </h4>
                   
                   {selectedBooking.ai_summary && (
@@ -460,7 +460,7 @@ const Schedule = () => {
              <div className="p-6">
                 <div className="bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 rounded-xl p-4 mb-6">
                   <p className="text-orange-800 dark:text-orange-400 text-sm font-medium flex gap-2">
-                     📱 <span>Kasi will automatically notify <span className="font-bold">{selectedBooking.customer?.name}</span> of the time change.</span>
+                     <span>Kasi will automatically notify <span className="font-bold">{selectedBooking.customer?.name}</span> of the time change.</span>
                   </p>
                 </div>
                 <div className="mb-8">

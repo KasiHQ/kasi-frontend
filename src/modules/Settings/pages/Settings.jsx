@@ -37,8 +37,8 @@ const TabButton = ({ active, icon: Icon, label, onClick }) => (
 const ThemeCard = ({ theme, isSelected, onSelect }) => (
     <button
         onClick={() => onSelect(theme.id)}
-        className={`relative group rounded-2xl overflow-hidden border-2 transition-all hover:scale-[1.03]
-            ${isSelected ? 'border-primary shadow-lg shadow-green-100 ring-2 ring-primary/20' : 'border-gray-200 hover:border-gray-300'}`}
+        className={`relative group rounded-2xl overflow-hidden border-2 transition-all
+            ${isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-gray-200 hover:border-gray-300'}`}
         style={{ width: '100%' }}
     >
         <div className="p-3" style={{ backgroundColor: theme.body }}>
@@ -54,7 +54,7 @@ const ThemeCard = ({ theme, isSelected, onSelect }) => (
         </div>
         <div className={`px-3 py-2 text-center text-xs font-semibold border-t
             ${isSelected ? 'bg-green-50 text-green-700 border-green-100' : 'bg-white text-gray-600 border-gray-100'}`}>
-            <span className="mr-1">{theme.emoji}</span>
+            <span className="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle" style={{ backgroundColor: theme.accent }} />
             {theme.name}
         </div>
         {isSelected && (
@@ -196,11 +196,11 @@ const SupportTab = () => {
                     onChange={(e) => setTicketType(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-green-500 focus:ring-0 transition-all text-sm font-medium"
                 >
-                    <option value="bug">Report a Bug 🐛</option>
-                    <option value="billing">Billing & Subscriptions 💳</option>
-                    <option value="integration">Integration Issues 🔌</option>
-                    <option value="feature">Request a Feature 💡</option>
-                    <option value="other">Other Support Inquiry ✉️</option>
+                    <option value="bug">Report a Bug</option>
+                    <option value="billing">Billing & Subscriptions</option>
+                    <option value="integration">Integration Issues</option>
+                    <option value="feature">Request a Feature</option>
+                    <option value="other">Other Support Inquiry</option>
                 </select>
             </div>
 
@@ -229,7 +229,7 @@ const SupportTab = () => {
             <Button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-primary hover:bg-green-700 text-white py-3 rounded-xl shadow-lg shadow-green-200 font-semibold"
+                className="w-full bg-primary hover:bg-green-700 text-white py-3 rounded-xl font-semibold"
             >
                 {submitting ? 'Submitting Ticket...' : 'Submit Ticket'}
             </Button>
@@ -1162,7 +1162,7 @@ const Settings = () => {
                             <Button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full bg-primary hover:bg-green-700 text-white py-3 rounded-xl shadow-lg shadow-green-200 font-semibold"
+                                className="w-full bg-primary hover:bg-green-700 text-white py-3 rounded-xl font-semibold"
                             >
                                 {loading ? 'Saving...' : 'Save Changes'}
                             </Button>
@@ -1445,7 +1445,7 @@ const Settings = () => {
 
                     <div className="flex justify-end">
                         <Button type="submit" disabled={loading}
-                            className="bg-primary hover:bg-green-700 text-white px-8 py-3 rounded-xl shadow-lg shadow-green-200 inline-flex items-center gap-2">
+                            className="bg-primary hover:bg-green-700 text-white px-8 py-3 rounded-xl inline-flex items-center gap-2">
                             {loading ? 'Saving...' : 'Save Changes'}
                             <Save size={20} className="ml-2" />
                         </Button>
@@ -1591,7 +1591,7 @@ const Settings = () => {
                             <Button
                                 type="submit"
                                 disabled={changePasswordLoading}
-                                className="bg-primary hover:bg-green-700 text-white px-8 py-3 rounded-xl shadow-lg shadow-green-200 inline-flex items-center gap-2 font-semibold"
+                                className="bg-primary hover:bg-green-700 text-white px-8 py-3 rounded-xl inline-flex items-center gap-2 font-semibold"
                             >
                                 {changePasswordLoading ? 'Updating...' : 'Update Password'}
                                 <Save size={20} className="ml-2" />
@@ -1949,10 +1949,9 @@ const Settings = () => {
             {activeTab === 'billing' && (
                 <div className="space-y-6 animate-in fade-in duration-300">
                     {/* Active Plan Banner */}
-                    <div className="bg-gradient-to-br from-[#143D28] via-[#0E281A] to-[#0A1D13] rounded-3xl p-7 sm:p-8 text-white shadow-xl relative overflow-hidden border border-emerald-900/50 select-none">
-                        <div className="absolute top-0 right-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+                    <div className="bg-[#0F1F0F] rounded-3xl p-7 sm:p-8 text-white border border-[#1E3326] select-none">
                         
-                        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                             <div className="space-y-2.5">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <span className="text-[10px] font-bold tracking-wider text-[#DBF361] uppercase bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full">

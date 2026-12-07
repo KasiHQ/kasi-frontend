@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Handshake, TrendUp as TrendingUp } from '@phosphor-icons/react';
+import { ShieldCheck, Handshake, TrendUp as TrendingUp, Tag } from '@phosphor-icons/react';
 
 export const NegotiationSection = () => {
   return (
@@ -65,13 +65,14 @@ export const NegotiationSection = () => {
           <div className="lg:col-span-6 flex justify-center relative select-none">
             
             {/* Floating Prop 1: Price Tag */}
-            <div className="absolute top-8 left-4 md:left-12 z-20 bg-[#D4F263] text-black border border-black/10 px-4 py-2 rounded-xl shadow-lg font-black text-xs md:text-sm -rotate-6 animate-bounce">
-              ₦950 → ₦1,100 🏷️
+            <div className="absolute top-8 left-4 md:left-12 z-20 bg-[#D4F263] text-black border border-black/10 px-4 py-2 rounded-xl shadow-lg font-black text-xs md:text-sm -rotate-6 animate-bounce inline-flex items-center gap-1.5">
+              <span>₦950 → ₦1,100</span>
+              <Tag size={15} weight="bold" />
             </div>
 
-            {/* Floating Prop 2: Handshake Emoji */}
-            <div className="absolute bottom-12 right-4 md:right-12 z-20 bg-white/95 backdrop-blur-sm text-black border border-gray-100 p-3 rounded-2xl shadow-xl text-2xl md:text-3xl rotate-12 hover:scale-110 transition-transform cursor-pointer">
-              🤝
+            {/* Floating Prop 2: Deal Accepted */}
+            <div className="absolute bottom-12 right-4 md:right-12 z-20 bg-white/95 backdrop-blur-sm text-[#1A7A4A] border border-gray-100 p-3.5 rounded-2xl shadow-xl rotate-12 hover:scale-110 transition-transform cursor-pointer">
+              <Handshake size={26} weight="bold" />
             </div>
 
             {/* Browser Mockup */}

@@ -173,7 +173,7 @@ export const PhoneChat = ({
                       {script.full.stage6_delivered.autoPacked}
                     </p>
                     <span className="font-mono text-[9px] text-[#DBF361] mt-1 block">
-                      11:48 AM ✓✓
+                      11:48 AM · Read
                     </span>
                   </motion.div>
                 )}
@@ -310,7 +310,7 @@ export const PhoneChat = ({
                     {script.full.stage6_delivered.autoDelivered}
                   </p>
                   <span className="font-mono text-[9px] text-[#DBF361] mt-1 block">
-                    11:55 AM ✓✓
+                    11:55 AM · Read
                   </span>
                 </div>
               </motion.div>

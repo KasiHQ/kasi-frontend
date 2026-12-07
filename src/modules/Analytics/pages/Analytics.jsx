@@ -194,9 +194,9 @@ const Analytics = () => {
           ) : (
             bestCustomers.map((cust, idx) => {
               const ranks = [
-                { bg: 'bg-[#E6F89C] text-[#0B0F0C] border-[#D4E68A]', icon: '👑 #1 Top Buyer' },
-                { bg: 'bg-[#CCF4E8] text-[#0B0F0C] border-[#B2E8D8]', icon: '🥈 #2 Top Buyer' },
-                { bg: 'bg-[#ECEFE8] text-[#0B0F0C] border-[#DCE2D6]', icon: '🥉 #3 Top Buyer' },
+                { bg: 'bg-[#E6F89C] text-[#0B0F0C] border-[#D4E68A]', icon: '#1 Top Buyer' },
+                { bg: 'bg-[#CCF4E8] text-[#0B0F0C] border-[#B2E8D8]', icon: '#2 Top Buyer' },
+                { bg: 'bg-[#ECEFE8] text-[#0B0F0C] border-[#DCE2D6]', icon: '#3 Top Buyer' },
               ];
               const rankInfo = ranks[idx] || { bg: 'bg-[#ECEFE8] text-[#4E5851] border-[#E4E8DF]', icon: `#${idx + 1} Buyer` };
 

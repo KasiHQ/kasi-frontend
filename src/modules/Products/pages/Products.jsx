@@ -941,7 +941,7 @@ const Products = () => {
                         {/* Guideline helper card */}
                         {!form.is_fixed_price && (
                           <div className="bg-gray-50 border border-gray-200/60 rounded-xl p-3 text-[11px] text-gray-500 leading-normal select-none">
-                            <span className="font-semibold text-dark block mb-0.5">ℹ️ Kasi AI Negotiation Rules:</span>
+                            <span className="font-semibold text-dark block mb-0.5">Kasi AI Negotiation Rules:</span>
                             <span className="block font-medium">· <strong className="text-gray-700">Starting Price</strong>: Open quote first offered to buyers.</span>
                             <span className="block font-medium">· <strong className="text-gray-700">Happy Price</strong>: Target price AI handles to maximize deal value.</span>
                             <span className="block font-medium">· <strong className="text-gray-700">Last Price</strong>: Absolute floor limit AI is barred from bypassing.</span>
@@ -962,7 +962,7 @@ const Products = () => {
 
                         {/* Bulk wholesale group */}
                         <div className="bg-emerald-50/40 border border-emerald-100 rounded-xl p-4 space-y-3">
-                          <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">⚡ Wholesale Bulk Discounts</span>
+                          <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Wholesale Bulk Discounts</span>
                           <div className="grid grid-cols-2 gap-3.5">
                             <div>
                               <label className="block text-[11px] font-semibold text-emerald-800/80 mb-1">Bulk Buy Quantity</label>
@@ -1107,7 +1107,7 @@ const Products = () => {
 
                         {/* Quick Add Section */}
                         <div className="bg-gray-50 border border-gray-150 rounded-xl p-4 space-y-3 select-none">
-                          <span className="text-xs font-bold text-gray-600 uppercase tracking-wider block">⚡ Click to Quick-Add Specifications</span>
+                          <span className="text-xs font-bold text-gray-600 uppercase tracking-wider block">Click to Quick-Add Specifications</span>
                           
                           {/* General Specifications */}
                           <div className="space-y-1.5">

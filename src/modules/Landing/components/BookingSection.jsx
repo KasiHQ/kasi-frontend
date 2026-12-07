@@ -96,10 +96,10 @@ export const BookingSection = () => {
             {/* 4 Feature Badges (Flex wrap) */}
             <div className="flex flex-wrap gap-3 pt-4 max-w-xl">
               {[
-                "📅 DM-based booking",
-                "💳 Deposit collection",
-                "🔔 Auto-reminders",
-                "📆 Google Calendar sync"
+                "DM-based booking",
+                "Deposit collection",
+                "Auto-reminders",
+                "Google Calendar sync"
               ].map((badge, idx) => (
                 <div 
                   key={idx} 

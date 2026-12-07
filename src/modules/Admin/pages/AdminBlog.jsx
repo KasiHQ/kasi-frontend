@@ -77,25 +77,25 @@ const parseMarkdown = (markdown) => {
         // Parse custom blockquote notes like [!NOTE] or [!TIP]
         let quoteContent = line.replace('<blockquote>', '').replace('</blockquote>', '');
         
-        let alertClass = "border-l-4 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 my-6 rounded-r-xl";
+        let alertClass = "rounded-2xl border border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/40 p-4 my-6";
         let alertLabel = "NOTE";
         
         if (quoteContent.startsWith('[!NOTE]')) {
           quoteContent = quoteContent.replace('[!NOTE]', '').trim();
-          alertClass = "border-l-4 border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 p-4 my-6 rounded-r-xl";
-          alertLabel = "💡 NOTE";
+          alertClass = "rounded-2xl border border-blue-200 bg-blue-50/50 dark:bg-blue-950/20 dark:border-blue-900/40 p-4 my-6";
+          alertLabel = "NOTE";
         } else if (quoteContent.startsWith('[!TIP]')) {
           quoteContent = quoteContent.replace('[!TIP]', '').trim();
-          alertClass = "border-l-4 border-green-500 bg-green-50/50 dark:bg-green-950/20 p-4 my-6 rounded-r-xl";
-          alertLabel = "⚡ TIP";
+          alertClass = "rounded-2xl border border-green-200 bg-green-50/50 dark:bg-green-950/20 dark:border-green-900/40 p-4 my-6";
+          alertLabel = "TIP";
         } else if (quoteContent.startsWith('[!WARNING]')) {
           quoteContent = quoteContent.replace('[!WARNING]', '').trim();
-          alertClass = "border-l-4 border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 p-4 my-6 rounded-r-xl";
-          alertLabel = "⚠️ WARNING";
+          alertClass = "rounded-2xl border border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-900/40 p-4 my-6";
+          alertLabel = "WARNING";
         } else if (quoteContent.startsWith('[!IMPORTANT]')) {
           quoteContent = quoteContent.replace('[!IMPORTANT]', '').trim();
-          alertClass = "border-l-4 border-red-500 bg-red-50/50 dark:bg-red-950/20 p-4 my-6 rounded-r-xl";
-          alertLabel = "🔥 IMPORTANT";
+          alertClass = "rounded-2xl border border-red-200 bg-red-50/50 dark:bg-red-950/20 dark:border-red-900/40 p-4 my-6";
+          alertLabel = "IMPORTANT";
         }
 
         result.push(`<div class="${alertClass}"><span class="block text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">${alertLabel}</span><p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">${quoteContent}</p></div>`);
@@ -710,7 +710,7 @@ const AdminBlog = () => {
                             type="button"
                             onClick={() => {
                               editor.chain().focus().toggleBlockquote().run();
-                              editor.chain().focus().insertContent('💡 <strong>NOTE:</strong> ').run();
+                              editor.chain().focus().insertContent('<strong>NOTE:</strong> ').run();
                             }}
                             className="px-2 py-1 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded text-xs font-bold text-emerald-600 dark:text-emerald-400 transition-colors flex items-center gap-1"
                             title="Insert Note Card"

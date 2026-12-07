@@ -61,10 +61,10 @@ const SIZE_MAP: Record<MascotSizePreset, number> = {
 };
 
 const REAL_KASI_CHIPS = [
-  "Sale closed ✓",
-  "Order confirmed ✓",
+  "Sale closed",
+  "Order confirmed",
   "Payment verified · ₦18,500",
-  "Replied in 3s ✓",
+  "Replied in 3s",
 ];
 
 const SLEEP_IDLE_MS = 20_000;

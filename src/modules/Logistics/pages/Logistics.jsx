@@ -154,7 +154,7 @@ const Logistics = () => {
       count: readyToPack.length,
       color: 'amber',
       emptyText: 'No paid orders to pack',
-      action: { label: '🚚 Dispatch order', nextStatus: 'In Transit' },
+      action: { label: 'Dispatch order', nextStatus: 'In Transit' },
     },
     {
       title: 'In Transit',
@@ -164,7 +164,7 @@ const Logistics = () => {
       count: inTransit.length,
       color: 'blue',
       emptyText: 'No packages currently in transit',
-      action: { label: '✓ Mark Delivered', nextStatus: 'Delivered' },
+      action: { label: 'Mark Delivered', nextStatus: 'Delivered' },
     },
     {
       title: 'Delivered',
@@ -338,14 +338,14 @@ const Logistics = () => {
                                       rel="noopener noreferrer"
                                       className="text-blue-600 dark:text-blue-400 hover:underline line-clamp-2"
                                     >
-                                      {item.delivery_address || 'View on Map'} 🗺️
+                                      {item.delivery_address || 'View on Map'}
                                     </a>
                                   ) : (
                                     <span className="line-clamp-2">{item.delivery_address || <span className="italic text-gray-400">Store Pickup</span>}</span>
                                   )}
                                   {item.delivery_distance_km && (
                                     <span className="inline-block mt-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">
-                                      📍 {item.delivery_distance_km.toFixed(1)}km
+                                      {item.delivery_distance_km.toFixed(1)}km
                                     </span>
                                   )}
                                 </div>
@@ -590,7 +590,7 @@ const Logistics = () => {
                               onClick={() => handleStatusUpdate(item.id, 'In Transit')}
                               className="px-3 py-1 bg-primary hover:bg-green-750 text-white rounded-lg text-[10px] font-bold transition-all shadow-xs cursor-pointer"
                             >
-                              🚚 Dispatch
+                              Dispatch
                             </button>
                           )}
                           {item.status === 'In Transit' && (
@@ -598,7 +598,7 @@ const Logistics = () => {
                               onClick={() => handleStatusUpdate(item.id, 'Delivered')}
                               className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-[10px] font-bold transition-all shadow-xs cursor-pointer"
                             >
-                              ✓ Complete
+                              Complete
                             </button>
                           )}
                           {item.status === 'Delivered' && (

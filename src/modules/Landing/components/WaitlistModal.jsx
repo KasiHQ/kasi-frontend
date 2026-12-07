@@ -340,7 +340,7 @@ export const WaitlistModal = ({ isOpen, onClose }) => {
 
               <div className="space-y-2">
                 <h3 className="text-3xl font-black text-black dark:text-white font-bricolage tracking-tight leading-none">
-                  Welcome to Kasi! 🎉
+                  Welcome to Kasi!
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400 max-w-sm mx-auto leading-relaxed font-medium">
                   You are officially on the exclusive beta waitlist. Now, join our active WhatsApp group immediately to connect with the team and get priority access!

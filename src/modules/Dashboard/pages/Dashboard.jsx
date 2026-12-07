@@ -190,7 +190,7 @@ const Dashboard = () => {
     return (
       <div className="kasi-app space-y-6 min-h-screen bg-[#F4F6F1] p-6">
         <div>
-          <h1 className="font-display text-2xl sm:text-[28px] font-medium text-[#0B0F0C] tracking-[-0.03em] leading-snug">{getGreeting()} 👋</h1>
+          <h1 className="font-display text-2xl sm:text-[28px] font-medium text-[#0B0F0C] tracking-[-0.03em] leading-snug">{getGreeting()}</h1>
           <p className="text-xs text-[#4E5851] mt-1">Loading your dashboard...</p>
         </div>
         <DashboardSkeleton />
@@ -215,7 +215,7 @@ const Dashboard = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-0.5">
         <div>
           <h1 className="font-display text-2xl sm:text-[28px] font-medium text-[#0B0F0C] dark:text-white tracking-[-0.03em] leading-snug">
-            {getGreeting()}, {user?.business_name || 'AFH'} 👋
+            {getGreeting()}, {user?.business_name || 'AFH'}
           </h1>
           <p className="text-xs text-[#4E5851] dark:text-gray-400 mt-1">
             {formatDate()} · {isAutomated ? 'Kasi is live and handling conversations' : 'Kasi is paused'}

@@ -257,7 +257,6 @@ const MainLayout = () => {
           {isInstallable && (
             <div className="bg-[#DBF361] border-b border-[#0B0F0C]/15 py-2.5 px-4 md:px-10 flex items-center justify-between text-xs font-semibold text-[#0B0F0C] animate-in slide-in-from-top-4 duration-300 select-none shrink-0">
               <div className="flex items-center gap-2">
-                <span role="img" aria-label="phone">📱</span>
                 <span>Install Kasi on your device for real-time notifications and faster access!</span>
               </div>
               <div className="flex items-center gap-3">

@@ -89,31 +89,31 @@ const OnboardingTest = () => {
               <div className="flex justify-between">
                 <span>Paystack Connected:</span>
                 <span className={onboardingStatus.paystack_connected ? 'text-green-600' : 'text-red-600'}>
-                  {onboardingStatus.paystack_connected ? '✓' : '✗'}
+                  {onboardingStatus.paystack_connected ? 'Yes' : 'No'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>WhatsApp Connected:</span>
                 <span className={onboardingStatus.whatsapp_connected ? 'text-green-600' : 'text-red-600'}>
-                  {onboardingStatus.whatsapp_connected ? '✓' : '✗'}
+                  {onboardingStatus.whatsapp_connected ? 'Yes' : 'No'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Instagram Connected:</span>
                 <span className={onboardingStatus.instagram_connected ? 'text-green-600' : 'text-red-600'}>
-                  {onboardingStatus.instagram_connected ? '✓' : '✗'}
+                  {onboardingStatus.instagram_connected ? 'Yes' : 'No'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Store Address Added:</span>
                 <span className={onboardingStatus.store_address_added ? 'text-green-600' : 'text-red-600'}>
-                  {onboardingStatus.store_address_added ? '✓' : '✗'}
+                  {onboardingStatus.store_address_added ? 'Yes' : 'No'}
                 </span>
               </div>
               <div className="flex justify-between font-semibold">
                 <span>Completed:</span>
                 <span className={onboardingStatus.completed ? 'text-green-600' : 'text-red-600'}>
-                  {onboardingStatus.completed ? '✓' : '✗'}
+                  {onboardingStatus.completed ? 'Yes' : 'No'}
                 </span>
               </div>
             </div>

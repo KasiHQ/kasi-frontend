@@ -108,45 +108,43 @@ const BillingDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Balance Card */}
-        <div className="lg:col-span-2 bg-gradient-to-br from-green-600 to-green-800 rounded-2xl shadow-lg p-6 sm:p-8 text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
-          
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 relative z-10">
+        <div className="lg:col-span-2 bg-[#0F1F0F] border border-[#1E3326] rounded-3xl p-6 sm:p-8 text-white">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
             <div>
-              <div className="flex items-center gap-2 text-green-100 mb-2">
+              <div className="flex items-center gap-2 text-[#C7D3CA] mb-2">
                 <Wallet size={20} />
                 <span className="font-medium">Current Kasi Credits</span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-5xl sm:text-6xl font-black tracking-tight flex items-baseline">
+                <span className="font-display text-5xl sm:text-6xl font-bold tracking-tight flex items-baseline">
                   {balance}
                 </span>
-                <span className="text-green-200 font-medium">Credits</span>
+                <span className="text-[#C7D3CA] font-medium">Credits</span>
               </div>
               
               {isDebt ? (
-                <div className="mt-4 flex items-center gap-2 text-orange-200 bg-orange-900/30 px-3 py-1.5 rounded-lg text-sm font-medium w-fit border border-orange-500/30">
+                <div className="mt-4 flex items-center gap-2 text-[#FDE1D3] bg-white/10 px-3 py-1.5 rounded-full text-sm font-medium w-fit border border-white/15">
                   <AlertCircle size={16} />
                   Your agent is operating on credit debt limit ({balance}/-20)
                 </div>
               ) : (
-                <div className="mt-4 flex items-center gap-2 text-green-100 bg-green-900/40 px-3 py-1.5 rounded-lg text-sm font-medium w-fit">
-                  <Zap size={16} className="text-yellow-400" />
+                <div className="mt-4 flex items-center gap-2 text-[#CCF4E8] bg-white/10 px-3.5 py-1.5 rounded-full text-sm font-medium w-fit border border-white/15">
+                  <Zap size={16} className="text-[#DBF361]" />
                   Your AI Agent is active and ready
                 </div>
               )}
             </div>
             
-            <div className="bg-white/10 rounded-xl p-4 w-full sm:w-auto backdrop-blur-md border border-white/20">
-              <div className="text-sm text-green-100 mb-1">Estimated Value</div>
+            <div className="bg-white/10 rounded-2xl p-4 w-full sm:w-auto border border-white/15">
+              <div className="text-sm text-[#C7D3CA] mb-1">Estimated Value</div>
               <div className="font-bold text-xl">₦ {(balance > 0 ? balance * 20 : 0).toLocaleString()}</div>
-              <div className="text-xs text-green-200 mt-1">1 Credit = 1 AI Invoice</div>
+              <div className="text-xs text-[#C7D3CA] mt-1">1 Credit = 1 AI Invoice</div>
             </div>
           </div>
         </div>
 
         {/* How it works info */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-center">
+        <div className="bg-white rounded-3xl border border-[#E4E8DF] p-6 flex flex-col justify-center">
           <h3 className="font-bold text-dark mb-4 flex items-center gap-2">
             <ShieldCheck size={18} className="text-primary" />
             Pay-As-You-Go

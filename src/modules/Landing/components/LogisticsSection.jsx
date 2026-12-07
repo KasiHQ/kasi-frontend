@@ -1,5 +1,5 @@
 import React from 'react';
-import { Truck, Check } from '@phosphor-icons/react';
+import { Truck, Check, MapPin, Package } from '@phosphor-icons/react';
 
 export const LogisticsSection = () => {
   const steps = [
@@ -23,13 +23,13 @@ export const LogisticsSection = () => {
           <div className="lg:col-span-6 flex justify-center relative select-none order-last lg:order-first">
             
             {/* Floating Prop 1: Delivery Box */}
-            <div className="absolute top-8 left-4 md:left-12 z-20 bg-[#D4F263] text-black border border-black/10 p-3.5 rounded-2xl shadow-lg text-xl md:text-2xl animate-bounce">
-              📦
+            <div className="absolute top-8 left-4 md:left-12 z-20 bg-[#D4F263] text-black border border-black/10 p-3.5 rounded-2xl shadow-lg animate-bounce">
+              <Package size={24} weight="bold" />
             </div>
 
             {/* Floating Prop 2: Map Pin Circle Badge */}
-            <div className="absolute bottom-12 right-4 md:right-12 z-20 bg-white/95 backdrop-blur-sm text-black border border-gray-100 p-3 rounded-full shadow-lg text-xl md:text-2xl animate-pulse">
-              📍
+            <div className="absolute bottom-12 right-4 md:right-12 z-20 bg-white/95 backdrop-blur-sm text-black border border-gray-100 p-3 rounded-full shadow-lg animate-pulse">
+              <MapPin size={24} weight="bold" />
             </div>
 
             {/* Brand Green Mockup Container */}
