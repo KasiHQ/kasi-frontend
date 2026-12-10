@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import Offcanvas from '../common/Offcanvas';
 import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
 import ImpersonationBanner from './ImpersonationBanner';
@@ -97,16 +98,6 @@ const MainLayout = () => {
     const interval = setInterval(fetchNotifications, 15000);
     return () => clearInterval(interval);
   }, [user]);
-
-  useEffect(() => {
-    const handleEsc = (e) => {
-      if (e.key === 'Escape') setShowNotifications(false);
-    };
-    if (showNotifications) {
-      document.addEventListener('keydown', handleEsc);
-    }
-    return () => document.removeEventListener('keydown', handleEsc);
-  }, [showNotifications]);
 
   const cleanNotificationTitle = (title) =>
     (title || '').replace(/^[\u26A0\uFE0F\u{1F300}-\u{1FAFF}\s]+/u, '').trim() || 'Notification';
@@ -434,62 +425,45 @@ const MainLayout = () => {
       </div>
 
       {/* Notifications Off-Canvas Panel */}
-      <AnimatePresence>
-        {showNotifications && (
-          <>
-            {/* Backdrop/Overlay */}
-            <motion.div
-              key="notifications-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="fixed inset-0 z-50 bg-[#0B0F0C]/40 backdrop-blur-[3px]"
-              onClick={() => setShowNotifications(false)}
-            />
-            {/* Floating Curved Off-canvas Panel */}
-            <motion.div
-              key="notifications-drawer"
-              initial={{ x: '105%', opacity: 0.65, scale: 0.985 }}
-              animate={{ x: 0, opacity: 1, scale: 1 }}
-              exit={{ x: '105%', opacity: 0.4, scale: 0.985 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
-              className="fixed top-0 right-0 sm:top-3 sm:right-3 sm:bottom-3 h-full sm:h-auto w-full max-w-[430px] bg-white border border-[#E4E8DF] rounded-l-3xl sm:rounded-3xl shadow-[0_24px_60px_-12px_rgba(11,15,12,0.22)] z-50 flex flex-col overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="px-6 py-5 border-b border-[#E4E8DF] flex items-center justify-between select-none shrink-0">
-                <div>
-                  <h2 className="font-display text-base font-semibold text-[#0B0F0C] flex items-center gap-2 tracking-[-0.02em]">
-                    <span className="w-7 h-7 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center shrink-0">
-                      <Bell size={15} />
-                    </span>
-                    Notifications
-                    {unreadCount > 0 && (
-                      <span className="bg-[#0B0F0C] text-[#DBF361] text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
-                        {unreadCount}
-                      </span>
-                    )}
-                  </h2>
-                  <p className="text-xs text-[#4E5851] mt-1">Stay updated with customer activity and system alerts</p>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  {unreadCount > 0 && (
-                    <button 
-                      onClick={handleMarkAllAsRead}
-                      className="text-xs font-semibold text-[#1A7A4A] hover:text-[#0F5533] cursor-pointer hover:underline"
-                    >
-                      Mark all read
-                    </button>
-                  )}
-                  <button 
-                    onClick={() => setShowNotifications(false)}
-                    className="w-8 h-8 hover:bg-[#ECEFE8] rounded-full text-[#4E5851] hover:text-[#0B0F0C] flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              </div>
+      <Offcanvas
+        isOpen={showNotifications}
+        onClose={() => setShowNotifications(false)}
+        maxWidthClass="max-w-[430px]"
+        surfaceClassName="bg-white border-[#E4E8DF]"
+      >
+        {/* Header */}
+        <div className="px-6 py-5 border-b border-[#E4E8DF] select-none shrink-0">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="min-w-0 font-display text-base font-semibold text-[#0B0F0C] flex items-center gap-2 tracking-[-0.02em]">
+              <span className="w-7 h-7 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center shrink-0">
+                <Bell size={15} />
+              </span>
+              <span className="truncate">Notifications</span>
+              {unreadCount > 0 && (
+                <span className="bg-[#0B0F0C] text-[#DBF361] text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
+                  {unreadCount}
+                </span>
+              )}
+            </h2>
+            <div className="flex items-center gap-2 shrink-0">
+              {unreadCount > 0 && (
+                <button 
+                  onClick={handleMarkAllAsRead}
+                  className="px-2.5 py-1 rounded-full text-xs font-semibold text-[#1A7A4A] hover:text-[#0F5533] hover:bg-[#CCF4E8]/60 whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  Mark all read
+                </button>
+              )}
+              <button 
+                onClick={() => setShowNotifications(false)}
+                className="w-8 h-8 hover:bg-[#ECEFE8] rounded-full text-[#4E5851] hover:text-[#0B0F0C] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+          <p className="text-xs text-[#4E5851] mt-1.5">Stay updated with customer activity and system alerts</p>
+        </div>
 
               {/* Compartment Tabs: all | unread | attention | paid */}
               <div className="px-6 py-3 border-b border-[#E4E8DF] bg-[#F4F6F1] flex gap-1.5 overflow-x-auto select-none no-scrollbar shrink-0">
@@ -582,10 +556,7 @@ const MainLayout = () => {
                   })
                 )}
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      </Offcanvas>
 
       {showRiderMigrator && (
         <div className="fixed inset-0 z-50 bg-[#0B0F0C]/60 backdrop-blur-sm flex items-center justify-center p-4">

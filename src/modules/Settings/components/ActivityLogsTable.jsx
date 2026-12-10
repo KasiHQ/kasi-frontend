@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../../api/axios';
 import { ClockCounterClockwise as History, MagnifyingGlass as Search, FileText, CaretLeft as ChevronLeft, CaretRight as ChevronRight, Pulse as Activity, Eye, X } from '@phosphor-icons/react';
+import Offcanvas from '../../../components/common/Offcanvas';
 
 const ActivityLogsTable = () => {
     const [logs, setLogs] = useState([]);
@@ -217,16 +218,15 @@ const ActivityLogsTable = () => {
             </div>
 
             {/* Payload Offcanvas/Modal */}
-            {selectedPayload && (
-                <div 
-                    className="fixed inset-0 z-[100] flex justify-end bg-gray-900/40 backdrop-blur-sm transition-opacity" 
-                    onClick={() => setSelectedPayload(null)}
-                >
-                    <div 
-                        className="w-full max-w-md h-full bg-white dark:bg-gray-900 shadow-2xl flex flex-col transform transition-transform"
-                        onClick={e => e.stopPropagation()}
-                    >
-                        <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-start bg-gray-50 dark:bg-gray-800/50">
+            <Offcanvas
+                isOpen={Boolean(selectedPayload)}
+                onClose={() => setSelectedPayload(null)}
+                zIndexClass="z-[100]"
+                maxWidthClass="max-w-md"
+            >
+                {selectedPayload && (
+                    <>
+                        <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-start bg-gray-50 dark:bg-gray-800/50 shrink-0">
                             <div>
                                 <h3 className="font-bold text-gray-900 dark:text-white text-lg">Detailed Audit Record</h3>
                                 <div className="mt-2 inline-flex">
@@ -267,9 +267,9 @@ const ActivityLogsTable = () => {
                             </div>
                             
                         </div>
-                    </div>
-                </div>
-            )}
+                    </>
+                )}
+            </Offcanvas>
         </div>
     );
 };

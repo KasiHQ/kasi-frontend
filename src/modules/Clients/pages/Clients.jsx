@@ -9,6 +9,7 @@ import { SiWhatsapp, SiTelegram, SiInstagram } from 'react-icons/si';
 import { TableSkeleton } from '../../../components/ui/Skeleton';
 import useNetwork from '../../../hooks/useNetwork';
 import { getLocalCustomers, addCustomerToLocal } from '../../../db/db';
+import Offcanvas from '../../../components/common/Offcanvas';
 
 const avatarColors = [
   'bg-orange-500', 'bg-blue-500', 'bg-green-500', 'bg-purple-500',
@@ -103,41 +104,32 @@ const deriveTag = (customer, conversations) => {
 
 /* ── Customer History Off-Canvas Slide-over Drawer ───────────────── */
 const CustomerHistoryDrawer = ({ customer, invoices, onClose, onOpenChat }) => {
-  if (!customer) return null;
-
-  const normalize = (p) => p ? p.toString().replace(/\D/g, '') : '';
-  const customerPhoneNorm = normalize(customer.phone);
-  const customerNameNorm = (customer.name || '').toLowerCase().trim();
+  const normalize = (p) => (p ? p.toString().replace(/\D/g, '') : '');
+  const customerPhoneNorm = customer ? normalize(customer.phone) : '';
+  const customerNameNorm = customer ? (customer.name || '').toLowerCase().trim() : '';
 
   // Filter invoices for this specific customer
-  const customerInvoices = (invoices || []).filter(inv => {
-    const invPhone = normalize(inv.customer?.phone);
-    const invName = (inv.customer?.name || '').toLowerCase().trim();
-    const phoneMatch = customerPhoneNorm && invPhone && customerPhoneNorm === invPhone;
-    const nameMatch = customerNameNorm && invName && customerNameNorm === invName;
-    return phoneMatch || nameMatch;
-  }).sort((a, b) => new Date(b.date_issued || b.created_at || 0) - new Date(a.date_issued || a.created_at || 0));
+  const customerInvoices = customer
+    ? (invoices || []).filter(inv => {
+        const invPhone = normalize(inv.customer?.phone);
+        const invName = (inv.customer?.name || '').toLowerCase().trim();
+        const phoneMatch = customerPhoneNorm && invPhone && customerPhoneNorm === invPhone;
+        const nameMatch = customerNameNorm && invName && customerNameNorm === invName;
+        return phoneMatch || nameMatch;
+      }).sort((a, b) => new Date(b.date_issued || b.created_at || 0) - new Date(a.date_issued || a.created_at || 0))
+    : [];
 
-  const totalSpent = customer.total_spent || customerInvoices.reduce((s, i) => s + (i.total_amount || 0), 0);
-  const orderCount = customer.order_count || customerInvoices.length;
+  const totalSpent = customer ? (customer.total_spent || customerInvoices.reduce((s, i) => s + (i.total_amount || 0), 0)) : 0;
+  const orderCount = customer ? (customer.order_count || customerInvoices.length) : 0;
   const avgOrderValue = orderCount > 0 ? Math.round(totalSpent / orderCount) : 0;
-  const pb = platformBadge(customer.platform);
-  const tag = customer.tag || 'Cold Lead';
+  const pb = customer ? platformBadge(customer.platform) : null;
+  const tag = customer?.tag || 'Cold Lead';
   const tc = tagConfig[tag] || tagConfig['Cold Lead'];
 
   return (
-    <div className="fixed inset-0 z-[100] flex justify-end">
-      {/* Backdrop Scrim */}
-      <div 
-        className="fixed inset-0 bg-black/40 backdrop-blur-2xs z-40 transition-opacity duration-300 animate-in fade-in"
-        onClick={onClose}
-      />
-
-      {/* Slide-over Drawer Container */}
-      <div 
-        className="fixed top-0 right-0 h-full w-[430px] max-w-[95vw] bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 rounded-l-3xl shadow-2xl z-50 flex flex-col overflow-hidden transition-transform duration-300 ease-out transform translate-x-0 animate-in slide-in-from-right duration-300"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Offcanvas isOpen={Boolean(customer)} onClose={onClose} zIndexClass="z-[100]" maxWidthClass="max-w-[430px]">
+      {customer && (
+        <>
         {/* Drawer Header */}
         <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-start justify-between bg-gray-50/70 dark:bg-gray-800/40 shrink-0">
           <div className="flex items-center gap-3.5">
@@ -272,8 +264,9 @@ const CustomerHistoryDrawer = ({ customer, invoices, onClose, onOpenChat }) => {
             Close
           </button>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Offcanvas>
   );
 };
 
@@ -922,17 +915,15 @@ const Clients = () => {
       )}
 
       {/* Customer History Off-Canvas Drawer */}
-      {selectedCustomerHistory && (
-        <CustomerHistoryDrawer
-          customer={selectedCustomerHistory}
-          invoices={allInvoices}
-          onClose={() => setSelectedCustomerHistory(null)}
-          onOpenChat={(c) => {
-            setSelectedCustomerHistory(null);
-            navigate(`/chats?customer=${encodeURIComponent(c.phone || c.name)}`);
-          }}
-        />
-      )}
+      <CustomerHistoryDrawer
+        customer={selectedCustomerHistory}
+        invoices={allInvoices}
+        onClose={() => setSelectedCustomerHistory(null)}
+        onOpenChat={(c) => {
+          setSelectedCustomerHistory(null);
+          navigate(`/chats?customer=${encodeURIComponent(c.phone || c.name)}`);
+        }}
+      />
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Users, MagnifyingGlass as Search, X, EnvelopeSimple as Mail, Phone, Clock, ChatText as MessageSquare, Medal as Award, TrendUp as TrendingUp, Warning as AlertTriangle, Crown, Lightbulb, Lightning as Zap, ChartBar as BarChart3, GearSix as Settings } from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import { useToast } from '../../../context/ToastContext';
+import Offcanvas from '../../../components/common/Offcanvas';
 
 const AdminWaitlist = () => {
   const [waitlist, setWaitlist] = useState([]);
@@ -375,19 +376,17 @@ const AdminWaitlist = () => {
       </div>
 
       {/* Slide-out Offcanvas for Waitlist Entry Details */}
-      {selectedEntry && (
-        <>
-          {/* Backdrop */}
-          <div 
-            className="fixed inset-0 bg-black/30 dark:bg-black/60 backdrop-blur-sm z-[150] transition-opacity"
-            onClick={() => setSelectedEntry(null)}
-          />
-          
-          {/* Offcanvas Panel */}
-          <div className="fixed inset-y-0 right-0 w-full md:w-[480px] bg-white dark:bg-gray-900 shadow-2xl z-[160] transform transition-transform duration-300 ease-in-out flex flex-col border-l border-gray-200 dark:border-gray-800 text-left">
-            
+      <Offcanvas
+        isOpen={Boolean(selectedEntry)}
+        onClose={() => setSelectedEntry(null)}
+        zIndexClass="z-[160]"
+        maxWidthClass="max-w-[480px]"
+        panelClassName="text-left"
+      >
+        {selectedEntry && (
+          <>
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-955">
+            <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-955 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-400 flex items-center justify-center shadow-inner">
                   <Users size={20} />
@@ -504,7 +503,7 @@ const AdminWaitlist = () => {
             </div>
             
             {/* Footer */}
-            <div className="p-4 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 flex gap-3 select-none">
+            <div className="p-4 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 flex gap-3 select-none shrink-0">
                <button 
                  onClick={() => setSelectedEntry(null)}
                  className="flex-1 py-2.5 bg-white dark:bg-gray-900 border border-gray-250 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-855 text-gray-700 dark:text-light font-bold rounded-xl transition-all cursor-pointer shadow-sm text-center"
@@ -520,9 +519,9 @@ const AdminWaitlist = () => {
                  <span>{deletingId === selectedEntry.id ? "Deleting..." : "Delete Candidate"}</span>
                </button>
             </div>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </Offcanvas>
 
     </div>
   );

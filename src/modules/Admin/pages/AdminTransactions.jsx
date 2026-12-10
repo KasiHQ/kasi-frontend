@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CreditCard, MagnifyingGlass as Search, ArrowDown as ArrowDownIcon, ArrowUp as ArrowUpIcon, CurrencyDollar as DollarSign, Pulse as Activity, X, CalendarBlank as Calendar, User, FileText, Hash, ShieldCheck, Bank as Landmark } from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import { useToast } from '../../../context/ToastContext';
+import Offcanvas from '../../../components/common/Offcanvas';
 
 const AdminTransactions = () => {
   const [transactions, setTransactions] = useState([]);
@@ -233,19 +234,16 @@ const AdminTransactions = () => {
       </div>
 
       {/* Slide-out Offcanvas for Transaction Details */}
-      {selectedTx && (
-        <>
-          {/* Backdrop */}
-          <div 
-            className="fixed inset-0 bg-black/25 dark:bg-black/40 backdrop-blur-sm z-40 transition-opacity"
-            onClick={() => setSelectedTx(null)}
-          />
-          
-          {/* Offcanvas Panel */}
-          <div className="fixed inset-y-0 right-0 w-full md:w-[450px] bg-white dark:bg-dark-card shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col border-l border-gray-150 dark:border-dark-border">
-            
+      <Offcanvas
+        isOpen={Boolean(selectedTx)}
+        onClose={() => setSelectedTx(null)}
+        maxWidthClass="max-w-[450px]"
+        surfaceClassName="bg-white dark:bg-dark-card border-[#E4E8DF] dark:border-dark-border"
+      >
+        {selectedTx && (
+          <>
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-150 dark:border-dark-border bg-gray-50 dark:bg-dark-bg/50">
+            <div className="flex items-center justify-between p-6 border-b border-gray-150 dark:border-dark-border bg-gray-50 dark:bg-dark-bg/50 shrink-0">
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${selectedTx.transaction_type === 'sale' ? 'bg-green-100 text-green-600' : 'bg-purple-100 text-purple-600'}`}>
                    {selectedTx.transaction_type === 'sale' ? <ArrowUpIcon size={20} /> : <ArrowDownIcon size={20} />}
@@ -345,7 +343,7 @@ const AdminTransactions = () => {
             </div>
             
             {/* Footer */}
-            <div className="p-4 border-t border-gray-150 dark:border-dark-border bg-gray-50 dark:bg-dark-bg">
+            <div className="p-4 border-t border-gray-150 dark:border-dark-border bg-gray-50 dark:bg-dark-bg shrink-0">
                <button 
                  onClick={() => setSelectedTx(null)}
                  className="w-full py-2.5 bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-dark-bg text-gray-700 dark:text-light font-bold rounded-xl transition-colors shadow-sm cursor-pointer text-xs"
@@ -353,9 +351,9 @@ const AdminTransactions = () => {
                  Close Details
                </button>
             </div>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </Offcanvas>
 
     </div>
   );

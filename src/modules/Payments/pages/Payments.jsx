@@ -9,6 +9,7 @@ import Button from '../../../components/ui/Button';
 import DetailModal from '../../../components/ui/DetailModal';
 import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { useNavigate } from 'react-router-dom';
+import Offcanvas from '../../../components/common/Offcanvas';
 
 /* ── Ledger Split Calculation Card ─────────────────── */
 const SplitLedgerCard = ({ total, fee, bankName, accNumber }) => {
@@ -588,15 +589,13 @@ const Payments = () => {
       </div>
 
       {/* Transaction Detail Off-Canvas */}
-      {selectedInvoice && (
-        <>
-          {/* Backdrop Scrim */}
-          <div 
-            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-2xs transition-opacity duration-300 animate-in fade-in"
-            onClick={() => setSelectedInvoice(null)}
-          />
-          {/* Off-canvas Panel */}
-          <div className="fixed top-0 right-0 h-full w-[430px] max-w-[95vw] bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 rounded-l-3xl shadow-2xl z-50 flex flex-col overflow-hidden transition-transform duration-300 ease-out transform translate-x-0 animate-in slide-in-from-right duration-300">
+      <Offcanvas
+        isOpen={Boolean(selectedInvoice)}
+        onClose={() => setSelectedInvoice(null)}
+        maxWidthClass="max-w-[430px]"
+      >
+        {selectedInvoice && (
+          <>
             {/* Header */}
             <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between select-none shrink-0 bg-gray-50/70 dark:bg-gray-800/40">
               <div>
@@ -618,9 +617,9 @@ const Payments = () => {
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
               <PaymentDetail invoice={selectedInvoice} user={user} />
             </div>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </Offcanvas>
     </div>
   );
 };

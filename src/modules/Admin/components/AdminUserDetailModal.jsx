@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, CircleNotch as Loader2, Package, Users, FileText, Prohibit as Ban, ShieldWarning as ShieldAlert, CheckCircle, SignIn as LogIn, Trash as Trash2, Warning as AlertTriangle } from '@phosphor-icons/react';
 import api from '../../../api/axios';
+import Offcanvas from '../../../components/common/Offcanvas';
 
 const AdminUserDetailModal = ({ isOpen, onClose, userId }) => {
   const [data, setData] = useState(null);
@@ -119,21 +120,17 @@ const AdminUserDetailModal = ({ isOpen, onClose, userId }) => {
     }
   };
 
-  if (!isOpen) return null;
-
   return (
     <>
-      {/* Backdrop overlay */}
-      <div 
-        className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Slide-over panel */}
-      <div className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white dark:bg-gray-900 shadow-2xl overflow-y-auto transform transition-transform duration-300 translate-x-0">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50 backdrop-blur sticky top-0 z-10">
+      <Offcanvas
+        isOpen={isOpen}
+        onClose={onClose}
+        maxWidthClass="max-w-2xl"
+        closeOnEscape={confirmDelete === 0}
+      >
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          {/* Header */}
+          <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50 backdrop-blur sticky top-0 z-10">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">User Intelligence</h2>
           <button 
             onClick={onClose}
@@ -411,10 +408,11 @@ const AdminUserDetailModal = ({ isOpen, onClose, userId }) => {
             </div>
           ) : null}
         </div>
-      </div>
+        </div>
+      </Offcanvas>
 
       {/* Double Confirmation Modal for Delete */}
-      {confirmDelete > 0 && (
+      {isOpen && confirmDelete > 0 && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setConfirmDelete(0)} />
           <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-6 max-w-md w-full shadow-2xl relative z-10 animate-in zoom-in-95 duration-200">

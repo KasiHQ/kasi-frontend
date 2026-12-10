@@ -5,6 +5,7 @@ import { conversationAPI } from '../../../api/conversations';
 import api from '../../../api/axios';
 import { Package, Truck, CheckCircle as CheckCircle2, Clock, MapPin, Phone, User, MagnifyingGlass as Search, WarningCircle as AlertCircle, ShoppingBag, PaperPlaneRight as Send, Bicycle as Bike, CaretRight as ChevronRight, CaretLeft as ChevronLeft, ArrowCounterClockwise as RotateCcw, X, Check, DeviceMobile as Smartphone, Monitor, GridFour as LayoutGrid, ListBullets as List, Storefront as Store, Lightning as Sparkles, ArrowSquareOut as ExternalLink, Gear as SettingsIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
+import Offcanvas from '../../../components/common/Offcanvas';
 
 // ─── Pathway Steps Definition ──────────────────────────────────────────────────
 const STEPS = {
@@ -650,16 +651,13 @@ export default function Fulfilment() {
         </div>
 
         {/* Desktop Slide-Over Detail Panel */}
-        {selectedOrder && (
-          <>
-            {/* Scrim */}
-            <div
-              onClick={() => setSelectedId(null)}
-              className="fixed inset-0 bg-black/30 backdrop-blur-2xs z-40 transition-opacity"
-            />
-
-            {/* Slide-out Drawer */}
-            <div className="fixed top-0 right-0 h-full w-[430px] max-w-[95vw] bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 rounded-l-3xl shadow-2xl z-50 overflow-y-auto p-6 sm:p-7 space-y-5 animate-in slide-in-from-right duration-200">
+        <Offcanvas
+          isOpen={Boolean(selectedOrder)}
+          onClose={() => setSelectedId(null)}
+          maxWidthClass="max-w-[430px]"
+        >
+          {selectedOrder && (
+            <div className="flex-1 overflow-y-auto p-6 sm:p-7 space-y-5 custom-scrollbar">
               {/* Top Drawer Header */}
               <div className="flex items-start justify-between">
                 <div>
@@ -851,8 +849,8 @@ export default function Fulfilment() {
                 </div>
               )}
             </div>
-          </>
-        )}
+          )}
+        </Offcanvas>
       </div>
 
       {/* ─── MOBILE VIEW ────────────────────────────────────────────────────── */}
