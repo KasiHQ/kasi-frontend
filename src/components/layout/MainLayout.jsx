@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
 import ImpersonationBanner from './ImpersonationBanner';
@@ -96,6 +97,19 @@ const MainLayout = () => {
     const interval = setInterval(fetchNotifications, 15000);
     return () => clearInterval(interval);
   }, [user]);
+
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setShowNotifications(false);
+    };
+    if (showNotifications) {
+      document.addEventListener('keydown', handleEsc);
+    }
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [showNotifications]);
+
+  const cleanNotificationTitle = (title) =>
+    (title || '').replace(/^[\u26A0\uFE0F\u{1F300}-\u{1FAFF}\s]+/u, '').trim() || 'Notification';
 
   const handleNotificationClick = async (noti) => {
     try {
@@ -420,138 +434,158 @@ const MainLayout = () => {
       </div>
 
       {/* Notifications Off-Canvas Panel */}
-      {showNotifications && (
-        <>
-          {/* Backdrop/Overlay */}
-          <div 
-            className="fixed inset-0 z-50 bg-[#101828]/45 backdrop-blur-xs transition-opacity duration-300 animate-in fade-in"
-            onClick={() => setShowNotifications(false)}
-          />
-          {/* Off-canvas Panel */}
-          <div className="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#E4E8DF] shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-350 ease-out">
-            {/* Header */}
-            <div className="px-6 py-5 border-b border-[#E4E8DF] flex items-center justify-between select-none">
-              <div>
-                <h2 className="font-display text-base font-semibold text-[#0B0F0C] flex items-center gap-2 tracking-[-0.02em]">
-                  <Bell size={18} className="text-[#1A7A4A]" />
-                  Notifications
-                  {unreadCount > 0 && (
-                    <span className="bg-[#0B0F0C] text-[#DBF361] text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
-                      {unreadCount}
+      <AnimatePresence>
+        {showNotifications && (
+          <>
+            {/* Backdrop/Overlay */}
+            <motion.div
+              key="notifications-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="fixed inset-0 z-50 bg-[#0B0F0C]/40 backdrop-blur-[3px]"
+              onClick={() => setShowNotifications(false)}
+            />
+            {/* Floating Curved Off-canvas Panel */}
+            <motion.div
+              key="notifications-drawer"
+              initial={{ x: '105%', opacity: 0.65, scale: 0.985 }}
+              animate={{ x: 0, opacity: 1, scale: 1 }}
+              exit={{ x: '105%', opacity: 0.4, scale: 0.985 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
+              className="fixed top-0 right-0 sm:top-3 sm:right-3 sm:bottom-3 h-full sm:h-auto w-full max-w-[430px] bg-white border border-[#E4E8DF] rounded-l-3xl sm:rounded-3xl shadow-[0_24px_60px_-12px_rgba(11,15,12,0.22)] z-50 flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="px-6 py-5 border-b border-[#E4E8DF] flex items-center justify-between select-none shrink-0">
+                <div>
+                  <h2 className="font-display text-base font-semibold text-[#0B0F0C] flex items-center gap-2 tracking-[-0.02em]">
+                    <span className="w-7 h-7 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center shrink-0">
+                      <Bell size={15} />
                     </span>
-                  )}
-                </h2>
-                <p className="text-xs text-[#4E5851] mt-0.5">Stay updated with customer activity and system alerts</p>
-              </div>
-              <div className="flex items-center gap-3">
-                {unreadCount > 0 && (
-                  <button 
-                    onClick={handleMarkAllAsRead}
-                    className="text-xs font-semibold text-[#1A7A4A] hover:text-[#0F5533] cursor-pointer hover:underline"
-                  >
-                    Mark all read
-                  </button>
-                )}
-                <button 
-                  onClick={() => setShowNotifications(false)}
-                  className="p-2 hover:bg-[#ECEFE8] rounded-full text-[#4E5851] hover:text-[#0B0F0C] transition-colors cursor-pointer"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
-
-            {/* Compartment Tabs: all | unread | attention | paid */}
-            <div className="px-6 py-3 border-b border-[#E4E8DF] bg-[#F4F6F1] flex gap-1.5 overflow-x-auto select-none no-scrollbar">
-              {[
-                { id: 'all', label: 'All' },
-                { id: 'unread', label: 'Unread', count: unreadCount },
-                { id: 'attention', label: 'Attention', count: notifications.filter(n => !n.is_read && n.type === 'attention_needed').length },
-                { id: 'paid', label: 'Invoice Paid', count: notifications.filter(n => !n.is_read && n.type === 'invoice_paid').length }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setNotificationTab(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                    notificationTab === tab.id
-                      ? 'bg-[#0B0F0C] text-white'
-                      : 'text-[#4E5851] hover:text-[#0B0F0C] hover:bg-[#ECEFE8]'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5">
-                    {tab.label}
-                    {tab.count > 0 && (
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
-                        notificationTab === tab.id ? 'bg-[#DBF361] text-[#0B0F0C]' : 'bg-[#CCF4E8] text-[#1A7A4A]'
-                      }`}>
-                        {tab.count}
+                    Notifications
+                    {unreadCount > 0 && (
+                      <span className="bg-[#0B0F0C] text-[#DBF361] text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
+                        {unreadCount}
                       </span>
                     )}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Notification Items List */}
-            <div className="flex-1 overflow-y-auto divide-y divide-[#E4E8DF] custom-scrollbar">
-              {filteredNotifications.length === 0 ? (
-                <div className="py-24 px-6 text-center text-[#4E5851] flex flex-col items-center justify-center space-y-3 select-none">
-                  <div className="w-12 h-12 rounded-full bg-[#ECEFE8] flex items-center justify-center">
-                    <Bell size={20} className="text-[#4E5851]" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#0B0F0C]">No notifications found</p>
-                    <p className="text-xs text-[#4E5851] mt-1">
-                      {notificationTab === 'unread' ? "You have read all notifications."
-                       : notificationTab === 'attention' ? "No alerts requiring attention."
-                       : notificationTab === 'paid' ? "No invoice payment events."
-                       : "Check back later for client activity."}
-                    </p>
-                  </div>
+                  </h2>
+                  <p className="text-xs text-[#4E5851] mt-1">Stay updated with customer activity and system alerts</p>
                 </div>
-              ) : (
-                filteredNotifications.map(noti => {
-                  const Icon = noti.type === 'invoice_paid' ? DollarSign 
-                             : noti.type === 'booking_created' ? Calendar
-                             : noti.type === 'attention_needed' ? AlertTriangle
-                             : Bell;
-                  const bgClass = noti.type === 'invoice_paid' ? 'bg-[#CCF4E8] text-[#1A7A4A]'
-                                : noti.type === 'booking_created' ? 'bg-[#E6F89C] text-[#0B0F0C]'
-                                : noti.type === 'attention_needed' ? 'bg-[#FDE1D3] text-[#9A3412]'
-                                : 'bg-[#ECEFE8] text-[#4E5851]';
-                  return (
-                    <div 
-                      key={noti.id}
-                      onClick={() => handleNotificationClick(noti)}
-                      className={`px-6 py-4 hover:bg-[#F4F6F1]/70 transition-colors cursor-pointer flex gap-4 ${!noti.is_read ? 'bg-[#F4F6F1]/45' : ''}`}
+                <div className="flex items-center gap-2.5">
+                  {unreadCount > 0 && (
+                    <button 
+                      onClick={handleMarkAllAsRead}
+                      className="text-xs font-semibold text-[#1A7A4A] hover:text-[#0F5533] cursor-pointer hover:underline"
                     >
-                      <div className={`w-9 h-9 rounded-full ${bgClass} flex items-center justify-center shrink-0`}>
-                        <Icon size={16} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-1">
-                          <p className={`text-xs leading-normal ${!noti.is_read ? 'font-bold text-[#0B0F0C]' : 'font-semibold text-[#2C352E]'}`}>
-                            {noti.title}
-                          </p>
-                          {!noti.is_read && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A4A] shrink-0 mt-1" />
-                          )}
-                        </div>
-                        <p className="text-[11px] text-[#4E5851] mt-1 leading-relaxed">
-                          {noti.message}
-                        </p>
-                        <span className="text-[10px] text-[#8A948D] mt-2 block font-medium">
-                          {formatTimeAgo(noti.created_at)}
+                      Mark all read
+                    </button>
+                  )}
+                  <button 
+                    onClick={() => setShowNotifications(false)}
+                    className="w-8 h-8 hover:bg-[#ECEFE8] rounded-full text-[#4E5851] hover:text-[#0B0F0C] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Compartment Tabs: all | unread | attention | paid */}
+              <div className="px-6 py-3 border-b border-[#E4E8DF] bg-[#F4F6F1] flex gap-1.5 overflow-x-auto select-none no-scrollbar shrink-0">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'unread', label: 'Unread', count: unreadCount },
+                  { id: 'attention', label: 'Attention', count: notifications.filter(n => !n.is_read && n.type === 'attention_needed').length },
+                  { id: 'paid', label: 'Invoice Paid', count: notifications.filter(n => !n.is_read && n.type === 'invoice_paid').length }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setNotificationTab(tab.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                      notificationTab === tab.id
+                        ? 'bg-[#0B0F0C] text-white'
+                        : 'text-[#4E5851] hover:text-[#0B0F0C] hover:bg-[#ECEFE8]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      {tab.label}
+                      {tab.count > 0 && (
+                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                          notificationTab === tab.id ? 'bg-[#DBF361] text-[#0B0F0C]' : 'bg-[#CCF4E8] text-[#1A7A4A]'
+                        }`}>
+                          {tab.count}
                         </span>
-                      </div>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Notification Items List */}
+              <div className="flex-1 overflow-y-auto divide-y divide-[#E4E8DF] custom-scrollbar">
+                {filteredNotifications.length === 0 ? (
+                  <div className="py-24 px-6 text-center text-[#4E5851] flex flex-col items-center justify-center space-y-3 select-none">
+                    <div className="w-12 h-12 rounded-full bg-[#ECEFE8] flex items-center justify-center">
+                      <Bell size={20} className="text-[#4E5851]" />
                     </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </>
-      )}
+                    <div>
+                      <p className="text-sm font-semibold text-[#0B0F0C]">No notifications found</p>
+                      <p className="text-xs text-[#4E5851] mt-1">
+                        {notificationTab === 'unread' ? "You have read all notifications."
+                         : notificationTab === 'attention' ? "No alerts requiring attention."
+                         : notificationTab === 'paid' ? "No invoice payment events."
+                         : "Check back later for client activity."}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  filteredNotifications.map((noti, idx) => {
+                    const Icon = noti.type === 'invoice_paid' ? DollarSign 
+                               : noti.type === 'booking_created' ? Calendar
+                               : noti.type === 'attention_needed' ? AlertTriangle
+                               : Bell;
+                    const bgClass = noti.type === 'invoice_paid' ? 'bg-[#CCF4E8] text-[#1A7A4A]'
+                                  : noti.type === 'booking_created' ? 'bg-[#E6F89C] text-[#0B0F0C]'
+                                  : noti.type === 'attention_needed' ? 'bg-[#FDE1D3] text-[#9A3412]'
+                                  : 'bg-[#ECEFE8] text-[#4E5851]';
+                    return (
+                      <motion.div
+                        key={noti.id}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.24), ease: 'easeOut' }}
+                        onClick={() => handleNotificationClick(noti)}
+                        className={`px-6 py-4 hover:bg-[#F4F6F1]/75 transition-colors cursor-pointer flex gap-3.5 ${!noti.is_read ? 'bg-[#F4F6F1]/45' : ''}`}
+                      >
+                        <div className={`w-9 h-9 rounded-full ${bgClass} flex items-center justify-center shrink-0`}>
+                          <Icon size={16} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className={`text-xs leading-normal ${!noti.is_read ? 'font-bold text-[#0B0F0C]' : 'font-semibold text-[#2C352E]'}`}>
+                              {cleanNotificationTitle(noti.title)}
+                            </p>
+                            {!noti.is_read && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A4A] shrink-0 mt-1" />
+                            )}
+                          </div>
+                          <p className="text-[11px] text-[#4E5851] mt-1 leading-relaxed">
+                            {noti.message}
+                          </p>
+                          <span className="text-[10px] text-[#8A948D] mt-1.5 block font-medium">
+                            {formatTimeAgo(noti.created_at)}
+                          </span>
+                        </div>
+                      </motion.div>
+                    );
+                  })
+                )}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {showRiderMigrator && (
         <div className="fixed inset-0 z-50 bg-[#0B0F0C]/60 backdrop-blur-sm flex items-center justify-center p-4">

@@ -835,7 +835,6 @@ const ActionAlerts = ({ user }) => {
   // States to manage local banner dismissals
   const [dismissedPaystack, setDismissedPaystack] = useState(false);
   const [dismissedWhatsApp, setDismissedWhatsApp] = useState(false);
-  const [dismissedRateSheet, setDismissedRateSheet] = useState(false);
   const [dismissedStoreProfile, setDismissedStoreProfile] = useState(false);
   const [dismissedTrial, setDismissedTrial] = useState(false);
 
@@ -869,22 +868,10 @@ const ActionAlerts = ({ user }) => {
     (i.connection_status === 'connected' || !!i.instance_name)
   );
   const hasPaystack = !!user?.account_number;
-  
-  let hasRateSheet = false;
-  if (user?.delivery_rates) {
-    try {
-      const rates = typeof user.delivery_rates === 'object' ? user.delivery_rates : JSON.parse(user.delivery_rates);
-      hasRateSheet = rates && Object.keys(rates).length > 0;
-    } catch (e) {
-      hasRateSheet = false;
-    }
-  }
-
   const hasStoreProfile = !!user?.address && !!user?.store_google_maps_link && !!user?.general_enquiry_phone;
 
   const showPaystack = !hasPaystack && !dismissedPaystack;
   const showWhatsApp = !hasWhatsApp && !dismissedWhatsApp;
-  const showRateSheet = !hasRateSheet && !dismissedRateSheet;
   const showStoreProfile = !hasStoreProfile && !dismissedStoreProfile;
   const daysRemaining = user?.trial_days_remaining ?? 0;
   const showTrial = user?.subscription_status === 'trialing' && daysRemaining > 0 && !dismissedTrial;
@@ -898,26 +885,22 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'trial',
       element: (
-        <div className="relative bg-[#E6F89C] border border-[#D4E68A] rounded-2xl p-3 px-3.5 flex items-center justify-between gap-3 shadow-none w-full h-full transition-all duration-300">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-6 h-6 rounded-full bg-[#0B0F0C] text-[#DBF361] flex items-center justify-center shrink-0">
-              <PiClock size={13} />
+        <div className="bg-[#E6F89C] border border-[#D4E68A] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-5 h-5 rounded-full bg-[#0B0F0C] text-[#DBF361] flex items-center justify-center shrink-0">
+              <PiClock size={11} />
             </div>
-            <div className="flex flex-col gap-0.5 min-w-0 text-xs">
-              <span className="font-mono-labels font-semibold text-[#0B0F0C] tracking-wide shrink-0 text-[10px]">
-                {daysRemaining} {daysRemaining === 1 ? 'DAY' : 'DAYS'} LEFT IN TRIAL
-              </span>
-              <span className="text-[#2C352E] text-[11px] leading-relaxed font-medium">
-                Upgrade to premium now to keep your WhatsApp agent and automated features live.
-              </span>
-            </div>
+            <p className="text-[11px] text-[#0B0F0C] truncate">
+              <span className="font-semibold">{daysRemaining}d left in trial</span>
+              <span className="text-[#2C352E] hidden sm:inline"> · Upgrade to keep Kasi live</span>
+            </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=billing')}
-              className="px-3 py-1.5 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
-              Upgrade Now
+              Upgrade
             </button>
             <button
               onClick={() => setDismissedTrial(true)}
@@ -938,22 +921,22 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'paystack',
       element: (
-        <div className="relative bg-[#ECEFE8] border border-[#DCE2D6] rounded-2xl p-3 px-3.5 flex items-center justify-between gap-3 shadow-none w-full h-full transition-all duration-300">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-6 h-6 rounded-full bg-white text-[#0B0F0C] border border-[#DCE2D6] flex items-center justify-center shrink-0">
-              <PiCurrencyDollar size={13} />
+        <div className="bg-[#ECEFE8] border border-[#DCE2D6] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-5 h-5 rounded-full bg-white text-[#0B0F0C] border border-[#DCE2D6] flex items-center justify-center shrink-0">
+              <PiCurrencyDollar size={11} />
             </div>
-            <div className="flex flex-col gap-0.5 min-w-0 text-xs">
-              <span className="font-mono-labels font-semibold text-[#0B0F0C] tracking-wide shrink-0 text-[10px]">PAYMENTS NOT CONNECTED</span>
-              <span className="text-[#4E5851] text-[11px] leading-relaxed font-medium">Link your Paystack account to receive payments from customers.</span>
-            </div>
+            <p className="text-[11px] text-[#0B0F0C] truncate">
+              <span className="font-semibold">Payments not linked</span>
+              <span className="text-[#4E5851] hidden sm:inline"> · Connect Paystack to get paid</span>
+            </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=payment')}
-              className="px-3 py-1.5 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
-              Link Account
+              Link
             </button>
             <button
               onClick={() => setDismissedPaystack(true)}
@@ -974,61 +957,25 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'whatsapp',
       element: (
-        <div className="relative bg-[#CCF4E8] border border-[#B2E8D8] rounded-2xl p-3 px-3.5 flex items-center justify-between gap-3 shadow-none w-full h-full transition-all duration-300">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-6 h-6 rounded-full bg-[#1A7A4A] text-white flex items-center justify-center shrink-0">
-              <PiChatCircleDots size={13} />
+        <div className="bg-[#CCF4E8] border border-[#B2E8D8] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-5 h-5 rounded-full bg-[#1A7A4A] text-white flex items-center justify-center shrink-0">
+              <PiChatCircleDots size={11} />
             </div>
-            <div className="flex flex-col gap-0.5 min-w-0 text-xs">
-              <span className="font-mono-labels font-semibold text-[#0B0F0C] tracking-wide shrink-0 text-[10px]">WHATSAPP NOT CONNECTED</span>
-              <span className="text-[#2C352E] text-[11px] leading-relaxed font-medium">Connect your WhatsApp so Kasi can start chatting with customers.</span>
-            </div>
+            <p className="text-[11px] text-[#0B0F0C] truncate">
+              <span className="font-semibold">WhatsApp not connected</span>
+              <span className="text-[#2C352E] hidden sm:inline"> · Connect to start chatting</span>
+            </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=integrations')}
-              className="px-3 py-1.5 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
-              Connect Now
+              Connect
             </button>
             <button
               onClick={() => setDismissedWhatsApp(true)}
-              className="text-[#4E5851] hover:text-[#0B0F0C] p-0.5 rounded transition-colors cursor-pointer shrink-0"
-              title="Dismiss"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      )
-    });
-  }
-
-  if (showRateSheet) {
-    alertItems.push({
-      id: 'ratesheet',
-      element: (
-        <div className="relative bg-[#FDE1D3] border border-[#F6C8B0] rounded-2xl p-3 px-3.5 flex items-center justify-between gap-3 shadow-none w-full h-full transition-all duration-300">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-6 h-6 rounded-full bg-[#0B0F0C] text-[#FDE1D3] flex items-center justify-center shrink-0">
-              <PiTruck size={13} />
-            </div>
-            <div className="flex flex-col gap-0.5 min-w-0 text-xs">
-              <span className="font-mono-labels font-semibold text-[#0B0F0C] tracking-wide shrink-0 text-[10px]">RATE SHEET NOT ADDED</span>
-              <span className="text-[#2C352E] text-[11px] leading-relaxed font-medium">Set up your delivery rate sheet so Kasi can quote delivery fees dynamically to customers.</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => navigate('/settings?tab=logistics')}
-              className="px-3 py-1.5 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
-            >
-              Add Rate Sheet
-            </button>
-            <button
-              onClick={() => setDismissedRateSheet(true)}
               className="text-[#4E5851] hover:text-[#0B0F0C] p-0.5 rounded transition-colors cursor-pointer shrink-0"
               title="Dismiss"
             >
@@ -1046,22 +993,22 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'storeprofile',
       element: (
-        <div className="relative bg-white border border-[#E4E8DF] rounded-2xl p-3 px-3.5 flex items-center justify-between gap-3 shadow-none w-full h-full transition-all duration-300">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-6 h-6 rounded-full bg-[#ECEFE8] text-[#1A7A4A] flex items-center justify-center shrink-0">
-              <PiMapPin size={13} />
+        <div className="bg-white border border-[#E4E8DF] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-5 h-5 rounded-full bg-[#ECEFE8] text-[#1A7A4A] flex items-center justify-center shrink-0">
+              <PiMapPin size={11} />
             </div>
-            <div className="flex flex-col gap-0.5 min-w-0 text-xs">
-              <span className="font-mono-labels font-semibold text-[#0B0F0C] tracking-wide shrink-0 text-[10px]">PICKUP PROFILE INCOMPLETE</span>
-              <span className="text-[#4E5851] text-[11px] leading-relaxed font-medium">Complete your store's address, Google Maps link, and enquiry line to support pickups.</span>
-            </div>
+            <p className="text-[11px] text-[#0B0F0C] truncate">
+              <span className="font-semibold">Pickup profile incomplete</span>
+              <span className="text-[#4E5851] hidden sm:inline"> · Add address, map link &amp; phone</span>
+            </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=general')}
-              className="px-3 py-1.5 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
-              Complete Profile
+              Complete
             </button>
             <button
               onClick={() => setDismissedStoreProfile(true)}
@@ -1099,16 +1046,16 @@ const ActionAlerts = ({ user }) => {
   if (alertItems.length === 0) return null;
 
   return (
-    <div className="w-full mb-4 animate-in fade-in slide-in-from-top-4 duration-500">
+    <div className="w-full mb-3 animate-in fade-in slide-in-from-top-4 duration-500">
       <div 
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex flex-nowrap md:flex-wrap gap-3 overflow-x-auto md:overflow-x-visible snap-x snap-mandatory no-scrollbar w-full py-1 -my-1"
+        className="flex flex-nowrap md:flex-wrap gap-2.5 overflow-x-auto md:overflow-x-visible snap-x snap-mandatory no-scrollbar w-full"
       >
-        {alertItems.map((item, idx) => (
+        {alertItems.map((item) => (
           <div 
             key={item.id} 
-            className="snap-start shrink-0 w-full md:w-auto md:flex-1 md:min-w-[280px] md:max-w-[400px]"
+            className="snap-start shrink-0 w-full md:w-auto md:flex-1 md:min-w-[260px] md:max-w-[440px]"
           >
             {item.element}
           </div>

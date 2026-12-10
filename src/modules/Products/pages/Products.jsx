@@ -1036,7 +1036,7 @@ const Products = () => {
                             />
                             <div>
                               <span className="text-sm font-semibold text-gray-700 block">Enable Delivery for this Product</span>
-                              <span className="text-xs text-gray-400">Allow Kasi to quote delivery for this item using your rate sheet</span>
+                              <span className="text-xs text-gray-400">Allow Kasi to quote automated delivery fees for this item</span>
                             </div>
                           </label>
                         </div>
