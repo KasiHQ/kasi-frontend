@@ -39,7 +39,7 @@ export function Hero() {
   const isPaused = isTabHidden || isHeroOffscreen;
 
   // WhatsApp click-to-chat link
-  const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_DEMO_NUMBER || "2348000000000";
+  const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_DEMO_NUMBER || "2349115761904";
   const waDemoLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     "Hi Kasi, I'd like to try the live demo."
   )}`;

@@ -1,22 +1,21 @@
 import React, { useState, useEffect, Suspense, lazy } from "react";
 
-// Above-the-fold Hero & Nav (Eager for instant LCP & FCP)
+// Eagerly loaded sections so the entire homepage renders at once with no chunk waterfall
 import { NewNav } from "../components/home/NewNav";
 import { NewHero } from "../components/home/NewHero";
+import PositioningBand from "../components/home/PositioningBand";
+import PillarsSection from "../components/home/PillarsSection";
+import HowItWorksTeaser from "../components/home/HowItWorksTeaser";
+import ActivityStatsSection from "../components/home/ActivityStatsSection";
+import LiveProductProof from "../components/home/LiveProductProof";
+import DemoVideoSection from "../components/home/DemoVideoSection";
+import HumanBand from "../components/home/HumanBand";
+import AudienceScroller from "../components/home/AudienceScroller";
+import BloopFaqSection from "../components/home/BloopFaqSection";
+import MarketTeaser from "../components/home/MarketTeaser";
+import FinalCtaSection from "../components/home/FinalCtaSection";
+import GlobalFooter from "../../../components/common/GlobalFooter";
 
-// Below-the-fold sections code-split so initial homepage bundle stays lean
-const PositioningBand = lazy(() => import("../components/home/PositioningBand"));
-const PillarsSection = lazy(() => import("../components/home/PillarsSection"));
-const HowItWorksTeaser = lazy(() => import("../components/home/HowItWorksTeaser"));
-const ActivityStatsSection = lazy(() => import("../components/home/ActivityStatsSection"));
-const LiveProductProof = lazy(() => import("../components/home/LiveProductProof"));
-const DemoVideoSection = lazy(() => import("../components/home/DemoVideoSection"));
-const HumanBand = lazy(() => import("../components/home/HumanBand"));
-const AudienceScroller = lazy(() => import("../components/home/AudienceScroller"));
-const BloopFaqSection = lazy(() => import("../components/home/BloopFaqSection"));
-const MarketTeaser = lazy(() => import("../components/home/MarketTeaser"));
-const FinalCtaSection = lazy(() => import("../components/home/FinalCtaSection"));
-const GlobalFooter = lazy(() => import("../../../components/common/GlobalFooter"));
 const WaitlistModal = lazy(() =>
   import("../components/WaitlistModal").then((m) => ({ default: m.WaitlistModal }))
 );
@@ -37,20 +36,18 @@ const LandingPage = () => {
       <NewHero />
 
       {/* Below-the-fold sections */}
-      <Suspense fallback={<div className="min-h-[400px]" />}>
-        <PositioningBand />
-        <PillarsSection />
-        <HowItWorksTeaser />
-        <ActivityStatsSection />
-        <LiveProductProof />
-        <DemoVideoSection />
-        <HumanBand />
-        <AudienceScroller />
-        <BloopFaqSection />
-        <MarketTeaser />
-        <FinalCtaSection />
-        <GlobalFooter />
-      </Suspense>
+      <PositioningBand />
+      <PillarsSection />
+      <HowItWorksTeaser />
+      <ActivityStatsSection />
+      <LiveProductProof />
+      <DemoVideoSection />
+      <HumanBand />
+      <AudienceScroller />
+      <BloopFaqSection />
+      <MarketTeaser />
+      <FinalCtaSection />
+      <GlobalFooter />
 
       {isWaitlistOpen && (
         <Suspense fallback={null}>

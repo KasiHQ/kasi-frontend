@@ -15,7 +15,7 @@ export function TryPage() {
     document.title = route.metaTitle;
   }, [route.metaTitle]);
 
-  const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2348000000000";
+  const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2349115761904";
   const waDemoLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     "Hi! Is the Ankara two-piece in size 14 still available?"
   )}`;

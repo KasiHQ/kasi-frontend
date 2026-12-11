@@ -7,7 +7,7 @@ import { PlushSpotAvatar } from "../PlushSpotAvatar";
 export function GlobalFooter() {
   const [copied, setCopied] = useState(false);
 
-  const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2348000000000";
+  const waNumber = import.meta.env.VITE_DEMO_WHATSAPP || "2349115761904";
   const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     "Hi Kasi, I'd like to chat with the live demo."
   )}`;
