@@ -59,28 +59,26 @@ const getInitials = (name) => {
   return name.slice(0, 2).toUpperCase();
 };
 
-// Clean Product Semantic Status Colors
+// Clean Product & Booking Semantic Status Colors
 const statusConfig = {
-  'In Progress': { bg: 'bg-[#EFF8FF]', text: 'text-[#175CD3]', label: 'In Progress' },
-  'Paid': { bg: 'bg-[#ECFDF3]', text: 'text-[#027A48]', label: 'Paid' },
-  'Requires Attention': { bg: 'bg-[#FFFAEB]', text: 'text-[#B54708]', label: 'Needs Attention' },
-  'Delivered': { bg: 'bg-[#ECFDF3]', text: 'text-[#027A48]', label: 'Delivered' },
-  'In Transit': { bg: 'bg-[#F0F9FF]', text: 'text-[#026AA2]', label: 'In Transit' },
+  'In Progress': { bg: 'bg-[#EFF8FF]', text: 'text-[#175CD3]', dot: 'bg-[#2E90FA]', label: 'In Progress' },
+  'Paid': { bg: 'bg-[#ECFDF3]', text: 'text-[#027A48]', dot: 'bg-[#12B76A]', label: 'Paid' },
+  'Confirmed': { bg: 'bg-[#ECFDF3]', text: 'text-[#027A48]', dot: 'bg-[#12B76A]', label: 'Confirmed' },
+  'Completed': { bg: 'bg-[#F0F9FF]', text: 'text-[#026AA2]', dot: 'bg-[#0284C7]', label: 'Completed' },
+  'Pending': { bg: 'bg-[#FFFAEB]', text: 'text-[#B54708]', dot: 'bg-[#F79009]', label: 'Pending' },
+  'Cancelled': { bg: 'bg-[#FEF3F2]', text: 'text-[#B42318]', dot: 'bg-[#F04438]', label: 'Cancelled' },
+  'Requires Attention': { bg: 'bg-[#FFFAEB]', text: 'text-[#B54708]', dot: 'bg-[#F79009]', label: 'Needs Attention' },
+  'Delivered': { bg: 'bg-[#ECFDF3]', text: 'text-[#027A48]', dot: 'bg-[#12B76A]', label: 'Delivered' },
+  'In Transit': { bg: 'bg-[#F0F9FF]', text: 'text-[#026AA2]', dot: 'bg-[#0284C7]', label: 'In Transit' },
 };
 
 // Custom Status Badge with Semantic Dot
 const StatusBadge = ({ status }) => {
-  const config = statusConfig[status] || { bg: 'bg-[#EFF8FF]', text: 'text-[#175CD3]', label: status };
-  const dotColor = {
-    'bg-[#EFF8FF]': 'bg-[#2E90FA]',
-    'bg-[#ECFDF3]': 'bg-[#12B76A]',
-    'bg-[#FFFAEB]': 'bg-[#F79009]',
-    'bg-[#F0F9FF]': 'bg-[#0284C7]'
-  }[config.bg] || 'bg-[#2E90FA]';
+  const config = statusConfig[status] || { bg: 'bg-[#EFF8FF]', text: 'text-[#175CD3]', dot: 'bg-[#2E90FA]', label: status };
 
   return (
     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${dotColor} mr-1.5`} />
+      <span className={`w-1.5 h-1.5 rounded-full ${config.dot || 'bg-[#2E90FA]'} mr-1.5`} />
       {config.label || status}
     </span>
   );
@@ -263,19 +261,25 @@ const Dashboard = () => {
 const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNaira, invoices, services }) => {
   const navigate = useNavigate();
   const [revenuePeriod, setRevenuePeriod] = useState('Week');
-  const today = new Date().toISOString().split('T')[0];
-  
-  const confirmedSessions = bookings.filter(b => b.status === 'Confirmed');
-  const todaysBookings = bookings.filter(b => b.booking_date === today);
-  const uniqueCustomers = new Set(conversations.map(c => c.customer_phone || c.customer_name)).size;
+  const today = React.useMemo(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }, []);
+
+  const confirmedSessions = bookings.filter(b => b.status === 'Confirmed' || b.status === 'Completed');
+  const pendingBookings = bookings.filter(b => b.status === 'Pending');
+  const todaysBookings = bookings.filter(b => b.booking_date === today && b.status !== 'Cancelled');
+  const uniqueCustomers = new Set([
+    ...conversations.map(c => c.customer_phone || c.customer_name).filter(Boolean),
+    ...bookings.map(b => b.customer?.phone || b.customer?.name).filter(Boolean),
+  ]).size;
   const paidInvoices = invoices.filter(i => i.status === 'Paid');
-  const totalRevenue = paidInvoices.reduce((s, i) => s + (i.total_amount || 0), 0);
 
   // Calculate real week-over-week revenue
   const thisWeekRevenue = React.useMemo(() => {
     const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1))); 
-    startOfWeek.setHours(0,0,0,0);
+    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)));
+    startOfWeek.setHours(0, 0, 0, 0);
     return paidInvoices
       .filter(inv => new Date(inv.date_issued) >= startOfWeek)
       .reduce((s, inv) => s + (inv.total_amount || 0), 0);
@@ -283,8 +287,8 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
 
   const lastWeekRevenue = React.useMemo(() => {
     const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1))); 
-    startOfWeek.setHours(0,0,0,0);
+    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)));
+    startOfWeek.setHours(0, 0, 0, 0);
     const startOfLastWeek = new Date(startOfWeek);
     startOfLastWeek.setDate(startOfLastWeek.getDate() - 7);
     return paidInvoices
@@ -297,18 +301,17 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
 
   const trendText = React.useMemo(() => {
     const diff = thisWeekRevenue - lastWeekRevenue;
-    return diff >= 0 
+    return diff >= 0
       ? `+₦${diff.toLocaleString()} vs last week`
       : `-₦${Math.abs(diff).toLocaleString()} vs last week`;
   }, [thisWeekRevenue, lastWeekRevenue]);
 
   const topServices = React.useMemo(() => {
     if (!services || services.length === 0) return [];
-    
-    // Count real appointments booked from bookings state
+
     const serviceBookingsMap = {};
     bookings.forEach(b => {
-      if (b.status === 'Confirmed' || b.status === 'Paid') {
+      if (b.status === 'Confirmed' || b.status === 'Completed' || b.status === 'Paid') {
         const sName = b.service?.name;
         if (sName) {
           serviceBookingsMap[sName] = (serviceBookingsMap[sName] || 0) + 1;
@@ -317,81 +320,70 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
     });
 
     return services.map(s => {
-      const unitsSold = serviceBookingsMap[s.name] || 0; 
-      const margin = s.cost_price && s.price ? 
-        Math.round(((s.price - s.cost_price) / s.price) * 100) : 
-        100;
-        
+      const unitsSold = serviceBookingsMap[s.name] || 0;
+      const margin = s.cost_price && s.price
+        ? Math.round(((s.price - s.cost_price) / s.price) * 100)
+        : 100;
+
       return { ...s, unitsSold, margin };
     }).sort((a, b) => b.unitsSold - a.unitsSold).slice(0, 4);
   }, [services, bookings]);
 
   const stats = [
-    { 
-      label: 'REVENUE THIS WEEK', 
-      value: formatNaira(thisWeekRevenue), 
-      icon: PiTrendUp, 
-      color: 'text-amber-600 dark:text-amber-400', 
-      bg: 'bg-amber-50 dark:bg-amber-950/40',
-      trend: trendText
+    {
+      label: 'REVENUE THIS WEEK',
+      value: formatNaira(thisWeekRevenue),
+      icon: PiTrendUp,
+      bg: 'bg-[#E6F89C] dark:bg-emerald-950/40',
+      color: 'text-[#0B0F0C] dark:text-[#DBF361]',
+      trend: trendText,
     },
-    { 
-      label: 'CONFIRMED SESSIONS', 
-      value: confirmedSessions.length.toString(), 
-      icon: PiCheckCircle, 
-      color: 'text-emerald-600 dark:text-emerald-400', 
-      bg: 'bg-emerald-50 dark:bg-emerald-950/40',
-      sub: 'Total booked classes'
+    {
+      label: 'CONFIRMED BOOKINGS',
+      value: confirmedSessions.length.toString(),
+      icon: PiCheckCircle,
+      bg: 'bg-[#CCF4E8] dark:bg-emerald-950/40',
+      color: 'text-[#1A7A4A] dark:text-emerald-400',
+      sub: pendingBookings.length > 0 ? `${pendingBookings.length} awaiting confirmation` : 'Confirmed & completed',
     },
-    { 
-      label: "TODAY'S APPOINTMENTS", 
-      value: todaysBookings.length.toString(), 
-      icon: PiCalendarCheck, 
-      color: 'text-purple-600 dark:text-purple-400', 
-      bg: 'bg-purple-50 dark:bg-purple-950/40',
-      sub: `${todaysBookings.length} sessions active`
+    {
+      label: "TODAY'S SCHEDULE",
+      value: todaysBookings.length.toString(),
+      icon: PiCalendarCheck,
+      bg: 'bg-[#ECEFE8] dark:bg-gray-700/60',
+      color: 'text-[#0B0F0C] dark:text-emerald-400',
+      sub: `${todaysBookings.length} appointment${todaysBookings.length === 1 ? '' : 's'} today`,
     },
-    { 
-      label: 'TOTAL CLIENTS', 
-      value: uniqueCustomers.toString(), 
-      icon: PiUsers, 
-      color: 'text-blue-600 dark:text-blue-400', 
-      bg: 'bg-blue-50 dark:bg-blue-950/40',
-      sub: 'WhatsApp + Instagram'
+    {
+      label: 'CLIENTS REACHED',
+      value: uniqueCustomers.toString(),
+      icon: PiUsers,
+      bg: 'bg-[#FDE1D3] dark:bg-amber-950/40',
+      color: 'text-[#0B0F0C] dark:text-amber-300',
+      sub: `${services.filter(s => s.is_active !== false).length} active services`,
     },
   ];
 
-  const platformSplit = React.useMemo(() => {
-    if (analytics?.platform_split && analytics.platform_split.length > 0) {
-      return analytics.platform_split.map(p => {
-        const color = p.name.toLowerCase() === 'whatsapp' ? '#1A7A4A' : '#F97316';
-        return { name: p.name, value: p.value, color };
-      });
-    }
-    return [
-      { name: 'WhatsApp', value: 75, color: '#1A7A4A' },
-      { name: 'Instagram', value: 25, color: '#F97316' }
-    ];
-  }, [analytics]);
+  const liveConversations = conversations.slice(0, 5);
 
   return (
     <div className="space-y-5">
-      {/* Stat Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+      {/* Stat Cards Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
         {stats.map((stat, i) => (
-          <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 md:p-5 border border-gray-200/80 dark:border-gray-700/60 flex flex-col justify-between shadow-xs hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
+          <div key={i} className="bg-white dark:bg-gray-800 rounded-3xl p-5 border border-[#E4E8DF] dark:border-gray-700/60 flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)] hover:border-[#CFD6C8] dark:hover:border-gray-600 transition-colors">
             <div className="flex items-start justify-between">
-              <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider line-clamp-1">{stat.label}</p>
-              <div className={`w-8 h-8 rounded-lg ${stat.bg} ${stat.color} flex items-center justify-center shrink-0 ml-2`}>
+              <p className="font-mono-labels text-[10px] font-medium text-[#4E5851] dark:text-gray-400 uppercase tracking-[0.06em] line-clamp-1">{stat.label}</p>
+              <div className={`w-9 h-9 rounded-full ${stat.bg} ${stat.color} flex items-center justify-center shrink-0 ml-2`}>
                 <stat.icon className="w-4 h-4" />
               </div>
             </div>
-            <div className="mt-2.5">
-              <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight leading-tight">{stat.value}</p>
+            <div className="mt-3">
+              <p className="font-display text-2xl sm:text-[26px] font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.03em] tabular-nums leading-tight">{stat.value}</p>
               {stat.trend ? (
-                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">{stat.trend}</p>
+                <p className="text-xs text-[#1A7A4A] dark:text-emerald-400 font-medium mt-1.5">{stat.trend}</p>
               ) : (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{stat.sub || ''}</p>
+                <p className="text-xs font-medium mt-1.5 text-[#4E5851] dark:text-gray-400">{stat.sub || ''}</p>
               )}
             </div>
           </div>
@@ -399,27 +391,26 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
       </div>
 
       {/* Quick Actions Grid */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 md:p-5 border border-gray-200/80 dark:border-gray-700/60 shadow-xs">
-        <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3.5">Quick actions</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+      <div className="bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <h3 className="font-mono-labels text-[10px] font-medium text-[#4E5851] dark:text-gray-400 uppercase tracking-[0.08em] mb-4">Quick actions</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {[
+            { label: 'Bookings', icon: PiCalendarCheck, path: '/bookings' },
+            { label: 'Manage Services', icon: PiBriefcase, path: '/services' },
             { label: 'Link WhatsApp', icon: PiChatCircleDots, path: '/settings?tab=integrations' },
             { label: 'Setup Payouts', icon: NairaIcon, path: '/settings?tab=payment' },
             { label: 'Send Broadcast', icon: PiMegaphone, path: '/customers' },
             { label: 'Live Takeover', icon: PiUserSwitch, path: '/chats' },
-            { label: 'Manage Services', icon: PiBriefcase, path: '/services' },
-            { label: 'Client Directory', icon: PiUsers, path: '/customers' },
-            { label: 'Store Settings', icon: PiGearSix, path: '/settings?tab=general' },
           ].map((act, idx) => (
-            <button 
-              key={idx} 
+            <button
+              key={idx}
               onClick={() => navigate(act.path)}
-              className="flex flex-col items-center justify-center p-3 rounded-lg border border-gray-100 dark:border-gray-700/50 bg-gray-50/60 dark:bg-gray-800/40 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/20 hover:border-emerald-200 dark:hover:border-emerald-800/60 transition-all duration-150 group cursor-pointer text-center"
+              className="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50 bg-[#F4F6F1] dark:bg-gray-800/40 hover:bg-[#E6F89C]/55 dark:hover:bg-emerald-950/20 hover:border-[#CFD6C8] dark:hover:border-emerald-800/60 transition-all duration-150 group cursor-pointer text-center"
             >
-              <div className="w-8 h-8 rounded-md bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 shadow-2xs flex items-center justify-center text-gray-600 dark:text-gray-300 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 group-hover:border-emerald-300 transition-colors mb-1.5">
+              <div className="w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-[#E4E8DF] dark:border-gray-700 flex items-center justify-center text-[#0B0F0C] dark:text-gray-300 group-hover:bg-[#0B0F0C] group-hover:text-[#DBF361] group-hover:border-[#0B0F0C] transition-colors mb-2">
                 <act.icon className="w-4 h-4" />
               </div>
-              <span className="text-xs font-medium text-gray-700 dark:text-gray-300 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 line-clamp-1">
+              <span className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 group-hover:text-[#0B0F0C] dark:group-hover:text-emerald-300 line-clamp-1">
                 {act.label}
               </span>
             </button>
@@ -428,129 +419,183 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200/80 dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-xs">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                  {revenuePeriod === 'Week' ? 'Revenue this week' : revenuePeriod === 'Month' ? 'Revenue this month' : 'All-time Revenue'}
-                </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  {revenuePeriod === 'Week' ? 'Booking income by day' : revenuePeriod === 'Month' ? 'Booking income by week' : 'Monthly booking trend'}
-                </p>
-              </div>
-              <select 
-                value={revenuePeriod}
-                onChange={(e) => setRevenuePeriod(e.target.value)}
-                className="text-xs font-medium text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-2.5 py-1 outline-none cursor-pointer hover:border-gray-300"
-              >
-                <option value="Week">Week</option>
-                <option value="Month">Month</option>
-                <option value="All time">All time</option>
-              </select>
-           </div>
-           <div className="h-[240px] w-full mt-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={getRevenueChartData(paidInvoices, revenuePeriod)} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="serviceRev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="rgba(249, 115, 22, 0.12)" />
-                      <stop offset="95%" stopColor="rgba(249, 115, 22, 0.01)" />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F2F4F7" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#98A2B3', fontSize: 12 }} dy={8} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#98A2B3', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v/1000).toFixed(0) + 'k' : v}`} />
-                  <Tooltip content={<CustomChartTooltip />} cursor={{ stroke: '#F2F4F7', strokeWidth: 1 }} />
-                  <Area type="monotone" dataKey="value" stroke="#F97316" strokeWidth={2} fill="url(#serviceRev)" dot={false} activeDot={{ r: 5, fill: '#F97316', stroke: '#fff', strokeWidth: 2 }} />
-                </AreaChart>
-              </ResponsiveContainer>
-           </div>
-        </div>
-
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200/80 dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-xs">
-           <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-5">Platform Split</h3>
-              <div className="space-y-5">
-                 {platformSplit.map((p) => (
-                   <div key={p.name} className="space-y-1.5">
-                      <div className="flex justify-between text-xs font-medium">
-                         <span className="text-gray-500 dark:text-gray-400">{p.name}</span>
-                         <span className="font-semibold text-gray-900 dark:text-white">{p.value}%</span>
-                      </div>
-                      <div className="h-2 w-full bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
-                         <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${p.value}%`, backgroundColor: p.color }} />
-                      </div>
-                   </div>
-                 ))}
-              </div>
-           </div>
-           <div className="pt-3 border-t border-gray-100 dark:border-gray-700/60">
-              <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                 Most of your traffic is coming from WhatsApp. Try running Instagram ads to boost your reach there.
+        {/* Revenue Chart Card */}
+        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">
+                {revenuePeriod === 'Week' ? 'Booking revenue this week' : revenuePeriod === 'Month' ? 'Booking revenue this month' : 'All-time Booking Revenue'}
+              </h3>
+              <p className="text-xs text-[#4E5851] dark:text-gray-400 mt-0.5">
+                {revenuePeriod === 'Week' ? 'Paid deposits & bookings by day' : revenuePeriod === 'Month' ? 'Paid totals by week' : 'Monthly booking revenue trend'}
               </p>
-           </div>
+            </div>
+            <select
+              value={revenuePeriod}
+              onChange={(e) => setRevenuePeriod(e.target.value)}
+              className="text-xs font-semibold text-[#0B0F0C] dark:text-gray-300 bg-[#ECEFE8] dark:bg-gray-800 border border-[#DCE2D6] dark:border-gray-700 rounded-full px-3.5 py-1.5 outline-none cursor-pointer hover:border-[#CFD6C8]"
+            >
+              <option value="Week">Week</option>
+              <option value="Month">Month</option>
+              <option value="All time">All time</option>
+            </select>
+          </div>
+          <div className="h-[240px] w-full mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={getRevenueChartData(paidInvoices, revenuePeriod)} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="serviceRevenueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="rgba(26, 122, 74, 0.18)" />
+                    <stop offset="95%" stopColor="rgba(26, 122, 74, 0.01)" />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8DF" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} dy={8} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v}`} />
+                <Tooltip content={<CustomChartTooltip />} cursor={{ stroke: '#CFD6C8', strokeWidth: 1 }} />
+                <Area type="monotone" dataKey="value" stroke="#1A7A4A" strokeWidth={2.2} fill="url(#serviceRevenueGrad)" dot={false} activeDot={{ r: 5, fill: '#0B0F0C', stroke: '#DBF361', strokeWidth: 2 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Live Client Conversations */}
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+          <div className="flex items-center justify-between mb-3 border-b border-[#E4E8DF] dark:border-gray-700/60 pb-3 shrink-0">
+            <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">Client inquiries</h3>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/30 dark:text-emerald-300 border border-[#B2E8D8]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A4A] animate-pulse" />
+              Live
+            </span>
+          </div>
+
+          <div className="flex-1 space-y-1 overflow-y-auto pr-1">
+            {liveConversations.length === 0 ? (
+              <p className="text-xs text-[#4E5851] dark:text-gray-400 text-center py-12">No client inquiries yet</p>
+            ) : (
+              liveConversations.map((conv) => {
+                const avatarTheme = getAvatarTheme(conv.customer_name);
+                return (
+                  <div
+                    key={conv.id}
+                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[#F4F6F1] dark:hover:bg-gray-700/40 rounded-2xl cursor-pointer group transition-colors border-b border-[#E4E8DF]/70 dark:border-gray-800 last:border-0"
+                    onClick={() => navigate('/chats')}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-8 h-8 rounded-full ${avatarTheme.bg} ${avatarTheme.text} flex items-center justify-center font-bold text-xs shrink-0 select-none`}>
+                        {getInitials(conv.customer_name)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#0B0F0C] dark:text-white text-xs sm:text-sm truncate">{conv.customer_name || conv.customer_phone || 'Client'}</p>
+                        <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">{conv.ai_summary || conv.customer_phone || ''}</p>
+                      </div>
+                    </div>
+                    <div className="shrink-0 ml-2">
+                      <StatusBadge status={conv.status} />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <Link to="/chats" className="text-xs font-semibold text-[#0B0F0C] dark:text-emerald-400 hover:text-[#1A7A4A] dark:hover:text-emerald-300 flex items-center justify-center gap-1 pt-3 border-t border-[#E4E8DF] dark:border-gray-700/60 mt-2 shrink-0 select-none transition-colors">
+            View all chats <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200/80 dark:border-gray-700/60 shadow-xs">
-         <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-               Today's Schedule
-               <span className="px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 text-[10px] font-bold tracking-wider uppercase border border-orange-200/60">
-                  {todaysBookings.length} APPOINTMENTS
-               </span>
-            </h3>
-            <Link to="/services/bookings" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">View Full Schedule</Link>
-         </div>
-         
-         {todaysBookings.length === 0 ? (
-           <div className="py-10 text-center">
-              <p className="text-xs text-gray-500 dark:text-gray-400">No appointments scheduled for today yet.</p>
-           </div>
-         ) : (
-           <div className="space-y-2">
-              {todaysBookings.sort((a,b) => a.booking_time.localeCompare(b.booking_time)).map((booking) => (
-                <div key={booking.id} className="flex items-center gap-3.5 p-3 rounded-lg border border-gray-100 dark:border-gray-700/60 hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors group">
-                   <div className="w-14 text-center shrink-0">
-                      <p className="text-xs font-bold text-gray-900 dark:text-white">{booking.booking_time}</p>
-                      <p className="text-[10px] text-gray-400 font-medium uppercase tracking-tight">{booking.duration} MIN</p>
-                   </div>
-                   <div className="w-px h-7 bg-gray-200 dark:bg-gray-700 shrink-0" />
-                   <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm truncate">{booking.service?.name || 'Service Session'}</h4>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{booking.customer?.name || 'Client'}</p>
-                   </div>
-                   <div className="shrink-0 flex items-center gap-2">
-                      <StatusBadge status={booking.status} />
-                      <button onClick={() => navigate('/services/bookings')} className="p-1.5 text-gray-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
-                         <PiArrowRight size={15} />
-                      </button>
-                   </div>
-                </div>
-              ))}
-           </div>
-         )}
-      </div>
+      {/* Today's Appointments Card */}
+      <div className="bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2.5">
+            <h3 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em]">Today&apos;s schedule</h3>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#E6F89C] text-[#0B0F0C] text-[10px] font-bold tracking-wider uppercase border border-[#D4E68A]">
+              {todaysBookings.length} APPOINTMENT{todaysBookings.length === 1 ? '' : 'S'}
+            </span>
+          </div>
+          <Link to="/bookings" className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 hover:underline">
+            Open Bookings →
+          </Link>
+        </div>
 
-      <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-        <h2 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em] mb-4">Top services by bookings</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {topServices.map(ts => (
-            <div key={ts.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
-              <h3 className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 truncate mb-2.5">{ts.name}</h3>
-              <div className="flex justify-between items-end">
-                <div>
-                  <div className="font-display text-2xl font-semibold text-[#0B0F0C] dark:text-white tabular-nums leading-none mb-1">{ts.unitsSold}</div>
-                  <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">bookings</div>
+        {todaysBookings.length === 0 ? (
+          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50">
+            <p className="text-xs font-medium text-[#4E5851] dark:text-gray-400">No appointments scheduled for today yet.</p>
+            <button
+              onClick={() => navigate('/bookings')}
+              className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0B0F0C] text-white text-xs font-semibold hover:bg-[#1E241F] transition-colors cursor-pointer"
+            >
+              View Calendar &amp; Add Booking
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {[...todaysBookings].sort((a, b) => (a.booking_time || '').localeCompare(b.booking_time || '')).map((booking) => (
+              <div
+                key={booking.id}
+                onClick={() => navigate('/bookings')}
+                className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/60 bg-[#F4F6F1]/70 dark:bg-gray-800/40 hover:bg-[#E6F89C]/35 dark:hover:bg-gray-700/40 transition-colors group cursor-pointer"
+              >
+                <div className="w-16 text-center shrink-0">
+                  <p className="text-xs font-bold text-[#0B0F0C] dark:text-white tabular-nums">{booking.booking_time}</p>
+                  <p className="text-[10px] text-[#4E5851] dark:text-gray-400 font-medium uppercase tracking-tight">{booking.duration} MIN</p>
                 </div>
-                <div className="text-right">
-                  <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">{ts.margin}%</div>
-                  <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">margin</div>
+                <div className="w-px h-8 bg-[#DCE2D6] dark:bg-gray-700 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-semibold text-[#0B0F0C] dark:text-white text-xs sm:text-sm truncate">{booking.service?.name || 'Service Session'}</h4>
+                  <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">
+                    {booking.customer?.name || 'Client'}
+                    {booking.location_type === 'home_service' ? ' · Home Service (Visit Client)' : booking.location_type === 'online' ? ' · Virtual / Online' : ' · In-Shop / Studio'}
+                  </p>
+                </div>
+                <div className="shrink-0 flex items-center gap-2">
+                  <StatusBadge status={booking.status} />
+                  <span className="p-1.5 text-[#4E5851] group-hover:text-[#0B0F0C] dark:group-hover:text-emerald-400 transition-colors">
+                    <PiArrowRight size={15} />
+                  </span>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Top Services */}
+      <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em]">Top services by bookings</h2>
+          <Link to="/services" className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 hover:underline">Manage Services →</Link>
         </div>
+        {topServices.length === 0 ? (
+          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50">
+            <p className="text-xs font-medium text-[#4E5851] dark:text-gray-400">You haven&apos;t added any services yet.</p>
+            <button
+              onClick={() => navigate('/services')}
+              className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#DBF361] text-[#0B0F0C] text-xs font-semibold hover:bg-[#d0ea50] transition-colors cursor-pointer"
+            >
+              Add Your First Service
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {topServices.map(ts => (
+              <div key={ts.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
+                <h3 className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 truncate mb-2.5">{ts.name}</h3>
+                <div className="flex justify-between items-end">
+                  <div>
+                    <div className="font-display text-2xl font-semibold text-[#0B0F0C] dark:text-white tabular-nums leading-none mb-1">{ts.unitsSold}</div>
+                    <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">bookings</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">₦{Number(ts.price || 0).toLocaleString()}</div>
+                    <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">{ts.duration || 60} mins</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ import {
   Warning as AlertTriangle,
   List,
   Storefront,
+  Headset,
 } from '@phosphor-icons/react';
 import Offcanvas from '../../../components/common/Offcanvas';
 import ImpersonationBanner from '../../../components/layout/ImpersonationBanner';
@@ -40,12 +41,15 @@ const AdminLayout = () => {
   const canAccessFinance = adminRole === 'Super Admin' || adminRole === 'Finance Admin';
   const isSuperAdmin = adminRole === 'Super Admin';
 
+  const [unreadSupportCount, setUnreadSupportCount] = useState(0);
+
   // Top floating pill bar items (primary destinations — Monetra top center capsule)
   const topPillItems = [
     { label: 'Dashboard', path: '/kasisalienceadministration', end: true, show: true },
     { label: 'Vendors', path: '/kasisalienceadministration/users', show: canAccessUsers },
     { label: 'Invoices', path: '/kasisalienceadministration/invoices', show: canAccessFinance },
     { label: 'Transactions', path: '/kasisalienceadministration/transactions', show: canAccessFinance },
+    { label: 'Support', path: '/kasisalienceadministration/support', show: canAccessUsers, badge: unreadSupportCount },
     { label: 'Blog', path: '/kasisalienceadministration/blog', show: canAccessUsers },
   ].filter((item) => item.show);
 
@@ -53,6 +57,7 @@ const AdminLayout = () => {
   const dockItems = [
     { icon: SquaresFour, label: 'Admin Dashboard', path: '/kasisalienceadministration', end: true, show: true },
     { icon: Users, label: 'Vendors', path: '/kasisalienceadministration/users', show: canAccessUsers },
+    { icon: Headset, label: 'Support Inbox', path: '/kasisalienceadministration/support', show: canAccessUsers, badge: unreadSupportCount },
     { icon: FileText, label: 'Global Invoices', path: '/kasisalienceadministration/invoices', show: canAccessFinance },
     { icon: CreditCard, label: 'Transactions', path: '/kasisalienceadministration/transactions', show: canAccessFinance },
     { icon: Article, label: 'Blog Posts', path: '/kasisalienceadministration/blog', show: canAccessUsers },
@@ -107,6 +112,11 @@ const AdminLayout = () => {
         const data = response.data?.data || [];
         setNotifications(data);
         setUnreadCount(data.filter((n) => !n.is_read).length);
+        if (canAccessUsers) {
+          api.get('/api/support/admin/summary')
+            .then((sRes) => setUnreadSupportCount(sRes.data?.data?.unread || 0))
+            .catch(() => {});
+        }
       } catch (err) {
         if (err?.response?.status !== 401) {
           console.error('Failed to fetch notifications:', err);
@@ -236,14 +246,19 @@ const AdminLayout = () => {
               end={item.end}
               className={({ isActive }) =>
                 clsx(
-                  'px-5 py-2 rounded-full text-[13px] transition-all duration-200 whitespace-nowrap',
+                  'px-5 py-2 rounded-full text-[13px] transition-all duration-200 whitespace-nowrap inline-flex items-center gap-1.5',
                   isActive
                     ? 'bg-[#F4F6F1] text-[#0B0F0C] font-bold shadow-[inset_0_1px_2px_rgba(11,15,12,0.04)]'
                     : 'text-[#6B756D] font-medium hover:text-[#0B0F0C] hover:bg-[#F4F6F1]/50'
                 )
               }
             >
-              {item.label}
+              <span>{item.label}</span>
+              {item.badge > 0 && (
+                <span className="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-[#1A7A4A] text-white leading-none">
+                  {item.badge}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -394,14 +409,21 @@ const AdminLayout = () => {
                   onMouseLeave={() => setHoveredDockItem(null)}
                   className={({ isActive }) =>
                     clsx(
-                      'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200',
+                      'relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200',
                       isActive
                         ? 'bg-[#0B0F0C] text-[#DBF361] shadow-[0_6px_16px_rgba(11,15,12,0.22)] scale-[1.03]'
                         : 'text-[#6B756D] hover:text-[#0B0F0C] hover:bg-[#F4F6F1]'
                     )
                   }
                 >
-                  {({ isActive }) => <Icon size={19} weight={isActive ? 'fill' : 'regular'} />}
+                  {({ isActive }) => (
+                    <>
+                      <Icon size={19} weight={isActive ? 'fill' : 'regular'} />
+                      {item.badge > 0 && (
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#1A7A4A] ring-2 ring-white" />
+                      )}
+                    </>
+                  )}
                 </NavLink>
               );
             })}
@@ -428,12 +450,15 @@ const AdminLayout = () => {
             )}
 
             <NavLink
-              to="/help"
-              onMouseEnter={(e) => handleDockHover(e, 'Help & Support')}
+              to={canAccessUsers ? '/kasisalienceadministration/support' : '/help'}
+              onMouseEnter={(e) => handleDockHover(e, 'Support Inbox')}
               onMouseLeave={() => setHoveredDockItem(null)}
-              className="w-10 h-10 rounded-full flex items-center justify-center text-[#6B756D] hover:text-[#0B0F0C] hover:bg-[#F4F6F1] transition-all duration-200"
+              className="relative w-10 h-10 rounded-full flex items-center justify-center text-[#6B756D] hover:text-[#0B0F0C] hover:bg-[#F4F6F1] transition-all duration-200"
             >
               <Question size={19} />
+              {unreadSupportCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#1A7A4A]" />
+              )}
             </NavLink>
 
             <button

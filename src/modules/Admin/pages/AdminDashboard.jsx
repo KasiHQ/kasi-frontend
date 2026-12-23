@@ -28,6 +28,7 @@ import {
   Megaphone,
   Article,
   CaretRight,
+  Headset,
 } from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import AdminUserDetailModal from '../components/AdminUserDetailModal';
@@ -1235,6 +1236,19 @@ const AdminDashboard = () => {
               <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
+                  onClick={() => navigate('/kasisalienceadministration/support')}
+                  className="relative bg-[#F4F6F1] hover:bg-[#ECEFE8] rounded-[18px] py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Headset size={17} className="text-[#0B0F0C]" />
+                  <span className="text-[11px] font-semibold text-[#2C352E]">Support</span>
+                  {(data?.support_metrics?.unread_tickets || 0) > 0 && (
+                    <span className="absolute top-1.5 right-2 bg-[#1A7A4A] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">
+                      {data.support_metrics.unread_tickets}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={() => navigate('/kasisalienceadministration/broadcasts')}
                   className="bg-[#F4F6F1] hover:bg-[#ECEFE8] rounded-[18px] py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
@@ -1248,14 +1262,6 @@ const AdminDashboard = () => {
                 >
                   <Article size={17} className="text-[#0B0F0C]" />
                   <span className="text-[11px] font-semibold text-[#2C352E]">Blog Posts</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/kasisalienceadministration/audit-logs')}
-                  className="bg-[#F4F6F1] hover:bg-[#ECEFE8] rounded-[18px] py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <ShieldAlert size={17} className="text-[#0B0F0C]" />
-                  <span className="text-[11px] font-semibold text-[#2C352E]">Audit Logs</span>
                 </button>
               </div>
             </div>
@@ -1280,6 +1286,58 @@ const AdminDashboard = () => {
             >
               Inspect Global Invoices
             </button>
+          </div>
+          {/* Card 4: Live Support Inbox Preview Bento Card */}
+          <div className="bg-white rounded-[28px] p-6 shadow-[0_10px_32px_rgba(11,15,12,0.04)] space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center">
+                  <Headset size={18} weight="bold" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#0B0F0C]">Support Messages</h3>
+                  <p className="text-[11px] text-[#6B756D]">
+                    {data?.support_metrics?.open_tickets || 0} open · {data?.support_metrics?.unread_tickets || 0} unread
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/kasisalienceadministration/support')}
+                className="text-xs font-extrabold text-[#1A7A4A] hover:underline cursor-pointer"
+              >
+                Open Inbox
+              </button>
+            </div>
+
+            {(data?.support_metrics?.recent_tickets || []).length === 0 ? (
+              <p className="text-xs text-[#6B756D] bg-[#F4F6F1] rounded-2xl p-3.5 text-center">
+                No support messages waiting right now.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {(data.support_metrics.recent_tickets || []).slice(0, 3).map((tk) => (
+                  <button
+                    key={tk.id}
+                    type="button"
+                    onClick={() => navigate(`/kasisalienceadministration/support?ticket=${tk.id}`)}
+                    className="w-full text-left p-3 rounded-2xl bg-[#F4F6F1]/80 hover:bg-[#ECEFE8] transition-colors cursor-pointer block"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-[#0B0F0C] truncate">
+                        {tk.business_name || tk.name || tk.email}
+                      </span>
+                      {tk.unread_by_admin && (
+                        <span className="text-[9px] font-extrabold bg-[#1A7A4A] text-white px-2 py-0.5 rounded-full">
+                          NEW
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] font-semibold text-[#4E5851] truncate mt-0.5">{tk.subject}</p>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

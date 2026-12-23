@@ -168,25 +168,41 @@ const SupportTab = () => {
                 <p className="text-gray-500 max-w-md mx-auto text-sm leading-relaxed">
                     Thank you for reaching out. We have created a ticket for <strong>{user?.email}</strong> and sent the details to our support team. We'll get back to you shortly.
                 </p>
-                <button
-                    onClick={() => {
-                        setSubject('');
-                        setMessage('');
-                        setSubmitted(false);
-                    }}
-                    className="px-6 py-2.5 bg-primary hover:bg-green-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-green-100"
-                >
-                    Submit Another Ticket
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                        onClick={() => {
+                            setSubject('');
+                            setMessage('');
+                            setSubmitted(false);
+                        }}
+                        className="px-6 py-2.5 bg-primary hover:bg-green-700 text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-green-100 cursor-pointer"
+                    >
+                        Submit Another Ticket
+                    </button>
+                    <a
+                        href="/help"
+                        className="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl font-semibold text-sm transition-all no-underline"
+                    >
+                        View Replies in Support Inbox
+                    </a>
+                </div>
             </div>
         );
     }
 
     return (
         <form onSubmit={handleSubmitTicket} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-5">
-            <div>
-                <h2 className="text-lg font-bold text-dark mb-1">Open a Support Ticket</h2>
-                <p className="text-xs text-gray-400">Need help or found a bug? Send us a ticket and our team will get right on it.</p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 className="text-lg font-bold text-dark mb-1">Open a Support Ticket</h2>
+                    <p className="text-xs text-gray-400">Need help or found a bug? Send us a ticket and track replies directly in your Support Inbox.</p>
+                </div>
+                <a
+                    href="/help"
+                    className="text-xs font-bold text-primary hover:underline shrink-0"
+                >
+                    View Past Tickets & Replies →
+                </a>
             </div>
 
             <div className="space-y-2">

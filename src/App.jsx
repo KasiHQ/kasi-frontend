@@ -144,6 +144,7 @@ const AdminTransactions = lazy(() => import('./modules/Admin/pages/AdminTransact
 const AdminWaitlist = lazy(() => import('./modules/Admin/pages/AdminWaitlist'));
 const AdminAuditLogs = lazy(() => import('./modules/Admin/pages/AdminAuditLogs'));
 const AdminBlog = lazy(() => import('./modules/Admin/pages/AdminBlog'));
+const AdminSupport = lazy(() => import('./modules/Admin/pages/AdminSupport'));
 const BillingDashboard = lazy(() => import('./modules/Billing/pages/BillingDashboard'));
 const PaymentCallback = lazy(() => import('./modules/Billing/pages/PaymentCallback'));
 const PaymentSuccess = lazy(() => import('./modules/Payments/pages/PaymentSuccess'));
@@ -400,6 +401,14 @@ function App() {
                         }
                       />
                       <Route
+                        path="/services/bookings"
+                        element={
+                          <SubscriptionProtected>
+                            <Bookings />
+                          </SubscriptionProtected>
+                        }
+                      />
+                      <Route
                         path="/analytics"
                         element={
                           <SubscriptionProtected>
@@ -488,6 +497,14 @@ function App() {
                         element={
                           <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
                             <AdminBlog />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/kasisalienceadministration/support"
+                        element={
+                          <ProtectedRoute allowedRoles={['Super Admin', 'Support Admin']}>
+                            <AdminSupport />
                           </ProtectedRoute>
                         }
                       />
