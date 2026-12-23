@@ -15,6 +15,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
+        navigateFallback: null,
         globPatterns: ['**/*.{css,ico,svg,webmanifest}', 'assets/index-*.js'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4 MiB to allow app bundle precaching
       },

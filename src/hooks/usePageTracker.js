@@ -1,16 +1,37 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import api from '../api/axios';
 
-// Helper to generate a fast, clean client session UUID
+const API_URL = import.meta.env.VITE_API_URL || '';
+const SESSION_KEY = 'kasi_analytics_session';
+const SESSION_TS_KEY = 'kasi_analytics_session_ts';
+const SESSION_TTL_MS = 30 * 60 * 1000; // 30-minute rolling session window
+
 const generateSessionId = () => {
   try {
     if (window.crypto && window.crypto.randomUUID) {
-      return crypto.randomUUID();
+      return window.crypto.randomUUID();
     }
-  } catch (e) {}
-  // Safe string fallback
+  } catch {
+    // ignore
+  }
   return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+};
+
+const getOrRefreshSessionId = () => {
+  try {
+    const now = Date.now();
+    let sessionId = localStorage.getItem(SESSION_KEY);
+    const lastTs = Number(localStorage.getItem(SESSION_TS_KEY) || 0);
+
+    if (!sessionId || !lastTs || now - lastTs > SESSION_TTL_MS) {
+      sessionId = generateSessionId();
+      localStorage.setItem(SESSION_KEY, sessionId);
+    }
+    localStorage.setItem(SESSION_TS_KEY, String(now));
+    return sessionId;
+  } catch {
+    return generateSessionId();
+  }
 };
 
 export const usePageTracker = () => {
@@ -18,40 +39,42 @@ export const usePageTracker = () => {
   const lastPath = useRef('');
 
   useEffect(() => {
-    // Avoid double tracking in React StrictMode development environments
-    if (lastPath.current === location.pathname) {
-      return;
-    }
-    
-    // Admin paths should not log traffic stats to avoid inflating merchant traffic records
-    if (location.pathname.startsWith('/kasisalienceadministration')) {
+    const currentPath = location.pathname;
+    if (lastPath.current === currentPath) {
       return;
     }
 
-    lastPath.current = location.pathname;
-
-    // Get or initialize unique session key (privacy-compliant local tracker ID)
-    let sessionId = localStorage.getItem('kasi_analytics_session');
-    if (!sessionId) {
-      sessionId = generateSessionId();
-      localStorage.setItem('kasi_analytics_session', sessionId);
+    // Exclude internal admin & dev routes from public/merchant traffic analytics
+    if (
+      currentPath.startsWith('/kasisalienceadministration') ||
+      currentPath.startsWith('/dev/') ||
+      currentPath === '/mascot-lab'
+    ) {
+      return;
     }
 
-    const logVisit = async () => {
-      try {
-        await api.post('/api/analytics/track', {
-          path: location.pathname,
-          referrer: document.referrer || 'Direct',
-          session_id: sessionId
-        });
-      } catch (err) {
-        // Silent catch to prevent console cluttering on dev/offline environments
-      }
-    };
+    lastPath.current = currentPath;
+    const sessionId = getOrRefreshSessionId();
 
-    // Log the visit asynchronously
-    logVisit();
-  }, [location]);
+    const payload = JSON.stringify({
+      path: currentPath,
+      referrer: document.referrer || '',
+      session_id: sessionId,
+    });
+
+    // Use lightweight fetch with keepalive so tracking never triggers auth 401 refresh interceptors
+    try {
+      fetch(`${API_URL}/api/analytics/track`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true,
+        credentials: 'omit',
+      }).catch(() => {});
+    } catch {
+      // Silent fail in offline environments
+    }
+  }, [location.pathname]);
 };
 
 export default usePageTracker;

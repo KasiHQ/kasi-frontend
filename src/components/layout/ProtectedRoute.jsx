@@ -14,24 +14,25 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Onboarding Redirection
-  if (!user.onboarding_completed && location.pathname !== '/onboarding') {
+  // Onboarding Redirection (skip forced redirect for admin staff and admin impersonation sessions)
+  if (!user.onboarding_completed && !user.is_admin && !user.is_impersonated && location.pathname !== '/onboarding') {
     return <Navigate to="/onboarding" replace />;
   }
 
-  // Prevent going to onboarding if already completed
-  if (user.onboarding_completed && location.pathname === '/onboarding') {
-    return <Navigate to="/dashboard" replace />;
+  // Prevent going to onboarding if already completed (unless impersonating to inspect onboarding)
+  if (user.onboarding_completed && !user.is_impersonated && location.pathname === '/onboarding') {
+    return <Navigate to={user.is_admin ? '/kasisalienceadministration' : '/dashboard'} replace />;
   }
 
   // Admin RBAC Check
   if (allowedRoles && allowedRoles.length > 0) {
     if (!user.is_admin) {
-        return <Navigate to="/" replace />; // Non-admins kicked to dashboard
+      return <Navigate to="/dashboard" replace />;
     }
-    const userRole = user.admin_role || 'Super Admin'; // Fallback for early users
+    const rawRole = (user.admin_role || '').trim();
+    const userRole = !rawRole || rawRole === 'None' ? 'Super Admin' : rawRole;
     if (!allowedRoles.includes(userRole)) {
-        return <Navigate to="/kasisalienceadministration" replace />; // Admins kicked back to admin dashboard
+      return <Navigate to="/kasisalienceadministration" replace />;
     }
   }
 

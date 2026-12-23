@@ -31,6 +31,7 @@ import ProtectedRoute from './components/layout/ProtectedRoute';
 import SubscriptionGate from './components/layout/SubscriptionGate';
 
 import { routeLoaders } from './utils/prefetchRoutes';
+import { usePageTracker } from './hooks/usePageTracker';
 
 // Code-Split Auth, Marketplace & Heavy Authenticated App/Admin Modules (Recharts, Tiptap, Dexie)
 const Login = lazy(routeLoaders['/login']);
@@ -47,20 +48,22 @@ const MascotLab = lazy(() => import('./pages/MascotLab'));
 class RouteErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, isChunkError: false, errorMessage: '' };
   }
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error) {
+  static getDerivedStateFromError(error) {
     const msg = error?.message || '';
     const isChunkError =
       msg.includes('Failed to fetch dynamically imported module') ||
       msg.includes('Importing a module script failed') ||
-      msg.includes('Loading chunk');
-    if (isChunkError && typeof window !== 'undefined') {
+      msg.includes('Loading chunk') ||
+      msg.includes('Unable to preload CSS');
+    return { hasError: true, isChunkError, errorMessage: msg };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('[RouteErrorBoundary]', error, info);
+    if (this.state.isChunkError && typeof window !== 'undefined') {
       const key = `kasi_chunk_reload_${window.location.pathname}`;
       if (!sessionStorage.getItem(key)) {
         sessionStorage.setItem(key, '1');
@@ -71,7 +74,7 @@ class RouteErrorBoundary extends Component {
 
   componentDidUpdate(prevProps) {
     if (this.state.hasError && prevProps.pathname !== this.props.pathname) {
-      this.setState({ hasError: false });
+      this.setState({ hasError: false, isChunkError: false, errorMessage: '' });
     }
   }
 
@@ -81,18 +84,33 @@ class RouteErrorBoundary extends Component {
         <div className="min-h-screen bg-[#F4F6F1] flex items-center justify-center px-6">
           <div className="bg-white rounded-[28px] p-8 max-w-md text-center shadow-[0_18px_48px_rgba(11,15,12,0.08)]">
             <h2 className="text-xl font-semibold text-[#0B0F0C] mb-2">
-              This page updated while you were browsing
+              {this.state.isChunkError
+                ? 'This page updated while you were browsing'
+                : 'Something went wrong loading this view'}
             </h2>
             <p className="text-sm text-[#4E5851] mb-6">
-              Refresh once to load the latest version of Kasi.
+              {this.state.isChunkError
+                ? 'Refresh once to load the latest version of Kasi.'
+                : 'Please try again or reload the page.'}
             </p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="pill-btn-dark px-6 py-3 text-sm cursor-pointer"
-            >
-              Reload page
-            </button>
+            <div className="flex items-center justify-center gap-3">
+              {!this.state.isChunkError && (
+                <button
+                  type="button"
+                  onClick={() => this.setState({ hasError: false, isChunkError: false, errorMessage: '' })}
+                  className="pill-btn-pale px-5 py-3 text-sm cursor-pointer"
+                >
+                  Try again
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="pill-btn-dark px-6 py-3 text-sm cursor-pointer"
+              >
+                Reload page
+              </button>
+            </div>
           </div>
         </div>
       );
@@ -145,6 +163,7 @@ const SubscriptionProtected = ({ children }) => (
 );
 
 function AnalyticsTracker() {
+  usePageTracker();
   return null;
 }
 

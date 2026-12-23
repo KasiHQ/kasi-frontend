@@ -15,7 +15,7 @@ import api from '../../api/axios';
 const MainLayout = () => {
   const [sidebarWidth, setSidebarWidth] = useState(240);
   const { sidebarCollapsed, toggleSidebar } = useLayout();
-  const { user, fetchUser, logout } = useAuth();
+  const { user, loading: authLoading, fetchUser, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -67,11 +67,13 @@ const MainLayout = () => {
     }
   };
 
-  // Notification States
+  // Notification States (single unified poller for bell drawer + desktop alerts)
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationTab, setNotificationTab] = useState('all');
+  const notifiedIdsRef = useRef(new Set());
+  const initialNotiSeededRef = useRef(false);
 
   const filteredNotifications = notifications.filter(noti => {
     if (notificationTab === 'all') return true;
@@ -81,23 +83,67 @@ const MainLayout = () => {
     return true;
   });
 
-  const fetchNotifications = async () => {
-    try {
-      const response = await api.get('/api/notifications');
-      const data = response.data?.data || [];
-      setNotifications(data);
-      setUnreadCount(data.filter(n => !n.is_read).length);
-    } catch (err) {
-      console.error("Failed to fetch notifications:", err);
-    }
-  };
-
   useEffect(() => {
-    if (!user) return;
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 15000);
-    return () => clearInterval(interval);
-  }, [user]);
+    if (authLoading || !user) return;
+
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+
+    let cancelled = false;
+
+    const syncNotifications = async () => {
+      if (cancelled || document.visibilityState === 'hidden') return;
+      try {
+        const response = await api.get('/api/notifications');
+        if (cancelled) return;
+        const data = response.data?.data || [];
+        setNotifications(data);
+        setUnreadCount(data.filter(n => !n.is_read).length);
+
+        data.forEach(noti => {
+          if (!noti.is_read && !notifiedIdsRef.current.has(noti.id)) {
+            if (
+              initialNotiSeededRef.current &&
+              'Notification' in window &&
+              Notification.permission === 'granted'
+            ) {
+              try {
+                new Notification(noti.title, {
+                  body: noti.message,
+                  icon: '/kasi.png',
+                  tag: `noti-${noti.id}`,
+                });
+              } catch {
+                // ignore desktop notification restrictions
+              }
+            }
+            notifiedIdsRef.current.add(noti.id);
+          }
+        });
+        initialNotiSeededRef.current = true;
+      } catch (err) {
+        if (err?.response?.status !== 401) {
+          console.error('Failed to fetch notifications:', err);
+        }
+      }
+    };
+
+    syncNotifications();
+    const interval = setInterval(syncNotifications, 30000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncNotifications();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [authLoading, user]);
 
   const cleanNotificationTitle = (title) =>
     (title || '').replace(/^[\u26A0\uFE0F\u{1F300}-\u{1FAFF}\s]+/u, '').trim() || 'Notification';
@@ -189,59 +235,33 @@ const MainLayout = () => {
     setIsInstallable(false);
   };
 
-  // HTML5 Web Notifications Polling (Dynamic push notifications for all vendor alerts)
-  useEffect(() => {
-    if (!user) return;
-
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-
-    const notifiedIds = new Set();
-
-    const checkNewNotifications = async () => {
-      try {
-        const response = await api.get('/api/notifications');
-        const notis = response.data?.data || [];
-        
-        notis.forEach(noti => {
-          if (!noti.is_read && !notifiedIds.has(noti.id)) {
-            if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification(noti.title, {
-                body: noti.message,
-                icon: "/kasi.png",
-                tag: `noti-${noti.id}`,
-                requireInteraction: true
-              });
-            }
-            notifiedIds.add(noti.id);
-          }
-        });
-      } catch (err) {
-        console.error("Failed to check push notifications:", err);
-      }
-    };
-
-    checkNewNotifications();
-    const interval = setInterval(checkNewNotifications, 12000);
-
-    return () => clearInterval(interval);
-  }, [user]);
-
   const isDashboard = location.pathname === '/dashboard' || location.pathname === '/';
 
   const getPageTitle = () => {
     const path = location.pathname;
+    if (path.startsWith('/kasisalienceadministration/blog')) return 'Admin · Blog';
+    if (path.startsWith('/kasisalienceadministration/users')) return 'Admin · Users';
+    if (path.startsWith('/kasisalienceadministration/invoices')) return 'Admin · Invoices';
+    if (path.startsWith('/kasisalienceadministration/transactions')) return 'Admin · Transactions';
+    if (path.startsWith('/kasisalienceadministration/waitlist')) return 'Admin · Waitlist';
+    if (path.startsWith('/kasisalienceadministration/audit-logs')) return 'Admin · Audit Logs';
+    if (path.startsWith('/kasisalienceadministration/broadcasts')) return 'Admin · Broadcasts';
+    if (path.startsWith('/kasisalienceadministration/staff')) return 'Admin · Staff';
+    if (path.startsWith('/kasisalienceadministration')) return 'Admin Command Center';
     if (path.startsWith('/chats')) return 'Chats';
     if (path.startsWith('/products')) return 'Products';
+    if (path.startsWith('/fulfilment')) return 'Fulfilment';
     if (path.startsWith('/logistics')) return 'Logistics';
     if (path.startsWith('/customers') || path.startsWith('/clients')) return 'Customers';
     if (path.startsWith('/analytics')) return 'Analytics';
     if (path.startsWith('/settings')) return 'Settings';
     if (path.startsWith('/invoices')) return 'Invoices';
+    if (path.startsWith('/payments')) return 'Payments';
+    if (path.startsWith('/sales')) return 'Sales Notebook';
     if (path.startsWith('/bookings')) return 'Bookings';
     if (path.startsWith('/services')) return 'Services';
     if (path.startsWith('/billing')) return 'Billing';
+    if (path.startsWith('/help')) return 'Help & Support';
     return '';
   };
 

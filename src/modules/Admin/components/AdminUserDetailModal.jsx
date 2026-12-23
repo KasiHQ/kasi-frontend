@@ -79,15 +79,28 @@ const AdminUserDetailModal = ({ isOpen, onClose, userId }) => {
     }
   };
 
+  const [impersonateLoading, setImpersonateLoading] = useState(false);
+
   const handleImpersonate = async () => {
       try {
+          setImpersonateLoading(true);
+          setError(null);
           const res = await api.post(`/api/kasisalienceadministration/users/${userId}/impersonate`);
-          if (res.data.status === 'success') {
-              // Server has set the impersonated user's cookies — hard-reload to pick up new session
-              window.location.href = '/'; 
+          if (res.data?.status === 'success') {
+              try {
+                  localStorage.setItem('kasi_has_session', '1');
+              } catch {
+                  // ignore storage restrictions
+              }
+              // Hard-navigate straight into the impersonated user's dashboard (not the public `/` marketing page)
+              window.location.href = '/dashboard';
+          } else {
+              setError(res.data?.message || 'Failed to sign in as user.');
           }
       } catch (err) {
-          setError(err.response?.data?.message || "Failed to impersonate user.");
+          setError(err.response?.data?.message || 'Failed to sign in as user.');
+      } finally {
+          setImpersonateLoading(false);
       }
   };
 
@@ -187,8 +200,13 @@ const AdminUserDetailModal = ({ isOpen, onClose, userId }) => {
                       <Ban size={16} /> Ban User
                     </button>
                   ) : null}
-                  <button onClick={handleImpersonate} className="flex items-center justify-center gap-2 w-full mt-2 py-2 px-3 bg-gray-900 hover:bg-black text-white dark:bg-gray-100 dark:text-gray-900 rounded-lg text-sm font-bold transition-colors">
-                    <LogIn size={16} /> Login As User
+                  <button
+                    onClick={handleImpersonate}
+                    disabled={impersonateLoading}
+                    className="flex items-center justify-center gap-2 w-full mt-2 py-2 px-3 bg-gray-900 hover:bg-black text-white dark:bg-gray-100 dark:text-gray-900 rounded-lg text-sm font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                  >
+                    {impersonateLoading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
+                    {impersonateLoading ? 'Signing in...' : 'Sign In As User'}
                   </button>
                   <button onClick={() => setConfirmDelete(1)} className="flex items-center justify-center gap-2 w-full mt-4 py-2 px-3 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold transition-colors">
                     <Trash2 size={16} /> Delete User

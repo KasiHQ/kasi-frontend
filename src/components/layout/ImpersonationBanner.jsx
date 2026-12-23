@@ -1,35 +1,44 @@
-import React from 'react';
-import { SignOut as LogOut, Eye } from '@phosphor-icons/react';
+import React, { useState } from 'react';
+import { SignOut as LogOut, Eye, CircleNotch as Loader2 } from '@phosphor-icons/react';
 import { useAuth } from '../../context/AuthContext';
+import api from '../../api/axios';
 
 const ImpersonationBanner = () => {
   const { user } = useAuth();
+  const [returning, setReturning] = useState(false);
 
-  // With cookie-based auth, impersonation is handled by the server setting
-  // the impersonated user's cookies. The admin can log out of the impersonated
-  // session to return to their own account by logging in again.
-  // This banner is no longer needed since we can't detect impersonation client-side
-  // without localStorage flags. It is kept as a placeholder in case a server-side
-  // impersonation flag is added to the user object in the future.
-  
   if (!user?.is_impersonated) return null;
 
-  const handleReturnToAdmin = () => {
-    window.location.href = '/kasisalienceadministration/users';
+  const handleReturnToAdmin = async () => {
+    try {
+      setReturning(true);
+      await api.post('/api/kasisalienceadministration/stop-impersonation');
+      window.location.href = '/kasisalienceadministration/users';
+    } catch {
+      window.location.href = '/login';
+    }
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[100] bg-orange-600 dark:bg-orange-700 text-white shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm font-medium">
-        <div className="flex items-center gap-2">
-            <Eye className="animate-pulse" size={18} />
-            You are currently impersonating this user account.
+    <div className="sticky top-0 left-0 right-0 z-[100] bg-[#0B0F0C] text-white border-b border-[#DBF361]/30 shadow-md">
+      <div className="max-w-7xl mx-auto px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-medium">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#DBF361] text-[#0B0F0C] shrink-0">
+            <Eye size={14} weight="bold" />
+          </span>
+          <span>
+            Signed in as <strong className="text-[#DBF361] font-semibold">{user.business_name}</strong>{' '}
+            <span className="text-white/65">({user.email})</span>
+          </span>
         </div>
-        <button 
+        <button
+          type="button"
           onClick={handleReturnToAdmin}
-          className="flex items-center gap-2 bg-white text-orange-700 hover:bg-orange-50 px-4 py-1.5 rounded-full font-bold transition-colors shadow-sm whitespace-nowrap"
+          disabled={returning}
+          className="inline-flex items-center gap-1.5 bg-[#DBF361] text-[#0B0F0C] hover:brightness-105 px-4 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm whitespace-nowrap cursor-pointer disabled:opacity-60"
         >
-          <LogOut size={16} /> Return to Admin
+          {returning ? <Loader2 size={14} className="animate-spin" /> : <LogOut size={14} weight="bold" />}
+          <span>{returning ? 'Returning...' : 'Return to Admin'}</span>
         </button>
       </div>
     </div>
