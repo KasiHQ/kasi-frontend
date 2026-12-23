@@ -23,6 +23,8 @@ import {
   WarningCircle as AlertCircle,
   Image,
   ArrowUpRight,
+  MagnifyingGlass as Search,
+  DotsThree,
 } from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -64,7 +66,6 @@ const BlogRichTextEditor = ({ initialContent, onChange, hidden }) => {
 
   const extensions = useMemo(
     () => [
-      // StarterKit v3 includes Link out-of-the-box — configure it inline so there is no duplicate 'link' warning
       StarterKit.configure({
         link: {
           openOnClick: false,
@@ -123,7 +124,7 @@ const BlogRichTextEditor = ({ initialContent, onChange, hidden }) => {
 
   if (!editor) {
     return (
-      <div className="flex items-center justify-center p-12 bg-[#F4F6F1] rounded-2xl">
+      <div className="flex items-center justify-center p-12 bg-[#F4F6F1] rounded-[22px]">
         <Loader2 className="w-5 h-5 animate-spin text-[#1A7A4A] mr-2" />
         <span className="text-sm text-[#4E5851]">Initializing editor...</span>
       </div>
@@ -131,42 +132,42 @@ const BlogRichTextEditor = ({ initialContent, onChange, hidden }) => {
   }
 
   return (
-    <div className="space-y-2">
-      <div className="border border-[#E4E8DF] dark:border-gray-700 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[#1A7A4A]/30 bg-[#F4F6F1]/50 dark:bg-gray-900">
+    <div className="space-y-2.5">
+      <div className="rounded-[22px] overflow-hidden focus-within:ring-2 focus-within:ring-[#1A7A4A]/20 bg-[#F4F6F1]/70">
         {/* Editor Toolbar */}
-        <div className="flex flex-wrap items-center gap-1 p-2.5 bg-white dark:bg-gray-800 border-b border-[#E4E8DF] dark:border-gray-700">
+        <div className="flex flex-wrap items-center gap-1 p-2.5 bg-[#F4F6F1]">
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBold().run()}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               editor.isActive('bold')
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Bold (Ctrl+B)"
           >
-            <Bold size={16} />
+            <Bold size={15} />
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleItalic().run()}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               editor.isActive('italic')
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Italic (Ctrl+I)"
           >
-            <Italic size={16} />
+            <Italic size={15} />
           </button>
-          <div className="w-[1px] h-4 bg-[#E4E8DF] dark:bg-gray-700 mx-1" />
+          <div className="w-[1px] h-4 bg-[#D8DFD2] mx-1" />
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
               editor.isActive('heading', { level: 2 })
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Heading 2"
           >
@@ -175,53 +176,53 @@ const BlogRichTextEditor = ({ initialContent, onChange, hidden }) => {
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
               editor.isActive('heading', { level: 3 })
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Heading 3"
           >
             H3
           </button>
-          <div className="w-[1px] h-4 bg-[#E4E8DF] dark:bg-gray-700 mx-1" />
+          <div className="w-[1px] h-4 bg-[#D8DFD2] mx-1" />
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBulletList().run()}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               editor.isActive('bulletList')
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Bullet List"
           >
-            <List size={16} />
+            <List size={15} />
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               editor.isActive('blockquote')
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Blockquote"
           >
-            <Quote size={16} />
+            <Quote size={15} />
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleCode().run()}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               editor.isActive('code')
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Inline Code"
           >
-            <Code size={16} />
+            <Code size={15} />
           </button>
-          <div className="w-[1px] h-4 bg-[#E4E8DF] dark:bg-gray-700 mx-1" />
+          <div className="w-[1px] h-4 bg-[#D8DFD2] mx-1" />
           <button
             type="button"
             onClick={() => {
@@ -234,14 +235,14 @@ const BlogRichTextEditor = ({ initialContent, onChange, hidden }) => {
               }
               editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
             }}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               editor.isActive('link')
-                ? 'bg-[#CCF4E8] text-[#0F5533]'
-                : 'hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#2C352E] dark:text-gray-300'
+                ? 'bg-[#0B0F0C] text-[#DBF361]'
+                : 'hover:bg-white text-[#2C352E]'
             }`}
             title="Insert Link"
           >
-            <Link2 size={16} />
+            <Link2 size={15} />
           </button>
 
           <button
@@ -249,17 +250,17 @@ const BlogRichTextEditor = ({ initialContent, onChange, hidden }) => {
             onClick={() => {
               editor.chain().focus().toggleBlockquote().insertContent('<strong>NOTE:</strong> ').run();
             }}
-            className="px-2.5 py-1 hover:bg-[#CCF4E8]/60 rounded-lg text-xs font-semibold text-[#1A7A4A] transition-colors flex items-center gap-1 cursor-pointer"
+            className="px-3 py-1 bg-white/80 hover:bg-[#CCF4E8] rounded-full text-xs font-bold text-[#1A7A4A] transition-colors flex items-center gap-1 cursor-pointer"
             title="Insert Note Callout"
           >
             <AlertCircle size={13} /> Callout
           </button>
 
-          <div className="w-[1px] h-4 bg-[#E4E8DF] dark:bg-gray-700 mx-1" />
+          <div className="w-[1px] h-4 bg-[#D8DFD2] mx-1" />
 
           {/* Inline Image Uploader */}
           <label
-            className="px-2.5 py-1 hover:bg-[#ECEFE8] dark:hover:bg-gray-700 rounded-lg text-[#0B0F0C] dark:text-gray-200 transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+            className="px-3 py-1 bg-white hover:bg-[#DBF361] rounded-full text-[#0B0F0C] transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold"
             title="Insert image inside article"
           >
             {inlineUploading ? (
@@ -278,9 +279,9 @@ const BlogRichTextEditor = ({ initialContent, onChange, hidden }) => {
           </label>
         </div>
 
-        <EditorContent editor={editor} className="bg-white dark:bg-gray-900" />
+        <EditorContent editor={editor} className="bg-[#F4F6F1]/35" />
       </div>
-      <p className="text-[11px] text-[#4E5851]">
+      <p className="text-[11px] text-[#6B756D]">
         Tip: Use <strong>H2</strong> and <strong>H3</strong> headings to automatically generate the Table of Contents on{' '}
         <span className="font-mono">blog.usekasi.com</span>.
       </p>
@@ -292,6 +293,8 @@ const AdminBlog = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
 
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('write');
@@ -481,6 +484,21 @@ const AdminBlog = () => {
     }
   };
 
+  const publishedCount = posts.filter((p) => p.status === 'published').length;
+  const draftCount = posts.length - publishedCount;
+
+  const filteredPosts = useMemo(() => {
+    return posts.filter((p) => {
+      const matchesSearch =
+        (p.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (p.slug || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (p.author_name || '').toLowerCase().includes(searchTerm.toLowerCase());
+      if (!matchesSearch) return false;
+      if (categoryFilter !== 'all' && p.category !== categoryFilter) return false;
+      return true;
+    });
+  }, [posts, searchTerm, categoryFilter]);
+
   if (isEditing) {
     const selectedAuthorIdx = uniqueAuthors.findIndex(
       (a) => a.name.toLowerCase().trim() === (formData.author_name || '').toLowerCase().trim()
@@ -488,33 +506,34 @@ const AdminBlog = () => {
 
     return (
       <div className="space-y-6 animate-in fade-in duration-300">
-        {/* Editor Header */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 border-b pb-4 border-[#E4E8DF] dark:border-gray-800">
-          <div className="flex items-center gap-3">
+        {/* Monetra Editor Header */}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+          <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="p-2 hover:bg-[#ECEFE8] dark:hover:bg-gray-800 rounded-full text-[#4E5851] hover:text-[#0B0F0C] transition-colors cursor-pointer"
+              className="w-10 h-10 bg-white hover:bg-[#ECEFE8] rounded-full text-[#0B0F0C] shadow-[0_4px_14px_rgba(11,15,12,0.05)] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft size={19} weight="bold" />
             </button>
             <div>
-              <h1 className="text-xl font-bold text-[#0B0F0C] dark:text-white tracking-tight">
+              <h1 className="text-2xl font-extrabold text-[#0B0F0C] tracking-tight">
                 {currentPost ? 'Edit Blog Article' : 'Write New Blog Article'}
               </h1>
-              <p className="text-xs text-[#4E5851] dark:text-gray-400">
+              <p className="text-xs text-[#6B756D] mt-0.5">
                 {currentPost ? `Editing /article/${currentPost.slug}` : 'Publish directly to blog.usekasi.com'}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-full shadow-[0_4px_18px_rgba(11,15,12,0.04)] self-start sm:self-auto">
             <button
               onClick={() => setFormData((prev) => ({ ...prev, status: 'draft' }))}
               type="button"
-              className={`px-4 py-2 text-xs font-semibold rounded-full border transition-all cursor-pointer ${
+              className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer ${
                 formData.status === 'draft'
-                  ? 'bg-[#0B0F0C] text-white border-[#0B0F0C]'
-                  : 'bg-white text-[#4E5851] border-[#E4E8DF] hover:bg-[#ECEFE8] dark:bg-gray-900 dark:border-gray-700'
+                  ? 'bg-[#0B0F0C] text-white'
+                  : 'text-[#6B756D] hover:text-[#0B0F0C]'
               }`}
             >
               Draft
@@ -522,19 +541,19 @@ const AdminBlog = () => {
             <button
               onClick={() => setFormData((prev) => ({ ...prev, status: 'published' }))}
               type="button"
-              className={`px-4 py-2 text-xs font-semibold rounded-full border transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
                 formData.status === 'published'
-                  ? 'bg-[#1A7A4A] text-white border-[#1A7A4A]'
-                  : 'bg-white text-[#4E5851] border-[#E4E8DF] hover:bg-[#ECEFE8] dark:bg-gray-900 dark:border-gray-700'
+                  ? 'bg-[#DBF361] text-[#0B0F0C]'
+                  : 'text-[#6B756D] hover:text-[#0B0F0C]'
               }`}
             >
-              <Globe size={14} /> Published Live
+              <Globe size={14} weight="bold" /> Published Live
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="p-4 bg-[#FEF3F2] text-[#D92D20] rounded-2xl flex items-start gap-2 border border-[#D92D20]/20 text-sm">
+          <div className="p-4 bg-[#FEF3F2] text-[#D92D20] rounded-[22px] flex items-start gap-2.5 text-sm">
             <AlertTriangle className="shrink-0 mt-0.5" size={18} />
             <div>
               <span className="font-bold">Error saving article:</span> {error}
@@ -542,12 +561,12 @@ const AdminBlog = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Main Content Area */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 space-y-4 shadow-2xs">
+          <div className="lg:col-span-8 space-y-5">
+            <div className="bg-white p-6 sm:p-7 rounded-[28px] shadow-[0_10px_32px_rgba(11,15,12,0.04)] space-y-4">
               <div>
-                <label className="block text-[11px] font-bold text-[#4E5851] uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-bold text-[#6B756D] uppercase tracking-wider mb-1.5">
                   Article Headline
                 </label>
                 <input
@@ -555,14 +574,14 @@ const AdminBlog = () => {
                   type="text"
                   value={formData.title}
                   onChange={handleTitleChange}
-                  className="w-full px-4 py-3 border border-[#CFD6C8] dark:border-gray-700 rounded-2xl bg-[#F4F6F1]/50 dark:bg-gray-900 focus:bg-white focus:border-[#1A7A4A] focus:ring-2 focus:ring-[#1A7A4A]/15 outline-none text-[#0B0F0C] dark:text-white font-semibold text-lg transition-all"
+                  className="w-full px-4 py-3.5 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 outline-none text-[#0B0F0C] font-bold text-lg transition-all"
                   placeholder="e.g. How Nigerian social sellers close 3x more DMs on WhatsApp"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4E5851] uppercase tracking-wider mb-1.5">
+                  <label className="block text-[11px] font-bold text-[#6B756D] uppercase tracking-wider mb-1.5">
                     URL Slug
                   </label>
                   <input
@@ -578,18 +597,18 @@ const AdminBlog = () => {
                           .replace(/\s+/g, '-'),
                       })
                     }
-                    className="w-full px-4 py-2.5 border border-[#CFD6C8] dark:border-gray-700 rounded-xl bg-[#F4F6F1]/50 dark:bg-gray-900 focus:bg-white focus:border-[#1A7A4A] outline-none text-[#0B0F0C] dark:text-white font-mono text-xs"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 outline-none text-[#0B0F0C] font-mono text-xs transition-all"
                     placeholder="how-nigerian-sellers-close-more-dms"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4E5851] uppercase tracking-wider mb-1.5">
+                  <label className="block text-[11px] font-bold text-[#6B756D] uppercase tracking-wider mb-1.5">
                     Category
                   </label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-[#CFD6C8] dark:border-gray-700 rounded-xl bg-[#F4F6F1]/50 dark:bg-gray-900 focus:bg-white focus:border-[#1A7A4A] outline-none text-[#0B0F0C] dark:text-white text-sm"
+                    className="w-full px-4 py-3 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 outline-none text-[#0B0F0C] text-sm font-semibold transition-all"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -597,18 +616,18 @@ const AdminBlog = () => {
                       </option>
                     ))}
                   </select>
-                  <p className="mt-1 text-[11px] text-[#4E5851]">{CATEGORY_GUIDES[formData.category] || ''}</p>
+                  <p className="mt-1.5 text-[11px] text-[#6B756D]">{CATEGORY_GUIDES[formData.category] || ''}</p>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4E5851] uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-bold text-[#6B756D] uppercase tracking-wider mb-1.5">
                   Summary / Deck
                 </label>
                 <textarea
                   value={formData.summary}
                   onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-[#CFD6C8] dark:border-gray-700 rounded-2xl bg-[#F4F6F1]/50 dark:bg-gray-900 focus:bg-white focus:border-[#1A7A4A] outline-none text-[#0B0F0C] dark:text-white text-sm"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 outline-none text-[#0B0F0C] text-sm transition-all"
                   rows={2}
                   placeholder="Concise 1–2 sentence takeaway shown on article cards and SEO meta tags..."
                 />
@@ -616,7 +635,7 @@ const AdminBlog = () => {
             </div>
 
             {/* Rich Text Editor Card */}
-            <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 overflow-hidden flex flex-col shadow-2xs">
+            <div className="bg-white rounded-[28px] shadow-[0_10px_32px_rgba(11,15,12,0.04)] overflow-hidden flex flex-col p-5 sm:p-7">
               <style
                 dangerouslySetInnerHTML={{
                   __html: `
@@ -627,7 +646,6 @@ const AdminBlog = () => {
                   font-family: inherit;
                   color: #0B0F0C;
                 }
-                .dark .ProseMirror { color: #F4F6F1; }
                 .ProseMirror p { margin: 0.75rem 0; line-height: 1.7; }
                 .ProseMirror h2 {
                   font-size: 1.5rem;
@@ -648,7 +666,7 @@ const AdminBlog = () => {
                 .ProseMirror li { margin: 0.25rem 0; }
                 .ProseMirror blockquote {
                   border-left: 4px solid #1A7A4A;
-                  background-color: #F4F6F1;
+                  background-color: #FFFFFF;
                   padding: 0.85rem 1.1rem;
                   margin: 1rem 0;
                   border-radius: 0 0.75rem 0.75rem 0;
@@ -671,15 +689,15 @@ const AdminBlog = () => {
                 }}
               />
 
-              {/* Tab Header */}
-              <div className="flex border-b border-[#E4E8DF] dark:border-gray-700 bg-[#F4F6F1]/70 dark:bg-gray-900/50 px-5">
+              {/* Monetra Pill Tab Header */}
+              <div className="flex items-center gap-1.5 mb-4">
                 <button
                   type="button"
                   onClick={() => setActiveTab('write')}
-                  className={`px-4 py-3 text-xs font-bold border-b-2 transition-all cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'write'
-                      ? 'border-[#1A7A4A] text-[#1A7A4A]'
-                      : 'border-transparent text-[#4E5851] hover:text-[#0B0F0C]'
+                      ? 'bg-[#F4F6F1] text-[#0B0F0C]'
+                      : 'text-[#6B756D] hover:text-[#0B0F0C]'
                   }`}
                 >
                   Write Content
@@ -687,17 +705,17 @@ const AdminBlog = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('preview')}
-                  className={`px-4 py-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'preview'
-                      ? 'border-[#1A7A4A] text-[#1A7A4A]'
-                      : 'border-transparent text-[#4E5851] hover:text-[#0B0F0C]'
+                      ? 'bg-[#F4F6F1] text-[#0B0F0C]'
+                      : 'text-[#6B756D] hover:text-[#0B0F0C]'
                   }`}
                 >
                   <Eye size={14} /> Live Preview
                 </button>
               </div>
 
-              <div className="p-5 min-h-[420px]">
+              <div className="min-h-[420px]">
                 <BlogRichTextEditor
                   key={`${currentPost?.id || 'new'}-${editorSessionKey}`}
                   initialContent={formData.content}
@@ -707,7 +725,7 @@ const AdminBlog = () => {
 
                 {activeTab === 'preview' && (
                   <div
-                    className="prose max-w-none p-6 bg-[#F4F6F1]/50 dark:bg-gray-900 border border-[#E4E8DF] dark:border-gray-800 rounded-2xl min-h-[420px] select-text"
+                    className="prose max-w-none p-6 bg-[#F4F6F1]/60 rounded-[22px] min-h-[420px] select-text"
                     dangerouslySetInnerHTML={{
                       __html: formData.content || '<p class="text-gray-400">Nothing written yet...</p>',
                     }}
@@ -718,30 +736,30 @@ const AdminBlog = () => {
           </div>
 
           {/* Right Column: Cover, Author & Publish */}
-          <div className="space-y-6">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 space-y-4 shadow-2xs">
-              <h3 className="text-sm font-bold text-[#0B0F0C] dark:text-white">Cover Photo</h3>
+          <div className="lg:col-span-4 space-y-5">
+            <div className="bg-white p-6 rounded-[28px] shadow-[0_10px_32px_rgba(11,15,12,0.04)] space-y-4">
+              <h3 className="text-sm font-extrabold text-[#0B0F0C]">Cover Photo</h3>
 
               {formData.featured_image ? (
-                <div className="relative rounded-2xl overflow-hidden border border-[#E4E8DF] dark:border-gray-700 group">
+                <div className="relative rounded-[20px] overflow-hidden group">
                   <img src={formData.featured_image} alt="Featured cover" className="w-full h-40 object-cover" />
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, featured_image: '' })}
-                    className="absolute top-2 right-2 p-1.5 bg-black/75 hover:bg-black text-white rounded-full transition-colors cursor-pointer"
+                    className="absolute top-2.5 right-2.5 p-1.5 bg-[#0B0F0C]/80 hover:bg-[#0B0F0C] text-white rounded-full transition-colors cursor-pointer"
                   >
                     <X size={14} />
                   </button>
                 </div>
               ) : (
-                <label className="border-2 border-dashed border-[#CFD6C8] dark:border-gray-700 hover:border-[#1A7A4A] rounded-2xl h-40 flex flex-col items-center justify-center cursor-pointer transition-colors bg-[#F4F6F1]/60 dark:bg-gray-900">
+                <label className="border-2 border-dashed border-[#CFD6C8] hover:border-[#1A7A4A] rounded-[20px] h-40 flex flex-col items-center justify-center cursor-pointer transition-colors bg-[#F4F6F1]">
                   {imageUploading.featured ? (
                     <Loader2 className="w-7 h-7 text-[#1A7A4A] animate-spin" />
                   ) : (
                     <>
                       <Upload size={22} className="text-[#4E5851] mb-1.5" />
-                      <span className="text-xs font-bold text-[#0B0F0C] dark:text-gray-200">Upload Cover Photo</span>
-                      <span className="text-[11px] text-[#4E5851] mt-0.5">PNG, JPG, WebP up to 5MB</span>
+                      <span className="text-xs font-bold text-[#0B0F0C]">Upload Cover Photo</span>
+                      <span className="text-[11px] text-[#6B756D] mt-0.5">PNG, JPG, WebP up to 5MB</span>
                     </>
                   )}
                   <input
@@ -755,25 +773,25 @@ const AdminBlog = () => {
               )}
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4E5851] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-[#6B756D] uppercase mb-1">
                   Or Direct Image URL
                 </label>
                 <input
                   type="text"
                   value={formData.featured_image}
                   onChange={(e) => setFormData({ ...formData, featured_image: e.target.value })}
-                  className="w-full px-3 py-2 border border-[#CFD6C8] dark:border-gray-700 rounded-xl bg-[#F4F6F1]/50 dark:bg-gray-900 text-xs text-[#0B0F0C] dark:text-white outline-none focus:border-[#1A7A4A]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 text-xs text-[#0B0F0C] outline-none transition-all"
                   placeholder="https://res.cloudinary.com/..."
                 />
               </div>
             </div>
 
             {/* Author Settings */}
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 space-y-4 shadow-2xs">
-              <h3 className="text-sm font-bold text-[#0B0F0C] dark:text-white">Author Profile</h3>
+            <div className="bg-white p-6 rounded-[28px] shadow-[0_10px_32px_rgba(11,15,12,0.04)] space-y-4">
+              <h3 className="text-sm font-extrabold text-[#0B0F0C]">Author Profile</h3>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4E5851] uppercase mb-1">Select Author</label>
+                <label className="block text-[11px] font-bold text-[#6B756D] uppercase mb-1">Select Author</label>
                 <select
                   value={selectedAuthorIdx !== -1 ? selectedAuthorIdx : 'new'}
                   onChange={(e) => {
@@ -797,7 +815,7 @@ const AdminBlog = () => {
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 border border-[#CFD6C8] dark:border-gray-700 rounded-xl bg-[#F4F6F1]/50 dark:bg-gray-900 text-xs text-[#0B0F0C] dark:text-white outline-none focus:border-[#1A7A4A]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 text-xs font-semibold text-[#0B0F0C] outline-none transition-all"
                 >
                   {uniqueAuthors.map((author, index) => (
                     <option key={index} value={index}>
@@ -821,7 +839,7 @@ const AdminBlog = () => {
                     </button>
                   </div>
                 ) : (
-                  <label className="w-12 h-12 rounded-full border-2 border-dashed border-[#CFD6C8] hover:border-[#1A7A4A] flex flex-col items-center justify-center cursor-pointer transition-colors bg-[#F4F6F1] dark:bg-gray-900 shrink-0">
+                  <label className="w-12 h-12 rounded-full border-2 border-dashed border-[#CFD6C8] hover:border-[#1A7A4A] flex flex-col items-center justify-center cursor-pointer transition-colors bg-[#F4F6F1] shrink-0">
                     {imageUploading.author ? (
                       <Loader2 className="w-4 h-4 text-[#1A7A4A] animate-spin" />
                     ) : (
@@ -837,58 +855,58 @@ const AdminBlog = () => {
                   </label>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold text-[#0B0F0C] dark:text-gray-300">Author Photo</p>
-                  <p className="text-[10px] text-[#4E5851]">Click circle to upload avatar</p>
+                  <p className="text-xs font-bold text-[#0B0F0C]">Author Photo</p>
+                  <p className="text-[11px] text-[#6B756D]">Click circle to upload avatar</p>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4E5851] mb-1">Author Name</label>
+                <label className="block text-xs font-bold text-[#6B756D] mb-1">Author Name</label>
                 <input
                   required
                   type="text"
                   value={formData.author_name}
                   onChange={(e) => setFormData({ ...formData, author_name: e.target.value })}
-                  className="w-full px-3 py-2 border border-[#CFD6C8] dark:border-gray-700 rounded-xl bg-[#F4F6F1]/50 dark:bg-gray-900 text-sm text-[#0B0F0C] dark:text-white outline-none focus:border-[#1A7A4A]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 text-sm text-[#0B0F0C] outline-none transition-all"
                   placeholder="Omobolaji Durojaiye"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4E5851] mb-1">Author Role</label>
+                <label className="block text-xs font-bold text-[#6B756D] mb-1">Author Role</label>
                 <input
                   required
                   type="text"
                   value={formData.author_role}
                   onChange={(e) => setFormData({ ...formData, author_role: e.target.value })}
-                  className="w-full px-3 py-2 border border-[#CFD6C8] dark:border-gray-700 rounded-xl bg-[#F4F6F1]/50 dark:bg-gray-900 text-sm text-[#0B0F0C] dark:text-white outline-none focus:border-[#1A7A4A]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 text-sm text-[#0B0F0C] outline-none transition-all"
                   placeholder="Co-Founder & CTO"
                 />
               </div>
             </div>
 
             {/* Publishing Settings */}
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 space-y-4 shadow-2xs">
-              <h3 className="text-sm font-bold text-[#0B0F0C] dark:text-white">Publishing</h3>
+            <div className="bg-white p-6 rounded-[28px] shadow-[0_10px_32px_rgba(11,15,12,0.04)] space-y-4">
+              <h3 className="text-sm font-extrabold text-[#0B0F0C]">Publishing</h3>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4E5851] mb-1">Estimated Read Time (mins)</label>
+                <label className="block text-xs font-bold text-[#6B756D] mb-1">Estimated Read Time (mins)</label>
                 <input
                   required
                   type="number"
                   min="1"
                   value={formData.read_time}
                   onChange={(e) => setFormData({ ...formData, read_time: parseInt(e.target.value, 10) || 1 })}
-                  className="w-full px-3 py-2 border border-[#CFD6C8] dark:border-gray-700 rounded-xl bg-[#F4F6F1]/50 dark:bg-gray-900 text-sm text-[#0B0F0C] dark:text-white outline-none focus:border-[#1A7A4A]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F6F1] focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 text-sm text-[#0B0F0C] outline-none transition-all"
                 />
               </div>
 
               <button
                 disabled={submitLoading}
                 type="submit"
-                className="w-full py-3 bg-[#0B0F0C] hover:bg-[#1A7A4A] text-white rounded-full font-semibold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 bg-[#DBF361] hover:brightness-95 text-[#0B0F0C] rounded-full font-extrabold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
-                {submitLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle size={17} />}
+                {submitLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle size={18} weight="bold" />}
                 <span>{formData.status === 'published' ? 'Save & Publish Article' : 'Save Draft'}</span>
               </button>
             </div>
@@ -900,37 +918,102 @@ const AdminBlog = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-5 border-[#E4E8DF] dark:border-gray-800">
+      {/* Monetra Editorial Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0B0F0C] dark:text-white flex items-center gap-2.5 tracking-tight">
-            <span className="w-9 h-9 rounded-2xl bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center">
-              <FileText size={19} weight="bold" />
-            </span>
-            <span>Blog Post Manager</span>
+          <h1 className="text-2xl sm:text-[30px] font-extrabold text-[#0B0F0C] tracking-tight">
+            Blog Post Manager
           </h1>
-          <p className="text-[#4E5851] dark:text-gray-400 text-sm mt-1">
+          <p className="text-[#6B756D] text-sm mt-1">
             Write, edit, and publish articles live on{' '}
             <a
               href="https://blog.usekasi.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#1A7A4A] font-semibold hover:underline inline-flex items-center gap-0.5"
+              className="text-[#1A7A4A] font-bold hover:underline inline-flex items-center gap-0.5"
             >
               blog.usekasi.com <ArrowUpRight size={13} />
             </a>
           </p>
         </div>
-        <button
-          type="button"
-          onClick={startCreate}
-          className="bg-[#0B0F0C] hover:bg-[#1A7A4A] text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
-        >
-          <Plus size={17} weight="bold" /> Write Article
-        </button>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B756D]" />
+            <input
+              type="text"
+              placeholder="Search articles or authors..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-11 pr-4 py-2.5 bg-white rounded-full text-sm text-[#0B0F0C] placeholder-[#8A948D] shadow-[0_4px_18px_rgba(11,15,12,0.04)] focus:outline-none focus:ring-2 focus:ring-[#1A7A4A]/20 transition-all"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={startCreate}
+            className="bg-[#DBF361] hover:brightness-95 text-[#0B0F0C] px-5 py-2.5 rounded-full text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_6px_20px_rgba(11,15,12,0.06)] shrink-0"
+          >
+            <Plus size={17} weight="bold" /> Write Article
+          </button>
+        </div>
+      </div>
+
+      {/* Monetra Bento Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white rounded-[24px] p-5 shadow-[0_10px_32px_rgba(11,15,12,0.04)] flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-[#F4F6F1] text-[#0B0F0C] flex items-center justify-center">
+                <FileText size={18} weight="bold" />
+              </span>
+              <span className="text-xs font-bold text-[#4E5851]">Total Articles</span>
+            </div>
+            <DotsThree size={20} className="text-[#8A948D]" />
+          </div>
+          <div className="flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-[#0B0F0C]">{posts.length}</span>
+            <span className="text-[11px] font-bold text-[#6B756D]">Editorial posts</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-[24px] p-5 shadow-[0_10px_32px_rgba(11,15,12,0.04)] flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center">
+                <Globe size={18} weight="bold" />
+              </span>
+              <span className="text-xs font-bold text-[#4E5851]">Published Live</span>
+            </div>
+            <DotsThree size={20} className="text-[#8A948D]" />
+          </div>
+          <div className="flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-[#1A7A4A]">{publishedCount}</span>
+            <span className="text-[11px] font-bold text-[#1A7A4A] bg-[#CCF4E8]/60 px-2.5 py-0.5 rounded-full">
+              On blog.usekasi.com
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-[24px] p-5 shadow-[0_10px_32px_rgba(11,15,12,0.04)] flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-[#E6F89C] text-[#0B0F0C] flex items-center justify-center">
+                <Edit size={18} weight="bold" />
+              </span>
+              <span className="text-xs font-bold text-[#4E5851]">Drafts</span>
+            </div>
+            <DotsThree size={20} className="text-[#8A948D]" />
+          </div>
+          <div className="flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-[#0B0F0C]">{draftCount}</span>
+            <span className="text-[11px] font-bold text-[#6B756D]">In progress</span>
+          </div>
+        </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-[#FEF3F2] text-[#D92D20] rounded-2xl flex items-start gap-2 border border-[#D92D20]/20 text-sm">
+        <div className="p-4 bg-[#FEF3F2] text-[#D92D20] rounded-[22px] flex items-start gap-2 text-sm">
           <AlertTriangle className="shrink-0 mt-0.5" size={18} />
           <div>
             <span className="font-bold">Error:</span> {error}
@@ -945,29 +1028,47 @@ const AdminBlog = () => {
         </div>
       )}
 
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-[#1A7A4A]" />
+      {/* Monetra Articles Table Card */}
+      <div className="bg-white rounded-[28px] p-5 sm:p-7 shadow-[0_10px_32px_rgba(11,15,12,0.04)]">
+        <div className="flex flex-wrap items-center gap-1.5 mb-5">
+          {['all', ...CATEGORIES].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                categoryFilter === cat
+                  ? 'bg-[#F4F6F1] text-[#0B0F0C]'
+                  : 'text-[#6B756D] hover:text-[#0B0F0C] hover:bg-[#F4F6F1]/50'
+              }`}
+            >
+              {cat === 'all' ? 'All Categories' : cat}
+            </button>
+          ))}
         </div>
-      ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 overflow-hidden shadow-2xs">
+
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <Loader2 className="w-8 h-8 animate-spin text-[#1A7A4A]" />
+          </div>
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F4F6F1]/70 dark:bg-gray-900/40 border-b border-[#E4E8DF] dark:border-gray-700 text-[11px] font-bold text-[#4E5851] uppercase tracking-wider">
-                  <th className="p-4">Cover & Title</th>
-                  <th className="p-4">Category</th>
-                  <th className="p-4">Author</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right">Actions</th>
+                <tr className="bg-[#F4F6F1] text-[11px] font-bold text-[#6B756D] uppercase tracking-wider">
+                  <th className="px-4 py-3.5 rounded-l-2xl">Cover & Title</th>
+                  <th className="px-4 py-3.5">Category</th>
+                  <th className="px-4 py-3.5">Author</th>
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-4 py-3.5 rounded-r-2xl text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E8DF] dark:divide-gray-800 text-sm">
-                {posts.map((post) => (
-                  <tr key={post.id} className="hover:bg-[#F4F6F1]/50 dark:hover:bg-gray-700/30 transition-colors">
-                    <td className="p-4">
+              <tbody className="divide-y divide-[#F4F6F1] text-sm">
+                {filteredPosts.map((post) => (
+                  <tr key={post.id} className="hover:bg-[#F4F6F1]/70 transition-colors">
+                    <td className="px-4 py-4">
                       <div className="flex items-center gap-3.5 min-w-[280px]">
-                        <div className="w-16 h-11 rounded-xl bg-[#ECEFE8] dark:bg-gray-900 border border-[#E4E8DF] dark:border-gray-700 overflow-hidden shrink-0">
+                        <div className="w-16 h-11 rounded-2xl bg-[#F4F6F1] overflow-hidden shrink-0">
                           {post.featured_image ? (
                             <img src={post.featured_image} alt={post.title} className="w-full h-full object-cover" />
                           ) : (
@@ -977,34 +1078,34 @@ const AdminBlog = () => {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-[#0B0F0C] dark:text-white truncate" title={post.title}>
+                          <p className="font-bold text-[#0B0F0C] truncate" title={post.title}>
                             {post.title}
                           </p>
-                          <p className="text-xs text-[#4E5851] truncate font-mono">/article/{post.slug}</p>
+                          <p className="text-xs text-[#6B756D] truncate font-mono">/article/{post.slug}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="p-4 whitespace-nowrap">
-                      <span className="px-3 py-1 text-[11px] font-semibold rounded-full bg-[#ECEFE8] text-[#0B0F0C] dark:bg-gray-700 dark:text-gray-200">
+                    <td className="px-4 py-4 whitespace-nowrap">
+                      <span className="px-3 py-1 text-[11px] font-bold rounded-full bg-[#F4F6F1] text-[#0B0F0C]">
                         {post.category}
                       </span>
                     </td>
-                    <td className="p-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
+                    <td className="px-4 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2.5">
                         {post.author_image ? (
-                          <img src={post.author_image} alt={post.author_name} className="w-7 h-7 rounded-full object-cover" />
+                          <img src={post.author_image} alt={post.author_name} className="w-8 h-8 rounded-full object-cover" />
                         ) : (
-                          <div className="w-7 h-7 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center font-bold text-xs shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center font-bold text-xs shrink-0">
                             {(post.author_name || 'K').charAt(0)}
                           </div>
                         )}
                         <div>
-                          <p className="font-semibold text-xs text-[#0B0F0C] dark:text-white">{post.author_name}</p>
-                          <p className="text-[10px] text-[#4E5851]">{post.author_role}</p>
+                          <p className="font-bold text-xs text-[#0B0F0C]">{post.author_name}</p>
+                          <p className="text-[10px] text-[#6B756D]">{post.author_role}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="p-4 whitespace-nowrap">
+                    <td className="px-4 py-4 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => togglePublish(post)}
@@ -1017,51 +1118,57 @@ const AdminBlog = () => {
                         {post.status === 'published' ? 'Live' : 'Draft'}
                       </button>
                     </td>
-                    <td className="p-4 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1">
+                    <td className="px-4 py-4 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1.5">
                         {post.status === 'published' && (
                           <a
                             href={`https://blog.usekasi.com/article/${post.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 hover:bg-[#ECEFE8] text-[#4E5851] hover:text-[#0B0F0C] rounded-lg transition-colors"
+                            className="w-8 h-8 bg-[#F4F6F1] hover:bg-[#ECEFE8] text-[#0B0F0C] rounded-full flex items-center justify-center transition-colors"
                             title="View Live Article"
                           >
-                            <ArrowUpRight size={16} />
+                            <ArrowUpRight size={15} />
                           </a>
                         )}
                         <button
                           type="button"
                           onClick={() => startEdit(post)}
-                          className="p-1.5 hover:bg-[#ECEFE8] dark:hover:bg-gray-700 text-[#4E5851] hover:text-[#1A7A4A] rounded-lg transition-colors cursor-pointer"
+                          className="w-8 h-8 bg-[#F4F6F1] hover:bg-[#CCF4E8] text-[#0B0F0C] hover:text-[#1A7A4A] rounded-full flex items-center justify-center transition-colors cursor-pointer"
                           title="Edit Post"
                         >
-                          <Edit size={16} />
+                          <Edit size={15} />
                         </button>
                         <button
                           type="button"
                           onClick={() => deletePost(post.id)}
-                          className="p-1.5 hover:bg-[#FEF3F2] text-[#4E5851] hover:text-[#D92D20] rounded-lg transition-colors cursor-pointer"
+                          className="w-8 h-8 bg-[#F4F6F1] hover:bg-[#FEF3F2] text-[#4E5851] hover:text-[#D92D20] rounded-full flex items-center justify-center transition-colors cursor-pointer"
                           title="Delete Post"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>
                   </tr>
                 ))}
-                {posts.length === 0 && (
+                {filteredPosts.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="p-14 text-center text-[#4E5851]">
-                      No blog posts written yet. Click <strong>Write Article</strong> to publish your first story.
+                    <td colSpan="5" className="p-14 text-center text-[#6B756D]">
+                      {posts.length === 0 ? (
+                        <>
+                          No blog posts written yet. Click <strong>Write Article</strong> to publish your first story.
+                        </>
+                      ) : (
+                        'No articles match your current filter.'
+                      )}
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

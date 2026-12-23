@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X, CircleNotch as Loader2, ListNumbers as ListOrdered, UserCircle, Users } from '@phosphor-icons/react';
+import {
+  X,
+  CircleNotch as Loader2,
+  ListNumbers as ListOrdered,
+  UserCircle,
+  Users,
+} from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import Offcanvas from '../../../components/common/Offcanvas';
 
@@ -9,8 +15,10 @@ const formatNaira = (amount) => {
     currency: 'NGN',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(amount || 0);
 };
+
+const PAID_STATUSES = ['Paid', 'Processing', 'Ready', 'Dispatched', 'Delivered', 'Completed'];
 
 const AdminInvoiceDetailModal = ({ isOpen, onClose, invoiceId }) => {
   const [data, setData] = useState(null);
@@ -30,129 +38,178 @@ const AdminInvoiceDetailModal = ({ isOpen, onClose, invoiceId }) => {
           if (response.data?.status === 'success') {
             setData(response.data.data);
           } else {
-            setError("Failed to fetch invoice details.");
+            setError('Failed to fetch invoice details.');
           }
         }
       } catch (err) {
-        if (isMounted) setError(err.response?.data?.message || "An error occurred");
+        if (isMounted) setError(err.response?.data?.message || 'An error occurred');
       } finally {
         if (isMounted) setLoading(false);
       }
     };
     fetchDetail();
-    
-    return () => { isMounted = false; };
+
+    return () => {
+      isMounted = false;
+    };
   }, [isOpen, invoiceId]);
 
   return (
-    <Offcanvas isOpen={isOpen} onClose={onClose} maxWidthClass="max-w-2xl">
+    <Offcanvas
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-2xl"
+      surfaceClassName="bg-white border-[#ECEFE8]"
+    >
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50 backdrop-blur sticky top-0 z-10">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Invoice Inspector</h2>
-          <button 
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[#F4F6F1] bg-white/95 backdrop-blur sticky top-0 z-10">
+          <div>
+            <h2 className="text-lg font-extrabold text-[#0B0F0C]">Invoice Inspector</h2>
+            <p className="text-xs text-[#6B756D]">Merchant receipt details and itemized breakdown</p>
+          </div>
+          <button
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
+            className="w-9 h-9 flex items-center justify-center text-[#6B756D] hover:text-[#0B0F0C] bg-[#F4F6F1] hover:bg-[#ECEFE8] rounded-full transition-colors cursor-pointer"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
         <div className="p-6">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-green-600 mb-4" />
-              <p className="text-gray-500">Decrypting invoice parameters...</p>
+              <Loader2 className="w-8 h-8 animate-spin text-[#1A7A4A] mb-3" />
+              <p className="text-sm text-[#6B756D]">Decrypting invoice parameters...</p>
             </div>
           ) : error ? (
-            <div className="p-4 bg-red-50 text-red-600 rounded-lg text-center">{error}</div>
+            <div className="p-4 bg-[#FEF3F2] text-[#D92D20] rounded-2xl text-center text-sm font-medium">
+              {error}
+            </div>
           ) : data ? (
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              
-              {/* Top Banner */}
-              <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-6 animate-in fade-in duration-300">
+              {/* Top Receipt Banner — Monetra Dark Kasi Card */}
+              <div
+                className="p-6 rounded-[26px] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_12px_32px_rgba(11,15,12,0.12)]"
+                style={{
+                  background:
+                    'radial-gradient(120% 100% at 0% 0%, rgba(26, 122, 74, 0.55) 0%, rgba(11, 15, 12, 0.98) 70%), #0B0F0C',
+                }}
+              >
                 <div>
-                  <p className="text-sm text-gray-500 uppercase tracking-wider font-semibold mb-1">Receipt ID</p>
-                  <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{data.reference}</h3>
+                  <p className="text-[11px] text-white/65 uppercase tracking-wider font-bold mb-1">
+                    Receipt ID
+                  </p>
+                  <h3 className="text-2xl font-extrabold text-white font-mono tracking-tight">
+                    {data.reference}
+                  </h3>
                 </div>
-                <div className="md:text-right">
-                   <p className="text-sm text-gray-500 uppercase tracking-wider font-semibold mb-1">Status</p>
-                   <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                      data.status === 'Paid' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                      data.status === 'Overdue' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                      'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
-                   }`}>{data.status}</span>
+                <div className="sm:text-right">
+                  <p className="text-[11px] text-white/65 uppercase tracking-wider font-bold mb-1.5">
+                    Status
+                  </p>
+                  <span
+                    className={`inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${
+                      PAID_STATUSES.includes(data.status)
+                        ? 'bg-[#DBF361] text-[#0B0F0C]'
+                        : data.status === 'Overdue' || data.status === 'Cancelled'
+                          ? 'bg-[#FEF3F2] text-[#D92D20]'
+                          : 'bg-white/15 text-white'
+                    }`}
+                  >
+                    {data.status}
+                  </span>
                 </div>
               </div>
 
               {/* People Context */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="p-5 border border-green-100 dark:border-green-900/40 bg-green-50/50 dark:bg-green-500/5 rounded-2xl">
-                    <div className="flex items-center gap-2 mb-3">
-                        <UserCircle className="text-green-600 w-5 h-5"/>
-                        <p className="font-semibold text-gray-900 dark:text-white">Billed From (Merchant)</p>
-                    </div>
-                    <p className="font-bold text-gray-800 dark:text-gray-200">{data.merchant?.business_name}</p>
-                    <p className="text-sm text-gray-500 mt-1">{data.merchant?.email}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-5 bg-[#F4F6F1] rounded-[24px]">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <span className="w-8 h-8 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center">
+                      <UserCircle className="w-5 h-5" weight="bold" />
+                    </span>
+                    <p className="text-xs font-extrabold text-[#6B756D] uppercase tracking-wider">
+                      Billed From (Merchant)
+                    </p>
+                  </div>
+                  <p className="font-extrabold text-[#0B0F0C]">{data.merchant?.business_name}</p>
+                  <p className="text-xs text-[#6B756D] mt-1">{data.merchant?.email}</p>
                 </div>
-                <div className="p-5 border border-blue-100 dark:border-blue-900/40 bg-blue-50/50 dark:bg-blue-500/5 rounded-2xl">
-                    <div className="flex items-center gap-2 mb-3">
-                        <Users className="text-blue-600 w-5 h-5"/>
-                        <p className="font-semibold text-gray-900 dark:text-white">Billed To (Client)</p>
-                    </div>
-                    <p className="font-bold text-gray-800 dark:text-gray-200">{data.customer?.name}</p>
-                    <p className="text-sm text-gray-500 mt-1">{data.customer?.email}</p>
+
+                <div className="p-5 bg-[#F4F6F1] rounded-[24px]">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <span className="w-8 h-8 rounded-full bg-[#E6F89C] text-[#0B0F0C] flex items-center justify-center">
+                      <Users className="w-5 h-5" weight="bold" />
+                    </span>
+                    <p className="text-xs font-extrabold text-[#6B756D] uppercase tracking-wider">
+                      Billed To (Client)
+                    </p>
+                  </div>
+                  <p className="font-extrabold text-[#0B0F0C]">{data.customer?.name}</p>
+                  <p className="text-xs text-[#6B756D] mt-1">{data.customer?.email}</p>
                 </div>
               </div>
 
               {/* Line Items */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-2">
-                    <div className="flex items-center gap-2 text-gray-900 dark:text-white font-semibold">
-                      <ListOrdered size={18} className="text-gray-500" />
-                      Line Items ({data.items?.length || 0})
-                    </div>
+              <div className="bg-[#F4F6F1]/60 p-5 rounded-[24px] space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[#0B0F0C] font-extrabold text-sm">
+                    <span className="w-7 h-7 rounded-full bg-white text-[#0B0F0C] flex items-center justify-center">
+                      <ListOrdered size={15} weight="bold" />
+                    </span>
+                    Line Items
+                  </div>
+                  <span className="text-[11px] font-bold bg-white text-[#4E5851] px-2.5 py-0.5 rounded-full">
+                    {data.items?.length || 0}
+                  </span>
                 </div>
+
                 {data.items?.length > 0 ? (
-                  <div className="space-y-3">
-                    {data.items.map(item => (
-                      <div key={item.id} className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div className="space-y-2.5">
+                    {data.items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-4 bg-white rounded-2xl flex flex-col sm:flex-row justify-between sm:items-center gap-3"
+                      >
                         <div className="flex-1">
-                          <p className="font-semibold text-gray-900 dark:text-white leading-snug">{item.description}</p>
+                          <p className="font-bold text-sm text-[#0B0F0C] leading-snug">
+                            {item.description}
+                          </p>
                         </div>
-                        <div className="flex items-center gap-6 sm:w-1/3 justify-between">
-                            <div className="text-sm text-gray-500">
-                                {item.quantity} x {formatNaira(item.unit_price)}
-                            </div>
-                            <div className="font-bold text-gray-900 dark:text-white whitespace-nowrap">
-                                {formatNaira(item.total_price)}
-                            </div>
+                        <div className="flex items-center gap-6 sm:w-2/5 justify-between">
+                          <div className="text-xs font-semibold text-[#6B756D]">
+                            {item.quantity} x {formatNaira(item.unit_price)}
+                          </div>
+                          <div className="font-extrabold text-sm text-[#0B0F0C] whitespace-nowrap">
+                            {formatNaira(item.total_price)}
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500 text-center py-4">No line items recorded.</p>
+                  <p className="text-xs text-[#6B756D] text-center py-4">No line items recorded.</p>
                 )}
               </div>
 
               {/* Totals Summary */}
-              <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                 <div className="w-full md:w-1/2 ml-auto space-y-3">
-                    <div className="flex justify-between text-sm text-gray-500 p-2">
-                        <span>Subtotal</span>
-                        <span className="font-medium text-gray-900 dark:text-white">{formatNaira(data.subtotal)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm text-gray-500 p-2 rounded bg-gray-50 dark:bg-gray-800/30">
-                        <span>VAT (Tax)</span>
-                        <span className="font-medium text-gray-900 dark:text-white">{formatNaira(data.tax_amount)}</span>
-                    </div>
-                    <div className="flex justify-between text-lg font-bold text-gray-900 dark:text-white p-3 bg-gray-100 dark:bg-gray-800 rounded-xl mt-2">
-                        <span>Total Paid</span>
-                        <span className="text-green-600 dark:text-green-500">{formatNaira(data.total_amount)}</span>
-                    </div>
-                 </div>
+              <div className="bg-[#F4F6F1] p-5 rounded-[24px]">
+                <div className="w-full sm:w-3/5 ml-auto space-y-2.5">
+                  <div className="flex justify-between text-xs font-semibold text-[#6B756D] px-2">
+                    <span>Subtotal</span>
+                    <span className="font-bold text-[#0B0F0C]">{formatNaira(data.subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-xs font-semibold text-[#6B756D] px-2">
+                    <span>VAT (Tax)</span>
+                    <span className="font-bold text-[#0B0F0C]">{formatNaira(data.tax_amount)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-base font-extrabold text-[#0B0F0C] px-4 py-3 bg-white rounded-2xl mt-2">
+                    <span>Total Paid</span>
+                    <span className="text-[#1A7A4A]">{formatNaira(data.total_amount)}</span>
+                  </div>
+                </div>
               </div>
-
             </div>
           ) : null}
         </div>

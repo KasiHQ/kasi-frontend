@@ -1,15 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { CreditCard, MagnifyingGlass as Search, ArrowDown as ArrowDownIcon, ArrowUp as ArrowUpIcon, CurrencyDollar as DollarSign, Pulse as Activity, X, CalendarBlank as Calendar, User, FileText, Hash, ShieldCheck, Bank as Landmark } from '@phosphor-icons/react';
+import {
+  CreditCard,
+  MagnifyingGlass as Search,
+  ArrowDown as ArrowDownIcon,
+  ArrowUp as ArrowUpIcon,
+  CurrencyDollar as DollarSign,
+  X,
+  User,
+  FileText,
+  Hash,
+  ShieldCheck,
+  Bank as Landmark,
+  DotsThree,
+} from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import { useToast } from '../../../context/ToastContext';
 import Offcanvas from '../../../components/common/Offcanvas';
+
+const PAID_SALE_STATUSES = ['Paid', 'Processing', 'Ready', 'Dispatched', 'Delivered', 'Completed'];
 
 const AdminTransactions = () => {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all'); // all, sale, subscription
-  const [selectedTx, setSelectedTx] = useState(null); // For offcanvas details
+  const [selectedTx, setSelectedTx] = useState(null);
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -19,7 +34,7 @@ const AdminTransactions = () => {
   const fetchTransactions = async () => {
     try {
       const res = await api.get('/api/kasisalienceadministration/transactions');
-      setTransactions(res.data.data);
+      setTransactions(res.data.data || []);
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed to load transactions', 'error');
     } finally {
@@ -33,193 +48,247 @@ const AdminTransactions = () => {
     const refId = tx.reference_id || '';
     const desc = tx.description || '';
 
-    const matchesSearch = 
-      bizName.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    const matchesSearch =
+      bizName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       refId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       desc.toLowerCase().includes(searchTerm.toLowerCase());
-      
+
     const matchesFilter = filterType === 'all' || tx.transaction_type === filterType;
-    
+
     return matchesSearch && matchesFilter;
   });
 
   // Calculate gross sales (Paid sales GMV)
   const totalGrossSales = transactions
-    .filter(t => t.transaction_type === 'sale' && t.status === 'Paid')
-    .reduce((sum, t) => sum + t.amount, 0);
+    .filter((t) => t.transaction_type === 'sale' && PAID_SALE_STATUSES.includes(t.status))
+    .reduce((sum, t) => sum + (t.amount || 0), 0);
 
   // Calculate platform sales commission fees collected (2%)
   const totalCommissions = transactions
-    .filter(t => t.transaction_type === 'sale' && t.status === 'Paid')
+    .filter((t) => t.transaction_type === 'sale' && PAID_SALE_STATUSES.includes(t.status))
     .reduce((sum, t) => sum + (t.fee || 0), 0);
 
   // Calculate subscription plan revenues
   const totalSubscriptions = transactions
-    .filter(t => t.transaction_type === 'subscription' && t.status === 'success')
-    .reduce((sum, t) => sum + t.amount, 0);
+    .filter((t) => t.transaction_type === 'subscription' && t.status === 'success')
+    .reduce((sum, t) => sum + (t.amount || 0), 0);
 
   // Calculate overall direct platform earnings (Commission + Subscriptions!)
   const totalPlatformEarnings = totalCommissions + totalSubscriptions;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Global Financial Audit</h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Immutable platform ledger monitoring all vendor customer sales, commissions, and premium plan subscriptions.
-        </p>
-      </div>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Gross Sales */}
-        <div className="bg-white dark:bg-dark-card rounded-xl p-5 border border-gray-150 dark:border-dark-border shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Total Platform GMV</p>
-            <h3 className="text-xl font-extrabold text-gray-900 dark:text-white">₦ {totalGrossSales.toLocaleString(undefined, { minimumFractionDigits: 0 })}</h3>
-            <p className="text-[10px] text-gray-400 font-semibold mt-1">Gross paid vendor sales</p>
-          </div>
-          <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
-            <DollarSign size={20} />
-          </div>
+    <div className="space-y-6">
+      {/* Monetra Editorial Header + Floating Search Pill */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-[30px] font-extrabold text-[#0B0F0C] tracking-tight">
+            Global Financial Audit
+          </h1>
+          <p className="text-[#6B756D] text-sm mt-1">
+            Immutable platform ledger monitoring all vendor customer sales, commissions, and premium plan subscriptions.
+          </p>
         </div>
 
-        {/* Total Platform Fee Commissions */}
-        <div className="bg-white dark:bg-dark-card rounded-xl p-5 border border-gray-150 dark:border-dark-border shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Total Commissions (2%)</p>
-            <h3 className="text-xl font-extrabold text-[#1A7A4A] dark:text-emerald-400">₦ {totalCommissions.toLocaleString(undefined, { minimumFractionDigits: 0 })}</h3>
-            <p className="text-[10px] text-gray-400 font-semibold mt-1">Auto Paystack split fees</p>
-          </div>
-          <div className="w-10 h-10 bg-green-50 text-[#1A7A4A] rounded-lg flex items-center justify-center shrink-0">
-            <ShieldCheck size={20} />
-          </div>
-        </div>
-
-        {/* Subscription Revenue */}
-        <div className="bg-white dark:bg-dark-card rounded-xl p-5 border border-gray-150 dark:border-dark-border shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Subscription Revenue</p>
-            <h3 className="text-xl font-extrabold text-gray-900 dark:text-white">₦ {totalSubscriptions.toLocaleString(undefined, { minimumFractionDigits: 0 })}</h3>
-            <p className="text-[10px] text-gray-400 font-semibold mt-1">Direct merchant upgrades</p>
-          </div>
-          <div className="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center shrink-0">
-            <CreditCard size={20} />
-          </div>
-        </div>
-
-        {/* Total Platform Earnings */}
-        <div className="bg-white dark:bg-dark-card rounded-xl p-5 border border-gray-150 dark:border-dark-border shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Total Kasi Earnings</p>
-            <h3 className="text-xl font-extrabold text-blue-600 dark:text-sky-400">₦ {totalPlatformEarnings.toLocaleString(undefined, { minimumFractionDigits: 0 })}</h3>
-            <p className="text-[10px] text-gray-400 font-semibold mt-1">Commission + Subscriptions</p>
-          </div>
-          <div className="w-10 h-10 bg-sky-50 text-sky-600 rounded-lg flex items-center justify-center shrink-0">
-            <Landmark size={20} />
-          </div>
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white dark:bg-dark-card p-4 rounded-xl border border-gray-150 dark:border-dark-border shadow-sm">
-        <div className="relative w-full sm:w-96 flex-shrink-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+        <div className="relative w-full md:w-88">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6B756D]" size={17} />
           <input
             type="text"
             placeholder="Search merchants, emails, references or descriptions..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-dark-bg border border-gray-200 dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A7A4A]/20 transition-all dark:text-white text-sm"
+            className="w-full pl-11 pr-4 py-2.5 bg-white rounded-full text-sm text-[#0B0F0C] placeholder-[#8A948D] shadow-[0_4px_18px_rgba(11,15,12,0.04)] focus:outline-none focus:ring-2 focus:ring-[#1A7A4A]/20 transition-all"
           />
-        </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="w-full sm:w-auto px-4 py-2 bg-gray-50 dark:bg-dark-bg border border-gray-200 dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A7A4A]/20 dark:text-white text-sm font-semibold"
-          >
-            <option value="all">All Platform Payments</option>
-            <option value="sale">Merchant Customer Sales</option>
-            <option value="subscription">Merchant Plan Subscriptions</option>
-          </select>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white dark:bg-dark-card rounded-xl shadow-sm border border-gray-150 dark:border-dark-border overflow-hidden">
+      {/* Monetra Bento Summary Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* Hero Feature Card: Total Kasi Earnings */}
+        <div
+          className="rounded-[24px] p-5 text-white relative overflow-hidden shadow-[0_12px_32px_rgba(11,15,12,0.12)] flex flex-col justify-between"
+          style={{
+            background:
+              'radial-gradient(120% 100% at 0% 0%, rgba(26, 122, 74, 0.55) 0%, rgba(11, 15, 12, 0.98) 68%), #0B0F0C',
+          }}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-white/12 text-[#DBF361] flex items-center justify-center">
+                <Landmark size={18} weight="bold" />
+              </span>
+              <span className="text-xs font-bold text-white/80">Total Kasi Earnings</span>
+            </div>
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DBF361] text-[#0B0F0C]">
+              Net Platform
+            </span>
+          </div>
+          <div>
+            <h3 className="text-2xl font-extrabold text-white tracking-tight">
+              ₦ {totalPlatformEarnings.toLocaleString(undefined, { minimumFractionDigits: 0 })}
+            </h3>
+            <p className="text-[11px] text-white/65 font-medium mt-1">Commission + Subscriptions</p>
+          </div>
+        </div>
+
+        {/* Gross Sales */}
+        <div className="bg-white rounded-[24px] p-5 shadow-[0_10px_32px_rgba(11,15,12,0.04)] flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-[#F4F6F1] text-[#0B0F0C] flex items-center justify-center">
+                <DollarSign size={18} weight="bold" />
+              </span>
+              <span className="text-xs font-bold text-[#4E5851]">Total Platform GMV</span>
+            </div>
+            <DotsThree size={20} className="text-[#8A948D]" />
+          </div>
+          <div>
+            <h3 className="text-2xl font-extrabold text-[#0B0F0C] tracking-tight">
+              ₦ {totalGrossSales.toLocaleString(undefined, { minimumFractionDigits: 0 })}
+            </h3>
+            <p className="text-[11px] text-[#6B756D] font-medium mt-1">Gross paid vendor sales</p>
+          </div>
+        </div>
+
+        {/* Total Platform Fee Commissions */}
+        <div className="bg-white rounded-[24px] p-5 shadow-[0_10px_32px_rgba(11,15,12,0.04)] flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center">
+                <ShieldCheck size={18} weight="bold" />
+              </span>
+              <span className="text-xs font-bold text-[#4E5851]">Total Commissions (2%)</span>
+            </div>
+            <DotsThree size={20} className="text-[#8A948D]" />
+          </div>
+          <div>
+            <h3 className="text-2xl font-extrabold text-[#1A7A4A] tracking-tight">
+              ₦ {totalCommissions.toLocaleString(undefined, { minimumFractionDigits: 0 })}
+            </h3>
+            <p className="text-[11px] text-[#6B756D] font-medium mt-1">Auto Paystack split fees</p>
+          </div>
+        </div>
+
+        {/* Subscription Revenue */}
+        <div className="bg-white rounded-[24px] p-5 shadow-[0_10px_32px_rgba(11,15,12,0.04)] flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-[#E6F89C] text-[#0B0F0C] flex items-center justify-center">
+                <CreditCard size={18} weight="bold" />
+              </span>
+              <span className="text-xs font-bold text-[#4E5851]">Subscription Revenue</span>
+            </div>
+            <DotsThree size={20} className="text-[#8A948D]" />
+          </div>
+          <div>
+            <h3 className="text-2xl font-extrabold text-[#0B0F0C] tracking-tight">
+              ₦ {totalSubscriptions.toLocaleString(undefined, { minimumFractionDigits: 0 })}
+            </h3>
+            <p className="text-[11px] text-[#6B756D] font-medium mt-1">Direct merchant upgrades</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Monetra Ledger Table Card */}
+      <div className="bg-white rounded-[28px] p-5 sm:p-7 shadow-[0_10px_32px_rgba(11,15,12,0.04)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'all', label: 'All Platform Payments' },
+              { id: 'sale', label: 'Merchant Customer Sales' },
+              { id: 'subscription', label: 'Merchant Plan Subscriptions' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilterType(tab.id)}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  filterType === tab.id
+                    ? 'bg-[#F4F6F1] text-[#0B0F0C]'
+                    : 'text-[#6B756D] hover:text-[#0B0F0C] hover:bg-[#F4F6F1]/50'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="self-start sm:self-center bg-[#CCF4E8] text-[#0F5533] text-xs font-bold px-3.5 py-1.5 rounded-full">
+            {filteredTransactions.length} entries
+          </span>
+        </div>
+
         {loading ? (
-          <div className="flex justify-center p-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A7A4A]"></div>
+          <div className="flex justify-center p-14">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1A7A4A]" />
           </div>
         ) : filteredTransactions.length === 0 ? (
-          <div className="p-12 text-center text-gray-500 text-sm">
+          <div className="p-14 text-center text-[#6B756D] text-sm">
             {searchTerm ? 'No payments found matching your search.' : 'No financial transactions recorded yet.'}
           </div>
         ) : (
-          <div className="overflow-x-auto min-h-[400px]">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 dark:bg-dark-bg text-gray-500 font-semibold border-b border-gray-150 dark:border-dark-border text-xs uppercase tracking-wider">
-                <tr>
-                  <th className="px-6 py-4">Timestamp</th>
-                  <th className="px-6 py-4">Merchant Vendor</th>
-                  <th className="px-6 py-4">Description</th>
-                  <th className="px-6 py-4">Type</th>
-                  <th className="px-6 py-4 text-right">Commission Fee</th>
-                  <th className="px-6 py-4 text-right">Gross Amount</th>
-                  <th className="px-6 py-4 text-center">Status</th>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr className="bg-[#F4F6F1] text-[11px] font-bold text-[#6B756D] uppercase tracking-wider">
+                  <th className="px-4 py-3.5 rounded-l-2xl">Timestamp</th>
+                  <th className="px-4 py-3.5">Merchant Vendor</th>
+                  <th className="px-4 py-3.5">Description</th>
+                  <th className="px-4 py-3.5">Type</th>
+                  <th className="px-4 py-3.5 text-right">Commission Fee</th>
+                  <th className="px-4 py-3.5 text-right">Gross Amount</th>
+                  <th className="px-4 py-3.5 rounded-r-2xl text-center">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-dark-border font-medium">
+              <tbody className="divide-y divide-[#F4F6F1] font-medium">
                 {filteredTransactions.map((tx) => {
                   const isSale = tx.transaction_type === 'sale';
-                  const isPaid = tx.status === 'Paid' || tx.status === 'success';
+                  const isPaid = PAID_SALE_STATUSES.includes(tx.status) || tx.status === 'success';
                   return (
-                    <tr 
-                      key={tx.id} 
+                    <tr
+                      key={tx.id}
                       onClick={() => setSelectedTx(tx)}
-                      className="hover:bg-gray-50/50 dark:hover:bg-dark-bg cursor-pointer transition-colors"
+                      className="hover:bg-[#F4F6F1]/70 cursor-pointer transition-colors group"
                     >
-                      <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400 font-mono">
+                      <td className="px-4 py-4 whitespace-nowrap text-xs text-[#6B756D] font-mono">
                         {new Date(tx.created_at).toLocaleDateString()}
-                        <div className="text-[10px] mt-0.5">{new Date(tx.created_at).toLocaleTimeString()}</div>
+                        <div className="text-[10px] mt-0.5 text-[#8A948D]">
+                          {new Date(tx.created_at).toLocaleTimeString()}
+                        </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="font-bold text-gray-900 dark:text-white">{tx.business_name}</div>
-                        <div className="text-xs text-gray-500 font-mono">{tx.email}</div>
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <div className="font-bold text-[#0B0F0C]">{tx.business_name}</div>
+                        <div className="text-xs text-[#6B756D] font-mono">{tx.email}</div>
                       </td>
-                      <td className="px-6 py-4 text-gray-900 dark:text-light max-w-xs truncate">
-                        {tx.description}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 text-[#2C352E] max-w-xs truncate">{tx.description}</td>
+                      <td className="px-4 py-4 whitespace-nowrap">
                         {isSale ? (
-                          <span className="inline-flex items-center gap-1 bg-green-50 dark:bg-green-950/20 text-[#1A7A4A] dark:text-emerald-400 px-2.5 py-1 rounded-full text-[10px] font-bold border border-green-100 dark:border-green-950/30">
+                          <span className="inline-flex items-center gap-1 bg-[#CCF4E8] text-[#0F5533] px-3 py-1 rounded-full text-[11px] font-bold">
                             Customer Sale
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 bg-purple-50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-400 px-2.5 py-1 rounded-full text-[10px] font-bold border border-purple-100 dark:border-purple-950/30">
+                          <span className="inline-flex items-center gap-1 bg-[#E6F89C] text-[#0B0F0C] px-3 py-1 rounded-full text-[11px] font-bold">
                             Subscription
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap text-xs font-mono font-bold text-red-500">
+                      <td className="px-4 py-4 text-right whitespace-nowrap text-xs font-mono font-bold text-[#D92D20]">
                         {isSale && isPaid ? (
-                          `-₦${tx.fee.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+                          `-₦${(tx.fee || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
                         ) : (
-                          <span className="text-gray-400 italic font-normal">N/A</span>
+                          <span className="text-[#8A948D] italic font-normal">N/A</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap font-extrabold text-gray-900 dark:text-white">
-                        ₦{tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      <td className="px-4 py-4 text-right whitespace-nowrap font-extrabold text-[#0B0F0C]">
+                        ₦{(tx.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-center">
+                      <td className="px-4 py-4 whitespace-nowrap text-center">
                         {isPaid ? (
-                          <span className="bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 px-2 py-1 rounded-full text-[10px] font-bold border border-green-100 dark:border-green-900/50">
+                          <span className="bg-[#CCF4E8] text-[#0F5533] px-3 py-1 rounded-full text-[11px] font-bold">
                             Success
                           </span>
                         ) : (
-                          <span className="bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 px-2 py-1 rounded-full text-[10px] font-bold border border-amber-100 dark:border-amber-900/50">
+                          <span className="bg-[#FEF6E6] text-[#B45309] px-3 py-1 rounded-full text-[11px] font-bold">
                             Pending
                           </span>
                         )}
@@ -237,124 +306,152 @@ const AdminTransactions = () => {
       <Offcanvas
         isOpen={Boolean(selectedTx)}
         onClose={() => setSelectedTx(null)}
-        maxWidthClass="max-w-[450px]"
-        surfaceClassName="bg-white dark:bg-dark-card border-[#E4E8DF] dark:border-dark-border"
+        maxWidthClass="max-w-[460px]"
+        surfaceClassName="bg-white border-[#ECEFE8]"
       >
         {selectedTx && (
           <>
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-150 dark:border-dark-border bg-gray-50 dark:bg-dark-bg/50 shrink-0">
+            <div className="flex items-center justify-between p-6 border-b border-[#F4F6F1] bg-white shrink-0">
               <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${selectedTx.transaction_type === 'sale' ? 'bg-green-100 text-green-600' : 'bg-purple-100 text-purple-600'}`}>
-                   {selectedTx.transaction_type === 'sale' ? <ArrowUpIcon size={20} /> : <ArrowDownIcon size={20} />}
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                    selectedTx.transaction_type === 'sale'
+                      ? 'bg-[#CCF4E8] text-[#1A7A4A]'
+                      : 'bg-[#E6F89C] text-[#0B0F0C]'
+                  }`}
+                >
+                  {selectedTx.transaction_type === 'sale' ? (
+                    <ArrowUpIcon size={20} weight="bold" />
+                  ) : (
+                    <ArrowDownIcon size={20} weight="bold" />
+                  )}
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-gray-900 dark:text-white">Transaction Breakdown</h2>
-                  <p className="text-xs text-gray-500">{new Date(selectedTx.created_at).toLocaleString()}</p>
+                  <h2 className="text-base font-extrabold text-[#0B0F0C]">Transaction Breakdown</h2>
+                  <p className="text-xs text-[#6B756D]">
+                    {new Date(selectedTx.created_at).toLocaleString()}
+                  </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setSelectedTx(null)}
-                className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-dark-border rounded-full transition-colors cursor-pointer"
+                className="w-9 h-9 flex items-center justify-center text-[#6B756D] hover:text-[#0B0F0C] bg-[#F4F6F1] hover:bg-[#ECEFE8] rounded-full transition-colors cursor-pointer"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
             {/* Content Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
-               
-               {/* Amount Gigantic Display */}
-               <div className="text-center py-6 bg-gray-50 dark:bg-dark-bg rounded-2xl border border-gray-150 dark:border-dark-border">
-                 <p className="text-xs font-semibold text-gray-400 mb-1">Total Transaction Amount</p>
-                 <h1 className="text-3xl font-black text-gray-900 dark:text-white">
-                   ₦ {selectedTx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                 </h1>
-               </div>
+              {/* Amount Hero Card */}
+              <div className="text-center py-7 px-5 bg-[#F4F6F1] rounded-[24px]">
+                <p className="text-xs font-bold text-[#6B756D] mb-1.5">Total Transaction Amount</p>
+                <h1 className="text-3xl font-extrabold text-[#0B0F0C] tracking-tight">
+                  ₦ {(selectedTx.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </h1>
+              </div>
 
-               {/* Split calculation detail for sales */}
-               {selectedTx.transaction_type === 'sale' && selectedTx.status === 'Paid' && (
-                 <div className="bg-[#FFFDF5] border border-[#FEF08A] rounded-2xl p-4 space-y-3 font-semibold text-xs text-gray-700">
-                   <h4 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Split Settlement Details</h4>
-                   
-                   <div className="flex justify-between items-center">
-                     <span className="text-gray-500 font-medium">Customer Paid (Gross)</span>
-                     <span className="text-gray-900 font-bold">₦{selectedTx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                   </div>
-                   <div className="flex justify-between items-center">
-                     <span className="text-gray-500 font-medium">Kasi Commission (2% platform fee)</span>
-                     <span className="text-red-500 font-bold">-₦{selectedTx.fee.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                   </div>
-                   <div className="border-t border-dashed border-gray-200 my-1" />
-                   <div className="flex justify-between items-center">
-                     <span className="text-gray-800 font-extrabold">Instant Merchant Payout (98%)</span>
-                     <span className="text-[#1A7A4A] font-black text-sm">₦{selectedTx.net_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                   </div>
-                 </div>
-               )}
+              {/* Split calculation detail for sales */}
+              {selectedTx.transaction_type === 'sale' && PAID_SALE_STATUSES.includes(selectedTx.status) && (
+                <div className="bg-[#F4F6F1]/70 rounded-[22px] p-5 space-y-3 font-semibold text-xs text-[#2C352E]">
+                  <h4 className="text-[10px] font-bold text-[#6B756D] uppercase tracking-wider">
+                    Split Settlement Details
+                  </h4>
 
-               {/* Meta Details Grid */}
-               <div className="space-y-4 pt-2">
-                 
-                 <div className="flex items-start gap-4">
-                   <div className="p-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-lg">
-                     <User size={18} />
-                   </div>
-                   <div>
-                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5">Merchant Vendor</p>
-                     <p className="text-sm font-bold text-gray-900 dark:text-light mb-0.5">{selectedTx.business_name}</p>
-                     <p className="text-xs text-gray-500 font-mono">{selectedTx.email}</p>
-                   </div>
-                 </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#6B756D] font-medium">Customer Paid (Gross)</span>
+                    <span className="text-[#0B0F0C] font-bold">
+                      ₦{(selectedTx.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#6B756D] font-medium">Kasi Commission (2% platform fee)</span>
+                    <span className="text-[#D92D20] font-bold">
+                      -₦{(selectedTx.fee || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="border-t border-dashed border-[#D8DFD2] my-1" />
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#0B0F0C] font-extrabold">Instant Merchant Payout (98%)</span>
+                    <span className="text-[#1A7A4A] font-extrabold text-sm">
+                      ₦{(selectedTx.net_amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+              )}
 
-                 <div className="flex items-start gap-4">
-                   <div className="p-2 bg-orange-50 dark:bg-orange-900/20 text-orange-600 rounded-lg">
-                     <FileText size={18} />
-                   </div>
-                   <div>
-                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5">Description</p>
-                     <p className="text-sm font-semibold text-gray-900 dark:text-light leading-relaxed">{selectedTx.description}</p>
-                   </div>
-                 </div>
+              {/* Meta Details Grid */}
+              <div className="space-y-3.5 pt-1">
+                <div className="flex items-start gap-3.5 p-4 rounded-[20px] bg-[#F4F6F1]/60">
+                  <div className="w-9 h-9 rounded-full bg-white text-[#0B0F0C] flex items-center justify-center shrink-0">
+                    <User size={17} weight="bold" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold text-[#6B756D] uppercase tracking-wider mb-0.5">
+                      Merchant Vendor
+                    </p>
+                    <p className="text-sm font-bold text-[#0B0F0C] mb-0.5">{selectedTx.business_name}</p>
+                    <p className="text-xs text-[#6B756D] font-mono truncate">{selectedTx.email}</p>
+                  </div>
+                </div>
 
-                 <div className="flex items-start gap-4">
-                   <div className="p-2 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded-lg">
-                     <Hash size={18} />
-                   </div>
-                   <div className="w-full">
-                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5">Reference ID</p>
-                     <div className="text-xs font-mono bg-gray-50 dark:bg-dark-bg p-2 rounded border border-gray-200 dark:border-dark-border text-gray-600 dark:text-gray-400 break-all select-all font-semibold">
-                       {selectedTx.reference_id || 'N/A'}
-                     </div>
-                   </div>
-                 </div>
+                <div className="flex items-start gap-3.5 p-4 rounded-[20px] bg-[#F4F6F1]/60">
+                  <div className="w-9 h-9 rounded-full bg-white text-[#1A7A4A] flex items-center justify-center shrink-0">
+                    <FileText size={17} weight="bold" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#6B756D] uppercase tracking-wider mb-0.5">
+                      Description
+                    </p>
+                    <p className="text-sm font-semibold text-[#0B0F0C] leading-relaxed">
+                      {selectedTx.description}
+                    </p>
+                  </div>
+                </div>
 
-                 <div className="flex items-start gap-4">
-                   <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-                     <ShieldCheck size={18} />
-                   </div>
-                   <div>
-                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5">Transaction Type</p>
-                     <p className="text-sm font-semibold text-gray-900 dark:text-light capitalize">{selectedTx.transaction_type}</p>
-                   </div>
-                 </div>
+                <div className="flex items-start gap-3.5 p-4 rounded-[20px] bg-[#F4F6F1]/60">
+                  <div className="w-9 h-9 rounded-full bg-white text-[#0B0F0C] flex items-center justify-center shrink-0">
+                    <Hash size={17} weight="bold" />
+                  </div>
+                  <div className="w-full min-w-0">
+                    <p className="text-[10px] font-bold text-[#6B756D] uppercase tracking-wider mb-1">
+                      Reference ID
+                    </p>
+                    <div className="text-xs font-mono bg-white px-3 py-2 rounded-xl text-[#2C352E] break-all select-all font-semibold">
+                      {selectedTx.reference_id || 'N/A'}
+                    </div>
+                  </div>
+                </div>
 
-               </div>
+                <div className="flex items-start gap-3.5 p-4 rounded-[20px] bg-[#F4F6F1]/60">
+                  <div className="w-9 h-9 rounded-full bg-[#CCF4E8] text-[#1A7A4A] flex items-center justify-center shrink-0">
+                    <ShieldCheck size={17} weight="bold" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-[#6B756D] uppercase tracking-wider mb-0.5">
+                      Transaction Type
+                    </p>
+                    <p className="text-sm font-bold text-[#0B0F0C] capitalize">
+                      {selectedTx.transaction_type}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-            
+
             {/* Footer */}
-            <div className="p-4 border-t border-gray-150 dark:border-dark-border bg-gray-50 dark:bg-dark-bg shrink-0">
-               <button 
-                 onClick={() => setSelectedTx(null)}
-                 className="w-full py-2.5 bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-dark-bg text-gray-700 dark:text-light font-bold rounded-xl transition-colors shadow-sm cursor-pointer text-xs"
-               >
-                 Close Details
-               </button>
+            <div className="p-5 border-t border-[#F4F6F1] bg-white shrink-0">
+              <button
+                onClick={() => setSelectedTx(null)}
+                className="w-full py-3 bg-[#F4F6F1] hover:bg-[#ECEFE8] text-[#0B0F0C] font-bold rounded-full transition-colors cursor-pointer text-xs"
+              >
+                Close Details
+              </button>
             </div>
           </>
         )}
       </Offcanvas>
-
     </div>
   );
 };

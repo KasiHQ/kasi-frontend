@@ -125,6 +125,7 @@ function RoutedErrorBoundary({ children }) {
 }
 
 const MainLayout = lazy(() => import('./components/layout/MainLayout'));
+const AdminLayout = lazy(() => import('./modules/Admin/components/AdminLayout'));
 const Dashboard = lazy(() => import('./modules/Dashboard/pages/Dashboard'));
 const Invoices = lazy(() => import('./modules/Invoices/pages/Invoices'));
 const Settings = lazy(() => import('./modules/Settings/pages/Settings'));
@@ -422,7 +423,10 @@ function App() {
                           </ProtectedRoute>
                         }
                       />
+                    </Route>
 
+                    {/* Dedicated Monetra-Pattern Admin Shell (isolated strictly to Admin routes) */}
+                    <Route element={<AdminLayout />}>
                       <Route
                         path="/kasisalienceadministration"
                         element={
