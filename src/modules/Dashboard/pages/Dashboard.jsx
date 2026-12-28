@@ -256,6 +256,32 @@ const Dashboard = () => {
   );
 };
 
+const PAID_INVOICE_STATUSES = [
+  'Paid',
+  'Processing',
+  'Packed',
+  'Ready',
+  'Ready for Pickup',
+  'Dispatched',
+  'In Transit',
+  'Delivered',
+  'Collected',
+  'Completed',
+];
+
+const FULFILLED_INVOICE_STATUSES = ['Delivered', 'Collected', 'Completed'];
+
+const parseInvoiceLocalDate = (inv) => {
+  const raw = inv?.date_issued || inv?.created_at;
+  if (!raw) return new Date(0);
+  if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const [y, m, d] = raw.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? new Date(0) : parsed;
+};
+
 /* ── SERVICE DASHBOARD CONTENT ────────────────────────────────────────── */
 
 const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNaira, invoices, services }) => {
@@ -273,37 +299,40 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
     ...conversations.map(c => c.customer_phone || c.customer_name).filter(Boolean),
     ...bookings.map(b => b.customer?.phone || b.customer?.name).filter(Boolean),
   ]).size;
-  const paidInvoices = invoices.filter(i => i.status === 'Paid');
+  const paidInvoices = React.useMemo(
+    () => invoices.filter(i => PAID_INVOICE_STATUSES.includes(i.status)),
+    [invoices]
+  );
 
-  // Calculate real week-over-week revenue
+  // Rolling last-7-days revenue (so Monday mornings still show the past 7 days of sales)
   const thisWeekRevenue = React.useMemo(() => {
-    const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)));
-    startOfWeek.setHours(0, 0, 0, 0);
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - 6);
     return paidInvoices
-      .filter(inv => new Date(inv.date_issued) >= startOfWeek)
-      .reduce((s, inv) => s + (inv.total_amount || 0), 0);
+      .filter(inv => parseInvoiceLocalDate(inv) >= cutoff)
+      .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
   }, [paidInvoices]);
 
   const lastWeekRevenue = React.useMemo(() => {
-    const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)));
-    startOfWeek.setHours(0, 0, 0, 0);
-    const startOfLastWeek = new Date(startOfWeek);
-    startOfLastWeek.setDate(startOfLastWeek.getDate() - 7);
+    const currentCutoff = new Date();
+    currentCutoff.setHours(0, 0, 0, 0);
+    currentCutoff.setDate(currentCutoff.getDate() - 6);
+    const prevCutoff = new Date(currentCutoff);
+    prevCutoff.setDate(prevCutoff.getDate() - 7);
     return paidInvoices
       .filter(inv => {
-        const d = new Date(inv.date_issued);
-        return d >= startOfLastWeek && d < startOfWeek;
+        const d = parseInvoiceLocalDate(inv);
+        return d >= prevCutoff && d < currentCutoff;
       })
-      .reduce((s, inv) => s + (inv.total_amount || 0), 0);
+      .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
   }, [paidInvoices]);
 
   const trendText = React.useMemo(() => {
     const diff = thisWeekRevenue - lastWeekRevenue;
     return diff >= 0
-      ? `+₦${diff.toLocaleString()} vs last week`
-      : `-₦${Math.abs(diff).toLocaleString()} vs last week`;
+      ? `+₦${diff.toLocaleString()} vs prior 7d`
+      : `-₦${Math.abs(diff).toLocaleString()} vs prior 7d`;
   }, [thisWeekRevenue, lastWeekRevenue]);
 
   const topServices = React.useMemo(() => {
@@ -606,46 +635,59 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
 const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline, products, formatNaira }) => {
   const navigate = useNavigate();
   const [revenuePeriod, setRevenuePeriod] = useState('Week');
-  const paidInvoices = invoices.filter(i => i.status === 'Paid');
-  const totalRevenue = paidInvoices.reduce((s, i) => s + (i.total_amount || 0), 0);
-  const uniqueCustomers = new Set(conversations.map(c => c.customer_phone || c.customer_name)).size;
-  const deliveredCount = (pipeline['Delivered'] || 0) + (pipeline['Paid'] || 0);
-  const needsAttention = pipeline['Requires Attention'] || 0;
+  const paidInvoices = React.useMemo(
+    () => invoices.filter(i => PAID_INVOICE_STATUSES.includes(i.status)),
+    [invoices]
+  );
+  const totalRevenue = paidInvoices.reduce((s, i) => s + Number(i.total_amount || 0), 0);
+  const fulfilledCount = paidInvoices.filter(i => FULFILLED_INVOICE_STATUSES.includes(i.status)).length;
+  const uniqueCustomers = new Set([
+    ...conversations.map(c => c.customer_phone || c.customer_name).filter(Boolean),
+    ...paidInvoices.map(i => i.customer?.phone || i.customer?.name).filter(Boolean),
+  ]).size;
+  const needsAttention =
+    pipeline['Requires Attention'] ??
+    conversations.filter(c => c.status === 'Requires Attention').length;
+  const computedAiResolution =
+    analytics?.ai_resolution_rate ??
+    (conversations.length > 0
+      ? Number((((conversations.length - needsAttention) / conversations.length) * 100).toFixed(1))
+      : 100);
 
-  // Calculate real week-over-week revenue
+  // Rolling last-7-days revenue (so Monday mornings still show the past 7 days of sales)
   const thisWeekRevenue = React.useMemo(() => {
-    const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1))); 
-    startOfWeek.setHours(0,0,0,0);
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - 6);
     return paidInvoices
-      .filter(inv => new Date(inv.date_issued) >= startOfWeek)
-      .reduce((s, inv) => s + (inv.total_amount || 0), 0);
+      .filter(inv => parseInvoiceLocalDate(inv) >= cutoff)
+      .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
   }, [paidInvoices]);
 
   const lastWeekRevenue = React.useMemo(() => {
-    const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1))); 
-    startOfWeek.setHours(0,0,0,0);
-    const startOfLastWeek = new Date(startOfWeek);
-    startOfLastWeek.setDate(startOfLastWeek.getDate() - 7);
+    const currentCutoff = new Date();
+    currentCutoff.setHours(0, 0, 0, 0);
+    currentCutoff.setDate(currentCutoff.getDate() - 6);
+    const prevCutoff = new Date(currentCutoff);
+    prevCutoff.setDate(prevCutoff.getDate() - 7);
     return paidInvoices
       .filter(inv => {
-        const d = new Date(inv.date_issued);
-        return d >= startOfLastWeek && d < startOfWeek;
+        const d = parseInvoiceLocalDate(inv);
+        return d >= prevCutoff && d < currentCutoff;
       })
-      .reduce((s, inv) => s + (inv.total_amount || 0), 0);
+      .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
   }, [paidInvoices]);
 
   const trendText = React.useMemo(() => {
     const diff = thisWeekRevenue - lastWeekRevenue;
     return diff >= 0 
-      ? `+₦${diff.toLocaleString()} vs last week`
-      : `-₦${Math.abs(diff).toLocaleString()} vs last week`;
+      ? `+₦${diff.toLocaleString()} vs prior 7d`
+      : `-₦${Math.abs(diff).toLocaleString()} vs prior 7d`;
   }, [thisWeekRevenue, lastWeekRevenue]);
 
   const stats = [
     { 
-      label: 'REVENUE THIS WEEK', 
+      label: 'REVENUE (LAST 7 DAYS)', 
       value: formatNaira(thisWeekRevenue), 
       icon: PiTrendUp, 
       bg: 'bg-[#E6F89C] dark:bg-emerald-950/40', 
@@ -661,16 +703,16 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
       sub: 'WhatsApp + Instagram'
     },
     { 
-      label: 'TRANSACTIONS', 
-      value: deliveredCount.toString(), 
+      label: 'PAID ORDERS', 
+      value: paidInvoices.length.toString(), 
       icon: PiCheckCircle, 
       bg: 'bg-[#ECEFE8] dark:bg-gray-700/60', 
       color: 'text-[#0B0F0C] dark:text-emerald-400',
-      sub: `${deliveredCount} delivered`
+      sub: `${fulfilledCount} fulfilled · ${formatNaira(totalRevenue)} all-time`
     },
     { 
       label: 'AI RESOLUTION', 
-      value: `${analytics?.ai_resolution_rate || 91.8}%`, 
+      value: `${computedAiResolution}%`, 
       icon: PiCpu, 
       bg: 'bg-[#FDE1D3] dark:bg-amber-950/40', 
       color: 'text-[#0B0F0C] dark:text-amber-300',
@@ -679,28 +721,31 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
     },
   ];
 
-  const liveConversations = conversations.filter(c => c.status !== 'In Progress').slice(0, 5);
+  const liveConversations = conversations.slice(0, 5);
 
   const topProducts = React.useMemo(() => {
     if (!products || products.length === 0) return [];
     
-    // Count real units sold from paid invoices
+    // Count real units sold from all paid/fulfilled invoices (case-insensitive)
     const productSalesMap = {};
     paidInvoices.forEach(inv => {
       if (inv.items) {
         inv.items.forEach(item => {
-          const desc = item.description || "";
-          const qty = item.quantity || 1;
+          const desc = (item.description || "").trim().toLowerCase();
+          if (!desc || desc === 'delivery fee') return;
+          const qty = Number(item.quantity || 1);
           productSalesMap[desc] = (productSalesMap[desc] || 0) + qty;
         });
       }
     });
 
     return products.map(p => {
-      const unitsSold = productSalesMap[p.name] || 0; 
-      const margin = p.cost_price && p.price ? 
-        Math.round(((p.price - p.cost_price) / p.price) * 100) : 
-        0;
+      const pKey = (p.name || "").trim().toLowerCase();
+      const unitsSold = productSalesMap[pKey] || 0;
+      const hasCost = Boolean(p.cost_price && p.price && Number(p.cost_price) > 0);
+      const margin = hasCost
+        ? Math.round(((Number(p.price) - Number(p.cost_price)) / Number(p.price)) * 100)
+        : null;
         
       return { ...p, unitsSold, margin };
     }).sort((a, b) => b.unitsSold - a.unitsSold).slice(0, 4);
@@ -858,8 +903,17 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
                   <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">units sold</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">{tp.margin}%</div>
-                  <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">margin</div>
+                  {tp.margin !== null ? (
+                    <>
+                      <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">{tp.margin}%</div>
+                      <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">margin</div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">₦{Number(tp.price || 0).toLocaleString()}</div>
+                      <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">unit price</div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -1137,24 +1191,21 @@ const getRevenueChartData = (paidInvoices, period = 'Week') => {
   const now = new Date();
 
   if (period === 'Month') {
-    // Group by 4 weeks of current month or last 30 days in 5-day intervals
     const weeks = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     return weeks.map((w, idx) => {
       const wStart = new Date(now.getFullYear(), now.getMonth(), 1 + idx * 7);
       const wEnd = new Date(now.getFullYear(), now.getMonth(), 1 + (idx + 1) * 7);
       const val = paidInvoices
         .filter(inv => {
-          const d = new Date(inv.date_issued);
+          const d = parseInvoiceLocalDate(inv);
           return d >= wStart && (idx === 3 ? d <= now : d < wEnd);
         })
-        .reduce((s, inv) => s + (inv.total_amount || 0), 0);
+        .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
       return { name: w, value: val };
     });
   }
 
   if (period === 'All time') {
-    // Last 6 months
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const result = [];
     for (let i = 5; i >= 0; i--) {
@@ -1163,33 +1214,32 @@ const getRevenueChartData = (paidInvoices, period = 'Week') => {
       const mYear = d.getFullYear();
       const val = paidInvoices
         .filter(inv => {
-          const invDate = new Date(inv.date_issued);
+          const invDate = parseInvoiceLocalDate(inv);
           return invDate.getMonth() === mIdx && invDate.getFullYear() === mYear;
         })
-        .reduce((s, inv) => s + (inv.total_amount || 0), 0);
+        .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
       result.push({ name: `${months[mIdx]}`, value: val });
     }
     return result;
   }
 
-  // Default: 'Week'
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const currentDay = now.getDay();
-  const distance = currentDay === 0 ? -6 : 1 - currentDay;
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() + distance);
-  startOfWeek.setHours(0, 0, 0, 0);
-
-  return days.map((day, i) => {
+  // Default: 'Week' -> Rolling last 7 days ending today
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const result = [];
+  for (let offset = 6; offset >= 0; offset--) {
+    const dayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const y = dayDate.getFullYear();
+    const m = dayDate.getMonth();
+    const dNum = dayDate.getDate();
     const dayRevenue = paidInvoices
       .filter(inv => {
-        const d = new Date(inv.date_issued);
-        const targetDay = (i + 1) % 7;
-        return d >= startOfWeek && d.getDay() === targetDay;
+        const invD = parseInvoiceLocalDate(inv);
+        return invD.getFullYear() === y && invD.getMonth() === m && invD.getDate() === dNum;
       })
-      .reduce((s, inv) => s + (inv.total_amount || 0), 0);
-    return { name: day, value: dayRevenue }; 
-  });
+      .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
+    result.push({ name: dayNames[dayDate.getDay()], value: dayRevenue });
+  }
+  return result;
 };
 
 const getWeeklyRevenueData = (paidInvoices) => getRevenueChartData(paidInvoices, 'Week');

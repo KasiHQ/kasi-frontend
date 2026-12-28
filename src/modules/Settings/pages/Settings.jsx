@@ -1224,7 +1224,12 @@ const Settings = () => {
                             When customers buy from your WhatsApp catalog or AI agents, payments are split instantly. Your revenue lands directly in your bank account.
                         </p>
 
-                        {billingDetails?.account_number && !isEditingPayout ? (
+                        {(() => {
+                            const savedAccNum = billingDetails?.account_number || user?.account_number;
+                            const savedBankName = billingDetails?.bank_name || user?.bank_name;
+                            const savedAccName = billingDetails?.account_name || user?.account_name;
+                            const hasCompleteSavedBank = Boolean(savedAccNum && savedBankName);
+                            return hasCompleteSavedBank && !isEditingPayout ? (
                             <div className="space-y-6">
                                 {billingDetails?.subaccount_connected === false ? (
                                     <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-amber-900">
@@ -1244,11 +1249,11 @@ const Settings = () => {
                                                 setIsBankVerified(false);
                                                 setFormData(prev => ({
                                                     ...prev,
-                                                    bank_name: billingDetails?.bank_name || prev.bank_name,
-                                                    account_number: billingDetails?.account_number || prev.account_number,
-                                                    account_name: billingDetails?.account_name || prev.account_name
+                                                    bank_name: savedBankName || prev.bank_name,
+                                                    account_number: savedAccNum || prev.account_number,
+                                                    account_name: savedAccName || prev.account_name
                                                 }));
-                                                const matchedBank = banksList.find(b => b.name?.toLowerCase() === billingDetails?.bank_name?.toLowerCase());
+                                                const matchedBank = banksList.find(b => b.name?.toLowerCase() === savedBankName?.toLowerCase());
                                                 if (billingDetails?.bank_code) setBankCode(billingDetails.bank_code);
                                                 else if (matchedBank) setBankCode(matchedBank.code);
                                             }}
@@ -1279,12 +1284,13 @@ const Settings = () => {
                                                 setIsBankVerified(false);
                                                 setFormData(prev => ({
                                                     ...prev,
-                                                    bank_name: billingDetails?.bank_name || prev.bank_name,
-                                                    account_number: billingDetails?.account_number || prev.account_number,
-                                                    account_name: billingDetails?.account_name || prev.account_name
+                                                    bank_name: savedBankName || prev.bank_name,
+                                                    account_number: savedAccNum || prev.account_number,
+                                                    account_name: savedAccName || prev.account_name
                                                 }));
-                                                const matchedBank = banksList.find(b => b.name?.toLowerCase() === billingDetails?.bank_name?.toLowerCase());
-                                                if (matchedBank) setBankCode(matchedBank.code);
+                                                const matchedBank = banksList.find(b => b.name?.toLowerCase() === savedBankName?.toLowerCase());
+                                                if (billingDetails?.bank_code) setBankCode(billingDetails.bank_code);
+                                                else if (matchedBank) setBankCode(matchedBank.code);
                                             }}
                                             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100/70 dark:bg-emerald-950/40 text-[#1C774E] dark:text-[#DBF361] border border-emerald-200/60 dark:border-emerald-800/50 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs w-fit"
                                         >
@@ -1295,22 +1301,22 @@ const Settings = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
                                         <div className="space-y-1">
                                             <p className="text-gray-400 text-xs">Bank Name</p>
-                                            <p className="font-bold text-gray-800">{billingDetails?.bank_name}</p>
+                                            <p className="font-bold text-gray-800">{savedBankName}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-gray-400 text-xs">Account Number</p>
-                                            <p className="font-bold text-gray-800 font-mono tracking-wider">{billingDetails?.account_number}</p>
+                                            <p className="font-bold text-gray-800 font-mono tracking-wider">{savedAccNum}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-gray-400 text-xs">Resolved Account Name</p>
-                                            <p className="font-bold text-gray-800">{billingDetails?.account_name}</p>
+                                            <p className="font-bold text-gray-800">{savedAccName}</p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         ) : (
                             <div className="space-y-6">
-                                {billingDetails?.account_number && isEditingPayout ? (
+                                {hasCompleteSavedBank && isEditingPayout ? (
                                     <div className="bg-sky-50 border border-sky-200 rounded-2xl p-5 flex gap-4 text-sm text-sky-800">
                                         <Landmark size={24} className="shrink-0 mt-0.5 text-sky-600" />
                                         <div className="space-y-1">
@@ -1460,7 +1466,8 @@ const Settings = () => {
                                     )}
                                 </div>
                             </div>
-                        )}
+                        );
+                        })()}
                     </div>
                 </div>
             )}
