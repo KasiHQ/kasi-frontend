@@ -644,9 +644,12 @@ const Settings = () => {
             const res = await api.get('/api/billing/subscription-details');
             if (res.data && res.data.data) {
                 setBillingDetails(res.data.data);
-                // Pre-verify bank if details exist in response
+                // Pre-verify bank if details and Paystack subaccount exist in response
                 if (res.data.data.account_number && res.data.data.bank_name) {
                     setIsBankVerified(true);
+                    if (res.data.data.bank_code) {
+                        setBankCode(res.data.data.bank_code);
+                    }
                 }
             }
         } catch (err) {
@@ -1223,15 +1226,48 @@ const Settings = () => {
 
                         {billingDetails?.account_number && !isEditingPayout ? (
                             <div className="space-y-6">
-                                <div className="bg-[#ECFDF3] border border-[#B0D9C1] rounded-2xl p-5 flex gap-4 text-sm text-[#027A48]">
-                                    <ShieldCheck size={24} className="shrink-0 mt-0.5" />
-                                    <div className="space-y-1">
-                                        <h4 className="font-bold text-base">Direct Settlement Enabled</h4>
-                                        <p className="text-xs text-[#027A48]/80 leading-relaxed">
-                                            Your bank account is fully verified. Payments made by your customers are split instantly at the payment processor level via your custom Paystack Subaccount. Kasi holds zero vendor funds.
-                                        </p>
+                                {billingDetails?.subaccount_connected === false ? (
+                                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-amber-900">
+                                        <div className="flex gap-4">
+                                            <AlertTriangle size={24} className="shrink-0 mt-0.5 text-amber-600" />
+                                            <div className="space-y-1">
+                                                <h4 className="font-bold text-base">Paystack Split Subaccount Needs Sync</h4>
+                                                <p className="text-xs text-amber-800/90 leading-relaxed">
+                                                    Your bank details are saved, but no active Paystack split subaccount is linked yet. Click Re-sync Split Subaccount so 98% of every sale settles directly to your bank.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setIsEditingPayout(true);
+                                                setIsBankVerified(false);
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    bank_name: billingDetails?.bank_name || prev.bank_name,
+                                                    account_number: billingDetails?.account_number || prev.account_number,
+                                                    account_name: billingDetails?.account_name || prev.account_name
+                                                }));
+                                                const matchedBank = banksList.find(b => b.name?.toLowerCase() === billingDetails?.bank_name?.toLowerCase());
+                                                if (billingDetails?.bank_code) setBankCode(billingDetails.bank_code);
+                                                else if (matchedBank) setBankCode(matchedBank.code);
+                                            }}
+                                            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                                        >
+                                            Re-sync Split Subaccount
+                                        </button>
                                     </div>
-                                </div>
+                                ) : (
+                                    <div className="bg-[#ECFDF3] border border-[#B0D9C1] rounded-2xl p-5 flex gap-4 text-sm text-[#027A48]">
+                                        <ShieldCheck size={24} className="shrink-0 mt-0.5" />
+                                        <div className="space-y-1">
+                                            <h4 className="font-bold text-base">Direct Settlement Enabled (98% Vendor / 2% Platform)</h4>
+                                            <p className="text-xs text-[#027A48]/80 leading-relaxed">
+                                                Your bank account is verified and linked to Paystack Subaccount{billingDetails?.subaccount_code ? ` (${billingDetails.subaccount_code})` : ''}. Payments made by your customers split automatically at the processor level.
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
 
                                 <div className="border border-gray-100 rounded-2xl p-5 space-y-4 bg-gray-50/50">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-200/60 pb-3">
