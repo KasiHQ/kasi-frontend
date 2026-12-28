@@ -919,10 +919,37 @@ const Chats = () => {
     );
   };
 
+  const inferLinkButtonLabel = (url, fullText = '') => {
+    const low = (url || '').toLowerCase();
+    if (low.includes('checkout.paystack.com') || low.includes('paystack.shop') || low.includes('/api/public/pay/')) {
+      const m = (fullText || '').match(/₦\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/g);
+      if (m && m.length > 0) {
+        const amt = m[m.length - 1].replace(/\s+/g, '');
+        if (`Pay ${amt}`.length <= 20) return `Pay ${amt}`;
+      }
+      return 'Pay Now';
+    }
+    if (low.includes('maps.google.') || low.includes('google.com/maps') || low.includes('goo.gl/maps') || low.includes('maps.app.goo.gl')) {
+      return 'Open in Maps';
+    }
+    if (low.includes('/api/public/invoices/') || low.split('?')[0].endsWith('.pdf')) {
+      return 'View Invoice';
+    }
+    return 'Open Link';
+  };
+
   const renderFormattedText = (content, isOutgoing) => {
     if (!content) return null;
+    // Strip legacy link lead-in lines so buttons stand cleanly on their own in the DM inbox too
+    const cleanedContent = isOutgoing
+      ? content
+          .replace(/^[ \t]*(?:💳|🗺️|🔗|📄)?[ \t]*\*?(?:Pay here|Pay Securely Online|Payment Link|Google Maps(?: Pin)?|Store Map|View Order|View PDF Invoice)\*?[ \t:👇👆]*$/gim, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim()
+      : content;
+
     const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = content.split(urlRegex);
+    const parts = cleanedContent.split(urlRegex);
     return parts.map((part, i) => {
       if (part.match(urlRegex)) {
         const { url, trailing } = cleanTrailingUrlPunctuation(part);
@@ -935,15 +962,32 @@ const Chats = () => {
           );
         }
 
+        if (isOutgoing) {
+          const btnLabel = inferLinkButtonLabel(url, content);
+          return (
+            <React.Fragment key={i}>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#0B0F0C] hover:bg-[#DBF361] font-bold text-xs shadow-sm transition-colors no-underline"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span>{btnLabel}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              {trailing}
+            </React.Fragment>
+          );
+        }
+
         return (
           <React.Fragment key={i}>
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`underline font-bold break-all transition-colors ${
-                isOutgoing ? 'text-emerald-100 hover:text-white' : 'text-[#1A7A4A] hover:text-[#0F5533]'
-              }`}
+              className="underline font-bold break-all transition-colors text-[#1A7A4A] hover:text-[#0F5533]"
               onClick={(e) => e.stopPropagation()}
             >
               {url}
