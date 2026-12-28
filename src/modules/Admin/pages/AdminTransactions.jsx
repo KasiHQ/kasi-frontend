@@ -17,7 +17,18 @@ import api from '../../../api/axios';
 import { useToast } from '../../../context/ToastContext';
 import Offcanvas from '../../../components/common/Offcanvas';
 
-const PAID_SALE_STATUSES = ['Paid', 'Processing', 'Ready', 'Dispatched', 'Delivered', 'Completed'];
+const PAID_SALE_STATUSES = [
+  'Paid',
+  'Processing',
+  'Packed',
+  'Ready',
+  'Ready for Pickup',
+  'Dispatched',
+  'In Transit',
+  'Delivered',
+  'Collected',
+  'Completed',
+];
 
 const AdminTransactions = () => {
   const [transactions, setTransactions] = useState([]);

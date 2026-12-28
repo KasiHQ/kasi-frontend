@@ -11,6 +11,21 @@ import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { useNavigate } from 'react-router-dom';
 import Offcanvas from '../../../components/common/Offcanvas';
 
+const PAID_INVOICE_STATUSES = [
+  'Paid',
+  'Processing',
+  'Packed',
+  'Ready',
+  'Ready for Pickup',
+  'Dispatched',
+  'In Transit',
+  'Delivered',
+  'Collected',
+  'Completed',
+];
+
+const isPaidStatus = (status) => PAID_INVOICE_STATUSES.includes(status);
+
 /* ── Ledger Split Calculation Card ─────────────────── */
 const SplitLedgerCard = ({ total, fee, bankName, accNumber }) => {
   const net = total - fee;
@@ -28,10 +43,10 @@ const SplitLedgerCard = ({ total, fee, bankName, accNumber }) => {
         {/* 2% Kasi platform Fee */}
         <div className="flex justify-between items-center text-sm">
           <div className="flex items-center gap-1.5">
-            <span className="text-gray-500 dark:text-gray-400 font-medium">Platform Fee (Paid by Customer)</span>
+            <span className="text-gray-500 dark:text-gray-400 font-medium">Platform Fee (2%)</span>
             <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-100 dark:border-green-800/50">Auto Routing</span>
           </div>
-          <span className="font-semibold text-gray-600 dark:text-gray-300">₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <span className="font-semibold text-gray-600 dark:text-gray-300">-₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
 
         <div className="border-t border-dashed border-gray-200 dark:border-gray-700 my-2" />
@@ -39,8 +54,8 @@ const SplitLedgerCard = ({ total, fee, bankName, accNumber }) => {
         {/* 98% Merchant Net Payout */}
         <div className="flex justify-between items-center">
           <div className="flex flex-col">
-            <span className="text-sm font-bold text-gray-800 dark:text-gray-200">Instant Vendor Revenue (100% of Product Price)</span>
-            <span className="text-[10px] text-gray-400 dark:text-gray-500">100% of product price settled directly</span>
+            <span className="text-sm font-bold text-gray-800 dark:text-gray-200">Direct Vendor Payout (98%)</span>
+            <span className="text-[10px] text-gray-400 dark:text-gray-500">Settled directly to your connected bank</span>
           </div>
           <span className="text-base font-extrabold text-primary dark:text-emerald-400">₦{net.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
@@ -71,7 +86,7 @@ const SplitLedgerCard = ({ total, fee, bankName, accNumber }) => {
 /* ── Payment Detail Modal Content ─────────────────── */
 const PaymentDetail = ({ invoice, user }) => {
   if (!invoice) return null;
-  const isPaid = invoice.status === 'Paid';
+  const isPaid = isPaidStatus(invoice.status);
   const total = invoice.total_amount || 0;
   const fee = invoice.platform_fee || (total * 0.02);
 
@@ -205,8 +220,8 @@ const Payments = () => {
       } else {
         data = await getLocalInvoices();
       }
-      // Filter out non-paid invoices for this Finance Audit view
-      const paidData = data.filter(inv => inv.status === 'Paid');
+      // Include all paid & post-payment fulfilment states (Packed, Ready, In Transit, Delivered, Collected, etc.)
+      const paidData = (Array.isArray(data) ? data : []).filter(inv => isPaidStatus(inv.status));
       setInvoices(paidData);
     } catch (error) {
       console.error('Error fetching invoices:', error);
@@ -221,8 +236,8 @@ const Payments = () => {
   };
 
   // Filter calculations
-  const paidInvoices = invoices.filter(inv => inv.status === 'Paid');
-  const pendingInvoices = invoices.filter(inv => inv.status === 'Pending');
+  const paidInvoices = invoices.filter(inv => isPaidStatus(inv.status));
+  const pendingInvoices = invoices.filter(inv => !isPaidStatus(inv.status));
 
   // Math totals
   const totalGrossRevenue = paidInvoices.reduce((sum, p) => sum + (p.total_amount || 0), 0);
@@ -232,10 +247,11 @@ const Payments = () => {
 
   // Search and status filters
   const filteredInvoices = invoices.filter(inv => {
-    const matchesSearch = inv.reference.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = (inv.reference || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (inv.customer?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
     
     if (statusFilter === 'ALL') return matchesSearch;
+    if (statusFilter === 'Paid') return matchesSearch && isPaidStatus(inv.status);
     return matchesSearch && inv.status === statusFilter;
   });
 
@@ -313,7 +329,7 @@ const Payments = () => {
             <div className="w-8 h-8 rounded-xl bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
               <ShieldCheck size={16} />
             </div>
-            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Direct Vendor Revenue (100%)</p>
+            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Direct Vendor Revenue (98%)</p>
           </div>
           <p className="text-2xl font-bold text-[#1A7A4A] dark:text-emerald-400">₦{netVendorEarnings.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
         </div>
@@ -324,7 +340,7 @@ const Payments = () => {
             <div className="w-8 h-8 rounded-xl bg-[#ECEFE8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
               <Wallet size={16} />
             </div>
-            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Platform Fees (Paid by Customer)</p>
+            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Platform Fees (2%)</p>
           </div>
           <p className="text-2xl font-bold text-[#0B0F0C] dark:text-white">₦{totalPlatformFees.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
         </div>
@@ -421,7 +437,7 @@ const Payments = () => {
                   </tr>
                 ) : (
                   filteredInvoices.slice((auditPage - 1) * 15, auditPage * 15).map((inv) => {
-                    const isPaid = inv.status === 'Paid';
+                    const isPaid = isPaidStatus(inv.status);
                     const fee = inv.platform_fee || (inv.total_amount * 0.02);
                     const vendorNet = inv.total_amount - fee;
                     return (
@@ -509,7 +525,7 @@ const Payments = () => {
                   <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Audit Ref</th>
                   <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Split Account</th>
                   <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Platform Fee (2%)</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Vendor Payout (100% of product price)</th>
+                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Vendor Payout (98%)</th>
                   <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-center">Payout Routing</th>
                 </tr>
               </thead>
