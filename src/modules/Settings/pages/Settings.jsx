@@ -1266,9 +1266,9 @@ const Settings = () => {
                                     <div className="bg-[#ECFDF3] border border-[#B0D9C1] rounded-2xl p-5 flex gap-4 text-sm text-[#027A48]">
                                         <ShieldCheck size={24} className="shrink-0 mt-0.5" />
                                         <div className="space-y-1">
-                                            <h4 className="font-bold text-base">Direct Settlement Enabled (98% Vendor / 2% Platform)</h4>
+                                            <h4 className="font-bold text-base">Direct Settlement Enabled</h4>
                                             <p className="text-xs text-[#027A48]/80 leading-relaxed">
-                                                Your bank account is verified and linked to Paystack Subaccount{billingDetails?.subaccount_code ? ` (${billingDetails.subaccount_code})` : ''}. Payments made by your customers split automatically at the processor level.
+                                                Your bank account is verified and linked for direct payouts.
                                             </p>
                                         </div>
                                     </div>
