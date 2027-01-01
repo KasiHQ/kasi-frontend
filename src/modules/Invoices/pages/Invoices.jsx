@@ -1,537 +1,569 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus, MagnifyingGlass as Search, Funnel as Filter, DotsThree as MoreHorizontal, FileText, DownloadSimple as Download, ShareNetwork as Share2, Eye, Trash, CheckCircle } from '@phosphor-icons/react';
+import { createPortal } from 'react-dom';
+import {
+  MagnifyingGlass as Search,
+  DotsThree as MoreHorizontal,
+  FileText,
+  DownloadSimple as Download,
+  ShareNetwork as Share2,
+  Eye,
+  Trash,
+  CheckCircle,
+  X,
+} from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import useNetwork from '../../../hooks/useNetwork';
 import { getLocalInvoices, addInvoiceToLocal } from '../../../db/db';
-import Button from '../../../components/ui/Button';
 import { useToast } from '../../../context/ToastContext';
 import DeleteConfirmModal from '../../../components/ui/DeleteConfirmModal';
 import DetailModal from '../../../components/ui/DetailModal';
 import { TableSkeleton } from '../../../components/ui/Skeleton';
+import { getAvatarInitials } from '../../../utils/formatters';
+import {
+  AppSectionLabel,
+  AppPageHeader,
+  PillButton,
+  AppBadge,
+  AppTable,
+  AppThead,
+  AppTh,
+  AppTbody,
+} from '../../../components/ui/AppUI';
 
 /* ── Invoice Detail Modal Content ─────────────────── */
 const InvoiceDetail = ({ invoice }) => {
-    if (!invoice) return null;
+  if (!invoice) return null;
 
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'Paid': return 'bg-blue-100 text-blue-700';
-            case 'In Transit': return 'bg-orange-100 text-orange-700';
-            case 'Delivered': return 'bg-green-100 text-green-700';
-            case 'Unpaid': return 'bg-red-100 text-red-700';
-            case 'Pending': return 'bg-yellow-100 text-yellow-700';
-            default: return 'bg-gray-100 text-gray-700';
-        }
-    };
+  const subtotal =
+    invoice.items?.reduce((sum, item) => sum + (item.total_price || item.quantity * item.unit_price), 0) ||
+    invoice.total_amount ||
+    0;
+  const tax = subtotal * 0.075;
 
-    const subtotal = invoice.items?.reduce((sum, item) => sum + (item.total_price || item.quantity * item.unit_price), 0) || invoice.total_amount;
-    const tax = subtotal * 0.075;
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <AppBadge status={invoice.status} dot />
+        <span className="text-xs font-mono text-[var(--text-muted)]">Ref: {invoice.reference}</span>
+      </div>
 
-    return (
-        <div className="space-y-5">
-            {/* Status + Dates */}
-            <div className="flex items-center justify-between">
-                <span className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusColor(invoice.status)}`}>
-                    {invoice.status}
-                </span>
-                <span className="text-xs text-gray-400">Ref: {invoice.reference}</span>
-            </div>
+      <div className="bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl p-4">
+        <AppSectionLabel className="block mb-1">Billed To</AppSectionLabel>
+        <p className="font-semibold text-[var(--text)] text-sm">{invoice.customer?.name}</p>
+        {invoice.customer?.phone && (
+          <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5">{invoice.customer.phone}</p>
+        )}
+        {invoice.customer?.email && (
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">{invoice.customer.email}</p>
+        )}
 
-            {/* Customer info */}
-            <div className="bg-gray-50 rounded-xl p-4">
-                <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Billed To</p>
-                <p className="font-bold text-gray-900">{invoice.customer?.name}</p>
-                {invoice.customer?.phone && <p className="text-sm text-gray-500">{invoice.customer.phone}</p>}
-                {invoice.customer?.email && <p className="text-sm text-gray-500">{invoice.customer.email}</p>}
-                
-                {invoice.delivery_address && (
-                    <div className="mt-3 pt-3 border-t border-gray-200">
-                        <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Delivery Address</p>
-                        <p className="text-sm text-gray-800">{invoice.delivery_address}</p>
-                    </div>
-                )}
-                {invoice.rider_name && (
-                    <div className="mt-3 pt-3 border-t border-gray-200">
-                        <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Rider Info</p>
-                        <p className="text-sm font-semibold text-gray-800">{invoice.rider_name} - {invoice.rider_phone}</p>
-                    </div>
-                )}
-            </div>
+        {invoice.delivery_address && (
+          <div className="mt-3 pt-3 border-t border-[var(--border)]">
+            <AppSectionLabel className="block mb-1">Delivery Address</AppSectionLabel>
+            <p className="text-xs text-[var(--text)]">{invoice.delivery_address}</p>
+          </div>
+        )}
+        {invoice.rider_name && (
+          <div className="mt-3 pt-3 border-t border-[var(--border)]">
+            <AppSectionLabel className="block mb-1">Rider Info</AppSectionLabel>
+            <p className="text-xs font-semibold text-[var(--text)]">
+              {invoice.rider_name} {invoice.rider_phone ? `· ${invoice.rider_phone}` : ''}
+            </p>
+          </div>
+        )}
+      </div>
 
-            {/* Dates */}
-            <div className="grid grid-cols-2 gap-4">
-                <div className="bg-gray-50 rounded-xl p-3">
-                    <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Date Issued</p>
-                    <p className="font-semibold text-gray-800 text-sm">{invoice.date_issued}</p>
-                </div>
-                <div className="bg-gray-50 rounded-xl p-3">
-                    <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Due Date</p>
-                    <p className="font-semibold text-gray-800 text-sm">{invoice.due_date}</p>
-                </div>
-            </div>
-
-            {/* Line Items */}
-            <div>
-                <p className="text-xs text-gray-400 uppercase tracking-wider mb-3">Items</p>
-                <div className="border border-gray-100 rounded-xl overflow-hidden">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="bg-gray-50 text-left">
-                                <th className="px-4 py-2.5 text-xs text-gray-400 font-semibold">Item</th>
-                                <th className="px-4 py-2.5 text-xs text-gray-400 font-semibold text-center">Qty</th>
-                                <th className="px-4 py-2.5 text-xs text-gray-400 font-semibold text-right">Price</th>
-                                <th className="px-4 py-2.5 text-xs text-gray-400 font-semibold text-right">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-50">
-                            {invoice.items?.map((item, i) => (
-                                <tr key={i}>
-                                    <td className="px-4 py-3 text-gray-800">{item.description}</td>
-                                    <td className="px-4 py-3 text-gray-500 text-center">{item.quantity}</td>
-                                    <td className="px-4 py-3 text-gray-500 text-right">₦{item.unit_price?.toLocaleString()}</td>
-                                    <td className="px-4 py-3 font-semibold text-gray-800 text-right">₦{(item.total_price || item.quantity * item.unit_price)?.toLocaleString()}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {/* Totals */}
-            <div className="bg-green-50 rounded-xl p-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Subtotal</span>
-                    <span className="text-gray-800">₦{subtotal.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">VAT (7.5%)</span>
-                    <span className="text-gray-800">₦{tax.toLocaleString()}</span>
-                </div>
-                <div className="h-px bg-green-200 my-1" />
-                <div className="flex justify-between">
-                    <span className="font-bold text-green-800">Total</span>
-                    <span className="font-bold text-green-800 text-lg">₦{(subtotal + tax).toLocaleString()}</span>
-                </div>
-            </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl p-3">
+          <AppSectionLabel className="block mb-1">Date Issued</AppSectionLabel>
+          <p className="font-semibold text-[var(--text)] text-xs">{invoice.date_issued}</p>
         </div>
-    );
+        <div className="bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl p-3">
+          <AppSectionLabel className="block mb-1">Due Date</AppSectionLabel>
+          <p className="font-semibold text-[var(--text)] text-xs">{invoice.due_date}</p>
+        </div>
+      </div>
+
+      <div>
+        <AppSectionLabel className="block mb-2">Items</AppSectionLabel>
+        <div className="border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--card)]">
+          <table className="w-full text-xs">
+            <AppThead>
+              <tr>
+                <AppTh>Item</AppTh>
+                <AppTh align="center">Qty</AppTh>
+                <AppTh align="right">Price</AppTh>
+                <AppTh align="right">Total</AppTh>
+              </tr>
+            </AppThead>
+            <AppTbody>
+              {invoice.items?.map((item, i) => (
+                <tr key={i}>
+                  <td className="px-4 py-2.5 text-[var(--text)]">{item.description}</td>
+                  <td className="px-4 py-2.5 text-[var(--text-muted)] text-center font-mono">{item.quantity}</td>
+                  <td className="px-4 py-2.5 text-[var(--text-muted)] text-right tabular-nums">
+                    ₦{item.unit_price?.toLocaleString()}
+                  </td>
+                  <td className="px-4 py-2.5 font-semibold text-[var(--text)] text-right tabular-nums">
+                    ₦{(item.total_price || item.quantity * item.unit_price)?.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </AppTbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="bg-[var(--primary-soft)] border border-[var(--primary-soft-border)] rounded-xl p-4 space-y-1.5 text-xs">
+        <div className="flex justify-between">
+          <span className="text-[var(--text-muted)]">Subtotal</span>
+          <span className="text-[var(--text)] tabular-nums">₦{subtotal.toLocaleString()}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-[var(--text-muted)]">VAT (7.5%)</span>
+          <span className="text-[var(--text)] tabular-nums">₦{tax.toLocaleString()}</span>
+        </div>
+        <div className="h-px bg-[var(--primary-soft-border)] my-1" />
+        <div className="flex justify-between items-baseline">
+          <span className="font-semibold text-[var(--text)]">Total</span>
+          <span className="font-display font-bold text-[var(--primary)] text-base tabular-nums">
+            ₦{(subtotal + tax).toLocaleString()}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 /* ── Invoice Actions Dropdown ─────────────────────── */
 const InvoiceActions = ({ invoice, onInvoiceUpdated, onInvoiceDeleted, onViewDetails }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [showDispatchModal, setShowDispatchModal] = useState(false);
-    const [riderName, setRiderName] = useState('');
-    const [riderPhone, setRiderPhone] = useState('');
-    const [deleting, setDeleting] = useState(false);
-    const [dispatching, setDispatching] = useState(false);
-    const { token } = useAuth();
-    const { addToast } = useToast();
-    const menuRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showDispatchModal, setShowDispatchModal] = useState(false);
+  const [riderName, setRiderName] = useState('');
+  const [riderPhone, setRiderPhone] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [dispatching, setDispatching] = useState(false);
+  const { addToast } = useToast();
+  const menuRef = useRef(null);
 
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    const handleShare = () => {
-        const message = `Hello ${invoice.customer.name}, here is your invoice for ₦${invoice.total_amount.toLocaleString()}. Please transfer to the bank details listed in the attached PDF!`;
-        const whatsappUrl = `https://wa.me/${invoice.customer.phone}?text=${encodeURIComponent(message)}`;
-        window.open(whatsappUrl, '_blank');
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsOpen(false);
+      }
     };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-    const handleDownload = async () => {
-        try {
-            const response = await api.get(`/api/invoices/${invoice.id}/pdf`);
-            if (response.data.pdf_url) {
-                window.open(response.data.pdf_url, '_blank');
-            } else {
-                addToast('PDF generation failed', 'error');
-            }
-        } catch (error) {
-            console.error('Error downloading PDF:', error);
-            addToast('Failed to download PDF', 'error');
-        }
-        setIsOpen(false);
-    };
+  const handleShare = () => {
+    const message = `Hello ${invoice.customer.name}, here is your invoice for ₦${invoice.total_amount.toLocaleString()}. Please transfer to the bank details listed in the attached PDF!`;
+    const whatsappUrl = `https://wa.me/${invoice.customer.phone}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+    setIsOpen(false);
+  };
 
-    const handleDeleteConfirm = async () => {
-        setDeleting(true);
-        try {
-            await api.delete(`/api/invoices/${invoice.id}`);
-            addToast('Invoice deleted successfully', 'success');
-            onInvoiceDeleted(invoice.id);
-        } catch (error) {
-            console.error('Error deleting invoice:', error);
-            addToast('Failed to delete invoice', 'error');
-        } finally {
-            setDeleting(false);
-            setShowDeleteModal(false);
-        }
-    };
+  const handleDownload = async () => {
+    try {
+      const response = await api.get(`/api/invoices/${invoice.id}/pdf`);
+      if (response.data.pdf_url) {
+        window.open(response.data.pdf_url, '_blank');
+      } else {
+        addToast('PDF generation failed', 'error');
+      }
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      addToast('Failed to download PDF', 'error');
+    }
+    setIsOpen(false);
+  };
 
-    const handleMarkAsPaid = async () => {
-        try {
-            const response = await api.patch(`/api/invoices/${invoice.id}`,
-                { status: 'Paid' }
-            );
-            addToast('Invoice marked as paid', 'success');
-            onInvoiceUpdated(response.data);
-        } catch (error) {
-            console.error('Error updating invoice:', error);
-            addToast('Failed to update invoice', 'error');
-        }
-        setIsOpen(false);
-    };
+  const handleDeleteConfirm = async () => {
+    setDeleting(true);
+    try {
+      await api.delete(`/api/invoices/${invoice.id}`);
+      addToast('Invoice deleted successfully', 'success');
+      onInvoiceDeleted(invoice.id);
+    } catch (error) {
+      console.error('Error deleting invoice:', error);
+      addToast('Failed to delete invoice', 'error');
+    } finally {
+      setDeleting(false);
+      setShowDeleteModal(false);
+    }
+  };
 
-    const handleDispatch = async () => {
-        if (!riderName) {
-            addToast('Rider name is required', 'error');
-            return;
-        }
-        setDispatching(true);
-        try {
-            const response = await api.patch(`/api/invoices/${invoice.id}`, {
-                status: 'In Transit',
-                rider_name: riderName,
-                rider_phone: riderPhone
-            });
-            addToast('Order dispatched!', 'success');
-            onInvoiceUpdated(response.data);
-            setShowDispatchModal(false);
-        } catch (error) {
-            console.error('Error dispatching:', error);
-            addToast('Failed to dispatch order', 'error');
-        } finally {
-            setDispatching(false);
-        }
-    };
+  const handleMarkAsPaid = async () => {
+    try {
+      const response = await api.patch(`/api/invoices/${invoice.id}`, { status: 'Paid' });
+      addToast('Invoice marked as paid', 'success');
+      onInvoiceUpdated(response.data);
+    } catch (error) {
+      console.error('Error updating invoice:', error);
+      addToast('Failed to update invoice', 'error');
+    }
+    setIsOpen(false);
+  };
 
-    const handleMarkDelivered = async () => {
-        try {
-            const response = await api.patch(`/api/invoices/${invoice.id}`, { status: 'Delivered' });
-            addToast('Order marked as delivered!', 'success');
-            onInvoiceUpdated(response.data);
-        } catch (error) {
-            addToast('Failed to update status', 'error');
-        }
-        setIsOpen(false);
-    };
+  const handleDispatch = async () => {
+    if (!riderName) {
+      addToast('Rider name is required', 'error');
+      return;
+    }
+    setDispatching(true);
+    try {
+      const response = await api.patch(`/api/invoices/${invoice.id}`, {
+        status: 'In Transit',
+        rider_name: riderName,
+        rider_phone: riderPhone,
+      });
+      addToast('Order dispatched!', 'success');
+      onInvoiceUpdated(response.data);
+      setShowDispatchModal(false);
+    } catch (error) {
+      console.error('Error dispatching:', error);
+      addToast('Failed to dispatch order', 'error');
+    } finally {
+      setDispatching(false);
+    }
+  };
 
-    return (
-        <>
-            <div className="relative" ref={menuRef}>
+  const handleMarkDelivered = async () => {
+    try {
+      const response = await api.patch(`/api/invoices/${invoice.id}`, { status: 'Delivered' });
+      addToast('Order marked as delivered!', 'success');
+      onInvoiceUpdated(response.data);
+    } catch {
+      addToast('Failed to update status', 'error');
+    }
+    setIsOpen(false);
+  };
+
+  return (
+    <>
+      <div className="relative inline-block" ref={menuRef}>
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="text-[var(--text-muted)] hover:text-[var(--text)] p-1.5 rounded-lg hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
+        >
+          <MoreHorizontal size={18} />
+        </button>
+
+        {isOpen && (
+          <div className="absolute right-0 top-full mt-1.5 w-48 bg-[var(--card)] rounded-xl shadow-[0_14px_34px_rgba(0,0,0,0.16)] border border-[var(--border)] z-50 overflow-hidden text-left">
+            <div className="p-1">
+              <button
+                onClick={() => {
+                  onViewDetails();
+                  setIsOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-subtle)] rounded-lg flex items-center gap-2 cursor-pointer"
+              >
+                <Eye size={14} /> View Details
+              </button>
+              <button
+                onClick={handleDownload}
+                className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-subtle)] rounded-lg flex items-center gap-2 cursor-pointer"
+              >
+                <Download size={14} /> Download PDF
+              </button>
+              <button
+                onClick={handleShare}
+                className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-subtle)] rounded-lg flex items-center gap-2 cursor-pointer"
+              >
+                <Share2 size={14} /> Share via WhatsApp
+              </button>
+              {invoice.status !== 'Paid' && invoice.status !== 'In Transit' && invoice.status !== 'Delivered' && (
                 <button
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="text-gray-400 hover:text-dark p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  onClick={handleMarkAsPaid}
+                  className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--primary)] hover:bg-[var(--surface-subtle)] rounded-lg flex items-center gap-2 cursor-pointer"
                 >
-                    <MoreHorizontal size={20} />
+                  <CheckCircle size={14} /> Mark as Paid
                 </button>
-
-                {isOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
-                        <div className="p-1">
-                            <button
-                                onClick={() => { onViewDetails(); setIsOpen(false); }}
-                                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg flex items-center gap-2"
-                            >
-                                <Eye size={16} /> View Details
-                            </button>
-                            <button
-                                onClick={handleDownload}
-                                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg flex items-center gap-2"
-                            >
-                                <Download size={16} /> Download PDF
-                            </button>
-                            <button
-                                onClick={handleShare}
-                                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg flex items-center gap-2"
-                            >
-                                <Share2 size={16} /> Share via WhatsApp
-                            </button>
-                            {invoice.status !== 'Paid' && invoice.status !== 'In Transit' && invoice.status !== 'Delivered' && (
-                                <button
-                                    onClick={handleMarkAsPaid}
-                                    className="w-full text-left px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-lg flex items-center gap-2"
-                                >
-                                    <CheckCircle size={16} /> Mark as Paid
-                                </button>
-                            )}
-                            {invoice.status === 'Paid' && (
-                                <button
-                                    onClick={() => { setShowDispatchModal(true); setIsOpen(false); }}
-                                    className="w-full text-left px-4 py-2 text-sm text-orange-600 hover:bg-orange-50 rounded-lg flex items-center gap-2"
-                                >
-                                    <CheckCircle size={16} /> Ship Order (Dispatch)
-                                </button>
-                            )}
-                            {invoice.status === 'In Transit' && (
-                                <button
-                                    onClick={handleMarkDelivered}
-                                    className="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50 rounded-lg flex items-center gap-2"
-                                >
-                                    <CheckCircle size={16} /> Mark as Delivered
-                                </button>
-                            )}
-                            <div className="h-px bg-gray-100 my-1"></div>
-                            <button
-                                onClick={() => { setShowDeleteModal(true); setIsOpen(false); }}
-                                className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg flex items-center gap-2"
-                            >
-                                <Trash size={16} /> Delete
-                            </button>
-                        </div>
-                    </div>
-                )}
+              )}
+              {invoice.status === 'Paid' && (
+                <button
+                  onClick={() => {
+                    setShowDispatchModal(true);
+                    setIsOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--badge-warning-text)] hover:bg-[var(--surface-subtle)] rounded-lg flex items-center gap-2 cursor-pointer"
+                >
+                  <CheckCircle size={14} /> Ship Order (Dispatch)
+                </button>
+              )}
+              {invoice.status === 'In Transit' && (
+                <button
+                  onClick={handleMarkDelivered}
+                  className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--primary)] hover:bg-[var(--surface-subtle)] rounded-lg flex items-center gap-2 cursor-pointer"
+                >
+                  <CheckCircle size={14} /> Mark as Delivered
+                </button>
+              )}
+              <div className="h-px bg-[var(--border)] my-1" />
+              <button
+                onClick={() => {
+                  setShowDeleteModal(true);
+                  setIsOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--badge-danger-text)] hover:bg-[var(--badge-danger-bg)] rounded-lg flex items-center gap-2 cursor-pointer"
+              >
+                <Trash size={14} /> Delete
+              </button>
             </div>
+          </div>
+        )}
+      </div>
 
-            <DeleteConfirmModal
-                isOpen={showDeleteModal}
-                onClose={() => setShowDeleteModal(false)}
-                onConfirm={handleDeleteConfirm}
-                loading={deleting}
-                title="Delete this invoice?"
-                message={`This will permanently remove invoice ${invoice.reference} for ${invoice.customer.name}. This cannot be undone.`}
-            />
+      <DeleteConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteConfirm}
+        loading={deleting}
+        title="Delete this invoice?"
+        message={`This will permanently remove invoice ${invoice.reference} for ${invoice.customer.name}. This cannot be undone.`}
+      />
 
-            {showDispatchModal && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
-                    <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6">
-                        <h2 className="text-xl font-bold text-dark mb-2">Dispatch Order</h2>
-                        <p className="text-sm text-gray-500 mb-6">Enter rider details. We will automatically notify the customer via WhatsApp that their order is on the way.</p>
-                        
-                        <div className="space-y-4 mb-6">
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-1">Rider Name</label>
-                                <input 
-                                    type="text" 
-                                    value={riderName}
-                                    onChange={(e) => setRiderName(e.target.value)}
-                                    className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20"
-                                    placeholder="e.g. John Doe (Gokada)"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-1">Rider Phone (Optional)</label>
-                                <input 
-                                    type="text" 
-                                    value={riderPhone}
-                                    onChange={(e) => setRiderPhone(e.target.value)}
-                                    className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20"
-                                    placeholder="e.g. 08012345678"
-                                />
-                            </div>
-                        </div>
+      {showDispatchModal &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="kasi-portal fixed inset-0 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 z-[110]">
+            <div className="bg-[var(--card)] text-[var(--text)] border border-[var(--border)] rounded-xl w-full max-w-md shadow-[0_20px_50px_rgba(0,0,0,0.22)] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
+                <h2 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">
+                  Dispatch Order
+                </h2>
+                <button
+                  onClick={() => setShowDispatchModal(false)}
+                  className="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] flex items-center justify-center cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="p-6 space-y-4">
+                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Enter rider details. We will automatically notify the customer via WhatsApp that their order is on the
+                  way.
+                </p>
 
-                        <div className="flex justify-end gap-3">
-                            <Button variant="outline" onClick={() => setShowDispatchModal(false)} disabled={dispatching}>Cancel</Button>
-                            <Button onClick={handleDispatch} disabled={dispatching}>
-                                {dispatching ? 'Dispatching...' : 'Dispatch Order'}
-                            </Button>
-                        </div>
-                    </div>
+                <div>
+                  <AppSectionLabel as="label" className="block mb-1.5">
+                    Rider Name
+                  </AppSectionLabel>
+                  <input
+                    type="text"
+                    value={riderName}
+                    onChange={(e) => setRiderName(e.target.value)}
+                    className="w-full h-10 px-3.5 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:bg-[var(--card)] focus:border-[var(--primary)] outline-none"
+                    placeholder="e.g. John Doe (Gokada)"
+                  />
                 </div>
-            )}
-        </>
-    );
+                <div>
+                  <AppSectionLabel as="label" className="block mb-1.5">
+                    Rider Phone (Optional)
+                  </AppSectionLabel>
+                  <input
+                    type="text"
+                    value={riderPhone}
+                    onChange={(e) => setRiderPhone(e.target.value)}
+                    className="w-full h-10 px-3.5 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:bg-[var(--card)] focus:border-[var(--primary)] outline-none"
+                    placeholder="e.g. 08012345678"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2.5 pt-2">
+                  <PillButton variant="outline" onClick={() => setShowDispatchModal(false)} disabled={dispatching}>
+                    Cancel
+                  </PillButton>
+                  <PillButton variant="primary" onClick={handleDispatch} disabled={dispatching}>
+                    {dispatching ? 'Dispatching...' : 'Dispatch Order'}
+                  </PillButton>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
+  );
 };
 
 /* ── Main Invoices Page ───────────────────────────── */
 const Invoices = () => {
-    const { user, logout } = useAuth();
-    const [invoices, setInvoices] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [filterStatus, setFilterStatus] = useState('All');
-    const [selectedInvoice, setSelectedInvoice] = useState(null);
-    const isOnline = useNetwork();
+  const { user, logout } = useAuth();
+  const [invoices, setInvoices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('All');
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const isOnline = useNetwork();
 
-    useEffect(() => {
-        if (user) {
-            fetchInvoices();
-        }
-    }, [user]);
+  useEffect(() => {
+    if (user) {
+      fetchInvoices();
+    }
+  }, [user]);
 
-    const fetchInvoices = async () => {
+  const fetchInvoices = async () => {
+    try {
+      let data = [];
+      if (isOnline) {
         try {
-            let data = [];
-            if (isOnline) {
-                try {
-                    const response = await api.get('/api/invoices/');
-                    data = response.data;
-                    data.forEach(async (inv) => await addInvoiceToLocal(inv));
-                } catch (apiError) {
-                    console.error('API Error, falling back to local DB:', apiError);
-                    data = await getLocalInvoices();
-                }
-            } else {
-                data = await getLocalInvoices();
-            }
-            setInvoices(data);
-        } catch (error) {
-            console.error('Error fetching invoices:', error);
-            if (error?.response?.status === 401) {
-                logout();
-            }
-        } finally {
-            setLoading(false);
+          const response = await api.get('/api/invoices/');
+          data = response.data;
+          data.forEach(async (inv) => await addInvoiceToLocal(inv));
+        } catch (apiError) {
+          console.error('API Error, falling back to local DB:', apiError);
+          data = await getLocalInvoices();
         }
-    };
+      } else {
+        data = await getLocalInvoices();
+      }
+      setInvoices(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching invoices:', error);
+      if (error?.response?.status === 401) {
+        logout();
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'Paid': return 'bg-blue-100 text-blue-700';
-            case 'In Transit': return 'bg-orange-100 text-orange-700';
-            case 'Delivered': return 'bg-green-100 text-green-700';
-            case 'Unpaid': return 'bg-red-100 text-red-700';
-            case 'Pending': return 'bg-yellow-100 text-yellow-700';
-            case 'Draft': return 'bg-gray-100 text-gray-700';
-            default: return 'bg-gray-100 text-gray-700';
-        }
-    };
+  const filteredInvoices = invoices.filter((invoice) => {
+    const matchesSearch =
+      (invoice.customer?.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (invoice.reference || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesFilter = filterStatus === 'All' || invoice.status === filterStatus;
+    return matchesSearch && matchesFilter;
+  });
 
-    const filteredInvoices = invoices.filter(invoice => {
-        const matchesSearch = invoice.customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            invoice.reference.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesFilter = filterStatus === 'All' || invoice.status === filterStatus;
-        return matchesSearch && matchesFilter;
-    });
-
-    return (
-        <div className="space-y-8">
-            {!isOnline && (
-                <div className="bg-yellow-50 text-yellow-800 px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-center shadow-sm border border-yellow-200">
-                    Offline Mode. Showing cached invoices. New changes will sync when you reconnect.
-                </div>
-            )}
-            {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full">
-                <div className="w-full">
-                    <h1 className="text-2xl font-bold text-dark mb-1">Invoices</h1>
-                    <p className="text-gray-500 text-sm">Manage and track all your invoices here.</p>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                    <div className="relative flex-1 w-full md:w-64">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                        <input
-                            type="text"
-                            placeholder="Search invoices..."
-                            className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                    <Button variant="outline" className="hidden md:flex items-center justify-center gap-2 bg-white border-gray-200 hover:bg-gray-50 text-gray-700 w-full sm:w-auto">
-                        <Filter size={20} />
-                        Filters
-                    </Button>
-                </div>
-            </div>
-
-            {/* Table Section */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 w-full">
-                <div className="overflow-x-auto w-full">
-                    <table className="w-full min-w-[900px]">
-                        <thead>
-                            <tr className="text-left border-b border-gray-100">
-                                <th className="pb-4 pt-2 font-semibold text-gray-400 text-xs uppercase tracking-wide">Name/Client</th>
-                                <th className="pb-4 pt-2 font-semibold text-gray-400 text-xs uppercase tracking-wide">Date</th>
-                                <th className="pb-4 pt-2 font-semibold text-gray-400 text-xs uppercase tracking-wide">Orders/Type</th>
-                                <th className="pb-4 pt-2 font-semibold text-gray-400 text-xs uppercase tracking-wide">Amount</th>
-                                <th className="pb-4 pt-2 font-semibold text-gray-400 text-xs uppercase tracking-wide">Status</th>
-                                <th className="pb-4 pt-2 font-semibold text-gray-400 text-xs uppercase tracking-wide text-center">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-50">
-                            {loading ? (
-                                <TableSkeleton rows={5} cols={6} />
-                            ) : filteredInvoices.length === 0 ? (
-                                <tr><td colSpan="6" className="text-center py-12">
-                                    <FileText size={36} className="mx-auto text-gray-300 mb-3" />
-                                    <p className="text-sm font-semibold text-dark mb-1">No invoices found</p>
-                                    <p className="text-xs text-gray-400">Create one to get started.</p>
-                                </td></tr>
-                            ) : (
-                                filteredInvoices.map((invoice) => (
-                                    <tr key={invoice.id} className="group hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => setSelectedInvoice(invoice)}>
-                                        <td className="py-4 pr-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
-                                                    {invoice.customer.name.charAt(0)}
-                                                </div>
-                                                <div>
-                                                    <p className="font-bold text-dark">{invoice.customer.name}</p>
-                                                    <p className="text-xs text-gray-400">{invoice.reference}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="py-4 text-gray-500 text-sm">
-                                            <p className="font-medium text-gray-700">{invoice.date_issued}</p>
-                                        </td>
-                                        <td className="py-4 text-gray-500 text-sm">
-                                            {invoice.items ? invoice.items.length : 0} items
-                                        </td>
-                                        <td className="py-4 font-bold text-dark">
-                                            ₦{invoice.total_amount.toLocaleString()}
-                                        </td>
-                                        <td className="py-4">
-                                            <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusColor(invoice.status)}`}>
-                                                {invoice.status}
-                                            </span>
-                                        </td>
-                                        <td className="py-4 text-center relative" onClick={(e) => e.stopPropagation()}>
-                                            <InvoiceActions
-                                                invoice={invoice}
-                                                onViewDetails={() => setSelectedInvoice(invoice)}
-                                                onInvoiceUpdated={(updatedInvoice) => {
-                                                    setInvoices(invoices.map(inv => inv.id === updatedInvoice.id ? updatedInvoice : inv));
-                                                }}
-                                                onInvoiceDeleted={(deletedId) => {
-                                                    setInvoices(invoices.filter(inv => inv.id !== deletedId));
-                                                }}
-                                            />
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                {/* Pagination */}
-                {!loading && filteredInvoices.length > 0 && (
-                    <div className="mt-6 flex justify-between items-center text-sm text-gray-500">
-                        <p>Showing {filteredInvoices.length} entries</p>
-                        <div className="flex gap-2">
-                            <button className="px-3 py-1 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50" disabled>Previous</button>
-                            <button className="px-3 py-1 border border-gray-200 rounded-lg hover:bg-gray-50">Next</button>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* Invoice Detail Modal */}
-            <DetailModal
-                isOpen={!!selectedInvoice}
-                onClose={() => setSelectedInvoice(null)}
-                title={selectedInvoice?.customer?.name || 'Invoice'}
-                subtitle={selectedInvoice?.reference}
-                icon={FileText}
-                accentColor="primary"
-            >
-                <InvoiceDetail invoice={selectedInvoice} />
-            </DetailModal>
+  return (
+    <div className="space-y-6">
+      {!isOnline && (
+        <div className="bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)] px-4 py-3 rounded-xl text-xs font-medium flex items-center justify-center border border-[var(--badge-warning-dot)]/30">
+          Offline Mode. Showing cached invoices. New changes will sync when you reconnect.
         </div>
-    );
+      )}
+
+      <AppPageHeader
+        title="Invoices"
+        subtitle="Manage and track all generated customer invoices."
+        actions={
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={14} />
+            <input
+              type="text"
+              placeholder="Search invoices..."
+              className="w-full h-9 pl-8.5 pr-3.5 bg-[var(--card)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        }
+      />
+
+      {/* Status Filter Pills */}
+      <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
+        {['All', 'Paid', 'Pending', 'In Transit', 'Delivered', 'Unpaid'].map((status) => {
+          const active = filterStatus === status;
+          return (
+            <button
+              key={status}
+              onClick={() => setFilterStatus(status)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-text)] border-[var(--nav-active-border)]'
+                  : 'bg-[var(--card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
+              }`}
+            >
+              {status}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Table Section */}
+      <AppTable>
+        <AppThead>
+          <tr>
+            <AppTh>Client</AppTh>
+            <AppTh>Date</AppTh>
+            <AppTh>Items</AppTh>
+            <AppTh>Amount</AppTh>
+            <AppTh>Status</AppTh>
+            <AppTh align="center">Action</AppTh>
+          </tr>
+        </AppThead>
+        <AppTbody>
+          {loading ? (
+            <TableSkeleton rows={5} cols={6} />
+          ) : filteredInvoices.length === 0 ? (
+            <tr>
+              <td colSpan="6" className="text-center py-14">
+                <FileText size={32} className="mx-auto text-[var(--text-muted)] opacity-45 mb-2.5" />
+                <p className="text-sm font-semibold text-[var(--text)] mb-1">No invoices found</p>
+                <p className="text-xs text-[var(--text-muted)]">Invoices appear here as Kasi closes orders.</p>
+              </td>
+            </tr>
+          ) : (
+            filteredInvoices.map((invoice) => (
+              <tr
+                key={invoice.id}
+                className="group hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                onClick={() => setSelectedInvoice(invoice)}
+              >
+                <td className="py-3.5 px-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--on-primary)] flex items-center justify-center font-bold text-xs shrink-0">
+                      {getAvatarInitials(invoice.customer?.name, 'C')}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-[var(--text)] text-xs">{invoice.customer?.name}</p>
+                      <p className="text-[11px] font-mono text-[var(--text-muted)]">{invoice.reference}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="py-3.5 px-4 text-[var(--text-muted)] text-xs">{invoice.date_issued}</td>
+                <td className="py-3.5 px-4 text-[var(--text-secondary)] text-xs">
+                  {invoice.items ? invoice.items.length : 0} items
+                </td>
+                <td className="py-3.5 px-4 font-semibold text-[var(--text)] text-xs tabular-nums">
+                  ₦{(invoice.total_amount || 0).toLocaleString()}
+                </td>
+                <td className="py-3.5 px-4">
+                  <AppBadge status={invoice.status} dot />
+                </td>
+                <td className="py-3.5 px-4 text-center relative" onClick={(e) => e.stopPropagation()}>
+                  <InvoiceActions
+                    invoice={invoice}
+                    onViewDetails={() => setSelectedInvoice(invoice)}
+                    onInvoiceUpdated={(updatedInvoice) => {
+                      setInvoices(invoices.map((inv) => (inv.id === updatedInvoice.id ? updatedInvoice : inv)));
+                    }}
+                    onInvoiceDeleted={(deletedId) => {
+                      setInvoices(invoices.filter((inv) => inv.id !== deletedId));
+                    }}
+                  />
+                </td>
+              </tr>
+            ))
+          )}
+        </AppTbody>
+      </AppTable>
+
+      <DetailModal
+        isOpen={!!selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+        title={selectedInvoice?.customer?.name || 'Invoice'}
+        subtitle={selectedInvoice?.reference}
+      >
+        <InvoiceDetail invoice={selectedInvoice} />
+      </DetailModal>
+    </div>
+  );
 };
 
 export default Invoices;

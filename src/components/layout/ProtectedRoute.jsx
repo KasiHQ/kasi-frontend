@@ -7,7 +7,11 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   const location = useLocation();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-[var(--bg,#F4F6F1)] text-[var(--text,#0B0F0C)] flex items-center justify-center text-xs font-medium">
+        Loading...
+      </div>
+    );
   }
 
   if (!user) {

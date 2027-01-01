@@ -1,67 +1,64 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from '@phosphor-icons/react';
 
-const DetailModal = ({ isOpen, onClose, title, subtitle, icon: Icon, accentColor = 'primary', children }) => {
-    useEffect(() => {
-        const handleEsc = (e) => { if (e.key === 'Escape') onClose(); };
-        if (isOpen) {
-            document.addEventListener('keydown', handleEsc);
-            document.body.style.overflow = 'hidden';
-        }
-        return () => {
-            document.removeEventListener('keydown', handleEsc);
-            document.body.style.overflow = '';
-        };
-    }, [isOpen, onClose]);
-
-    if (!isOpen) return null;
-
-    const colorMap = {
-        primary: { bg: 'bg-[#CCF4E8]', text: 'text-[#1A7A4A]' },
-        blue: { bg: 'bg-[#ECEFE8]', text: 'text-[#0B0F0C]' },
-        orange: { bg: 'bg-[#FDE1D3]', text: 'text-[#9A3412]' },
-        purple: { bg: 'bg-[#E6F89C]', text: 'text-[#0B0F0C]' },
+const DetailModal = ({ isOpen, onClose, title, subtitle, children }) => {
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') onClose();
     };
-    const colors = colorMap[accentColor] || colorMap.primary;
+    if (isOpen) {
+      document.addEventListener('keydown', handleEsc);
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      document.removeEventListener('keydown', handleEsc);
+      document.body.style.overflow = '';
+    };
+  }, [isOpen, onClose]);
 
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={onClose}>
-            {/* Backdrop */}
-            <div className="absolute inset-0 bg-[#0B0F0C]/45 backdrop-blur-sm" />
+  if (!isOpen) return null;
 
-            {/* Modal */}
-            <div
-                className="relative bg-white rounded-3xl border border-[#E4E8DF] shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95"
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* Header */}
-                <div className="flex items-center justify-between px-6 pt-5 pb-3">
-                    <div className="flex items-center gap-3">
-                        {Icon && (
-                            <div className={`w-10 h-10 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center`}>
-                                <Icon size={20} />
-                            </div>
-                        )}
-                        <div>
-                            <h3 className="font-display text-lg font-semibold text-[#0B0F0C] tracking-[-0.02em]">{title}</h3>
-                            {subtitle && <p className="text-xs text-[#4E5851] mt-0.5">{subtitle}</p>}
-                        </div>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className="w-8 h-8 rounded-full hover:bg-[#ECEFE8] flex items-center justify-center text-[#4E5851] hover:text-[#0B0F0C] transition-colors cursor-pointer"
-                    >
-                        <X size={18} />
-                    </button>
-                </div>
+  const modalTree = (
+    <div
+      className="kasi-portal fixed inset-0 z-[100] flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div className="absolute inset-0 bg-[#0B0F0C]/50 backdrop-blur-[2px]" />
 
-                {/* Content (scrollable) */}
-                <div className="px-6 pb-6 overflow-y-auto flex-1">
-                    {children}
-                </div>
-            </div>
+      <div
+        className="relative bg-[var(--card)] text-[var(--text)] rounded-xl border border-[var(--border)] shadow-[0_16px_40px_rgba(11,15,12,0.16)] w-full max-w-lg max-h-[86vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--border)] shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em] truncate">
+              {title}
+            </h3>
+            {subtitle && (
+              <p className="font-mono-labels text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                {subtitle}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg hover:bg-[var(--surface-muted)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
+          >
+            <X size={16} />
+          </button>
         </div>
-    );
+
+        <div className="p-5 overflow-y-auto flex-1">{children}</div>
+      </div>
+    </div>
+  );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalTree, document.body);
+  }
+  return modalTree;
 };
 
 export default DetailModal;

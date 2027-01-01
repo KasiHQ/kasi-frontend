@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { CheckCircle, XCircle, CircleNotch as Loader2, Lightning as Sparkles, ArrowRight } from '@phosphor-icons/react';
+import { CheckCircle, XCircle, CircleNotch as Loader2, ArrowRight } from '@phosphor-icons/react';
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
+import { AppCard, PillButton, AppBadge } from '../../../components/ui/AppUI';
 
 const BillingCallback = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { fetchUser } = useAuth();
   const { addToast } = useToast();
-  
-  const [status, setStatus] = useState('verifying'); // verifying, success, error
+
+  const [status, setStatus] = useState('verifying');
   const [message, setMessage] = useState('Verifying your Kasi subscription activation...');
   const [planInfo, setPlanInfo] = useState({ tier: '', type: '' });
 
@@ -29,42 +30,38 @@ const BillingCallback = () => {
     }
 
     try {
-      // Decode potential plan details from the reference SUB-userId-tier-type-timestamp-nonce
       const parts = reference.split('-');
       if (parts[0] === 'SUB' && parts.length >= 4) {
         setPlanInfo({
           tier: parts[2],
-          type: parts[3]
+          type: parts[3],
         });
       }
 
-      const res = await api.post('/api/billing/verify-subscription', {
-        reference
-      }, {
-        headers: {
-          'Idempotency-Key': `verify_sub_${reference}`
-        }
-      });
-      
+      await api.post(
+        '/api/billing/verify-subscription',
+        { reference },
+        { headers: { 'Idempotency-Key': `verify_sub_${reference}` } }
+      );
+
       setStatus('success');
       setMessage('Your monthly subscription is active! Your brand-new business limits have been unlocked.');
-      
-      // Update global user details so the sidebar, settings, and badges update immediately
+
       if (fetchUser) {
         await fetchUser();
       }
-      
+
       addToast('Subscription activated successfully!', 'success');
-      
-      // Automatically redirect to Billing Settings after 5 seconds
+
       setTimeout(() => {
         navigate('/settings?tab=billing');
       }, 5000);
-      
     } catch (err) {
       console.error(err);
       setStatus('error');
-      setMessage(err.response?.data?.error || 'We could not verify your subscription payment at this time. Please try again.');
+      setMessage(
+        err.response?.data?.error || 'We could not verify your subscription payment at this time. Please try again.'
+      );
     }
   };
 
@@ -76,94 +73,76 @@ const BillingCallback = () => {
   };
 
   return (
-    <div className="min-h-[75vh] flex flex-col items-center justify-center p-6 bg-[#F4F6F1]">
-      <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/50 shadow-[0_1px_2px_rgba(11,15,12,0.04)] p-8 max-w-md w-full text-center">
-        
-        {/* Badge header */}
-        <div className="flex justify-center mb-6">
-          <div className="w-12 h-12 bg-[#CCF4E8] rounded-2xl flex items-center justify-center text-[#1A7A4A]">
-            <Sparkles size={22} />
-          </div>
-        </div>
-
-        {/* ── VERIFYING STATE ──────────────────── */}
+    <div className="min-h-[70vh] flex flex-col items-center justify-center p-6">
+      <AppCard className="p-8 max-w-md w-full text-center">
         {status === 'verifying' && (
-          <div className="flex flex-col items-center space-y-5">
-            <div className="py-2">
-              <Loader2 size={48} className="animate-spin text-[#1A7A4A]" />
-            </div>
+          <div className="flex flex-col items-center space-y-4">
+            <Loader2 size={38} className="animate-spin text-[var(--primary)]" />
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#0B0F0C] tracking-tight">Activating Your Plan</h2>
-              <p className="text-[#4E5851] text-sm mt-2 leading-relaxed">{message}</p>
+              <h2 className="font-display text-xl font-semibold text-[var(--text)] tracking-[-0.02em]">
+                Activating Your Plan
+              </h2>
+              <p className="text-[var(--text-muted)] text-xs mt-1.5 leading-relaxed">{message}</p>
             </div>
-            <div className="w-full bg-[#ECEFE8] h-1.5 rounded-full overflow-hidden">
-              <div className="bg-[#1A7A4A] h-full rounded-full animate-infinite-loading" style={{ width: '45%' }} />
+            <div className="w-full bg-[var(--surface-muted)] h-1.5 rounded-full overflow-hidden">
+              <div className="bg-[var(--primary)] h-full rounded-full" style={{ width: '45%' }} />
             </div>
           </div>
         )}
 
-        {/* ── SUCCESS STATE ────────────────────── */}
         {status === 'success' && (
-          <div className="flex flex-col items-center space-y-5">
-            <div className="w-16 h-16 bg-[#CCF4E8] rounded-full flex items-center justify-center">
-              <CheckCircle size={36} className="text-[#1A7A4A]" />
-            </div>
-            
+          <div className="flex flex-col items-center space-y-4">
+            <CheckCircle size={36} className="text-[var(--primary)]" />
             <div>
-              <span className="px-3.5 py-1 text-xs font-bold bg-[#ECEFE8] text-[#1A7A4A] border border-[#E4E8DF] rounded-full inline-block uppercase tracking-wider mb-2">
+              <AppBadge tone="lime" className="mb-2">
                 {getPlanDetails()}
-              </span>
-              <h2 className="font-display text-2xl font-bold text-[#0B0F0C] tracking-tight">Welcome Aboard</h2>
-              <p className="text-[#4E5851] text-sm mt-3 leading-relaxed">{message}</p>
+              </AppBadge>
+              <h2 className="font-display text-xl font-semibold text-[var(--text)] tracking-[-0.02em]">
+                Welcome Aboard
+              </h2>
+              <p className="text-[var(--text-muted)] text-xs mt-2 leading-relaxed">{message}</p>
             </div>
 
             <div className="pt-2 w-full">
-              <button 
-                onClick={() => navigate('/settings?tab=billing')}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-6 bg-[#1A7A4A] hover:bg-[#14603A] text-white font-semibold rounded-2xl transition-colors cursor-pointer"
-              >
+              <PillButton variant="primary" size="lg" className="w-full" onClick={() => navigate('/settings?tab=billing')}>
                 Go to Billing Panel
-                <ArrowRight size={16} />
-              </button>
-              <p className="text-xs text-[#6E7871] mt-4">Automatically redirecting you in a moment...</p>
+                <ArrowRight size={15} />
+              </PillButton>
+              <p className="text-[11px] text-[var(--text-muted)] mt-3">Automatically redirecting you in a moment...</p>
             </div>
           </div>
         )}
 
-        {/* ── ERROR STATE ──────────────────────── */}
         {status === 'error' && (
-          <div className="flex flex-col items-center space-y-5">
-            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center relative animate-shake">
-              <XCircle size={44} className="text-red-500" />
-            </div>
-            
+          <div className="flex flex-col items-center space-y-4">
+            <XCircle size={38} className="text-[var(--badge-danger-text)]" />
             <div>
-              <h2 className="text-2xl font-black text-dark tracking-tight">Activation Blocked</h2>
-              <p className="text-gray-500 text-sm mt-3 leading-relaxed">{message}</p>
+              <h2 className="font-display text-xl font-semibold text-[var(--text)] tracking-[-0.02em]">
+                Activation Blocked
+              </h2>
+              <p className="text-[var(--text-muted)] text-xs mt-2 leading-relaxed">{message}</p>
             </div>
 
-            <div className="pt-2 w-full space-y-3">
-              <button 
+            <div className="pt-2 w-full space-y-2.5">
+              <PillButton
+                variant="dark"
+                size="lg"
+                className="w-full"
                 onClick={() => {
                   setStatus('verifying');
                   setMessage('Retrying subscription verification...');
                   verifySubscription();
                 }}
-                className="w-full py-3.5 px-6 bg-dark hover:bg-gray-800 text-white font-bold rounded-xl transition-all duration-200"
               >
                 Retry Verification
-              </button>
-              <button 
-                onClick={() => navigate('/settings?tab=billing')}
-                className="w-full py-3 px-6 bg-gray-50 hover:bg-gray-100 text-gray-600 font-bold rounded-xl transition-colors text-sm"
-              >
-                Cancel & Return
-              </button>
+              </PillButton>
+              <PillButton variant="outline" className="w-full" onClick={() => navigate('/settings?tab=billing')}>
+                Cancel &amp; Return
+              </PillButton>
             </div>
           </div>
         )}
-
-      </div>
+      </AppCard>
     </div>
   );
 };

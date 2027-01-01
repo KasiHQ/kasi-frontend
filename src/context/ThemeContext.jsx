@@ -1,68 +1,121 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const ThemeContext = createContext();
 
-const THEME_KEY = 'bfm-theme';
+const APPEARANCE_KEY = 'kasi-appearance';
+const VALID_MODES = ['light', 'dark', 'system'];
 
-/* ── Available Themes ─────────────────────────────── */
 export const THEMES = [
-  { id: 'light',           name: 'Light',         body: '#FFFFFF', card: '#FFFFFF', accent: '#0D6E42', isDark: false },
-  { id: 'sepia',           name: 'Sepia',         body: '#faf6f1', card: '#f5efe6', accent: '#92713a', isDark: false },
-  { id: 'dark',            name: 'Dark',          body: '#1e1e1e', card: '#272727', accent: '#34d399', isDark: true },
-  { id: 'midnight-blue',   name: 'Midnight Blue', body: '#0f172a', card: '#1e293b', accent: '#38bdf8', isDark: true },
-  { id: 'purple-night',    name: 'Purple Night',  body: '#1a1025', card: '#271d35', accent: '#c084fc', isDark: true },
-  { id: 'ocean-dark',      name: 'Ocean Dark',    body: '#0d1b2a', card: '#172a3a', accent: '#2dd4bf', isDark: true },
-  { id: 'warm-dark',       name: 'Warm Dark',     body: '#1c1917', card: '#292524', accent: '#fb923c', isDark: true },
+  { id: 'light', name: 'Light', body: '#F4F6F1', card: '#FFFFFF', accent: '#1A7A4A', isDark: false },
+  { id: 'dark', name: 'Dark', body: '#121412', card: '#1d211e', accent: '#4cc38a', isDark: true },
+  { id: 'system', name: 'System', body: '#F4F6F1', card: '#1d211e', accent: '#4cc38a', isDark: false },
 ];
 
+const readStoredAppearance = () => {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = localStorage.getItem(APPEARANCE_KEY);
+    if (saved && VALID_MODES.includes(saved)) return saved;
+  } catch {}
+  return 'light';
+};
+
+const getSystemPrefersDark = () => {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch {
+    return false;
+  }
+};
+
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => {
-    // Force light theme and stick to it for now
-    return 'light';
-    /*
-    try {
-      return localStorage.getItem(THEME_KEY) || 'light';
-    } catch {
-      return 'light';
-    }
-    */
+  const [appearance, setAppearanceState] = useState(readStoredAppearance);
+  const [systemDark, setSystemDark] = useState(getSystemPrefersDark);
+  const [appShellActive, setAppShellActiveState] = useState(() => {
+    if (typeof document === 'undefined') return false;
+    return document.documentElement.getAttribute('data-app-shell') === 'true';
   });
 
+  // Listen for OS color-scheme changes so 'system' updates live
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e) => setSystemDark(e.matches);
+    setSystemDark(mql.matches);
+    if (mql.addEventListener) {
+      mql.addEventListener('change', handleChange);
+      return () => mql.removeEventListener('change', handleChange);
+    }
+    mql.addListener(handleChange);
+    return () => mql.removeListener(handleChange);
+  }, []);
+
+  const resolvedTheme = appearance === 'system' ? (systemDark ? 'dark' : 'light') : appearance;
+
+  const applyRootAttributes = useCallback((active, resolved) => {
+    if (typeof document === 'undefined') return;
     const root = document.documentElement;
-
-    // Remove all theme classes
-    root.classList.remove('dark', ...THEMES.map(t => `theme-${t.id}`));
-
-    const current = THEMES.find(t => t.id === theme);
-
-    // Apply dark class for all dark themes (reuses existing .dark CSS rules as base)
-    if (current?.isDark) {
-      root.classList.add('dark');
+    root.classList.remove('dark');
+    if (active) {
+      root.setAttribute('data-app-shell', 'true');
+      root.setAttribute('data-theme', resolved);
+    } else {
+      root.removeAttribute('data-app-shell');
+      root.removeAttribute('data-theme');
     }
+  }, []);
 
-    // Apply specific theme class (except for default light & dark which don't need extra)
-    if (theme !== 'light' && theme !== 'dark') {
-      root.classList.add(`theme-${theme}`);
-    }
+  const setAppearance = useCallback(
+    (mode) => {
+      const nextMode = VALID_MODES.includes(mode) ? mode : 'light';
+      setAppearanceState(nextMode);
+      try {
+        localStorage.setItem(APPEARANCE_KEY, nextMode);
+      } catch {}
+      const nextResolved = nextMode === 'system' ? (getSystemPrefersDark() ? 'dark' : 'light') : nextMode;
+      applyRootAttributes(appShellActive, nextResolved);
+    },
+    [appShellActive, applyRootAttributes]
+  );
 
-    /*
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {}
-    */
-  }, [theme]);
+  const setAppShellActive = useCallback(
+    (active) => {
+      const isActive = Boolean(active);
+      setAppShellActiveState(isActive);
+      applyRootAttributes(isActive, resolvedTheme);
+    },
+    [applyRootAttributes, resolvedTheme]
+  );
 
-  const toggleTheme = () => {
-    // Keep as no-op to stick to light mode
-    // setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  useEffect(() => {
+    applyRootAttributes(appShellActive, resolvedTheme);
+  }, [appShellActive, resolvedTheme, applyRootAttributes]);
 
-  const currentTheme = THEMES.find(t => t.id === theme) || THEMES[0];
-  const isDark = currentTheme.isDark;
+  const toggleTheme = useCallback(() => {
+    setAppearance(resolvedTheme === 'dark' ? 'light' : 'dark');
+  }, [resolvedTheme, setAppearance]);
+
+  const isDark = appShellActive && resolvedTheme === 'dark';
+  const currentTheme = THEMES.find((t) => t.id === resolvedTheme) || THEMES[0];
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, isDark, currentTheme, THEMES }}>
+    <ThemeContext.Provider
+      value={{
+        appearance,
+        setAppearance,
+        resolvedTheme,
+        systemDark,
+        theme: appearance,
+        setTheme: setAppearance,
+        toggleTheme,
+        isDark,
+        currentTheme,
+        THEMES,
+        appShellActive,
+        setAppShellActive,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

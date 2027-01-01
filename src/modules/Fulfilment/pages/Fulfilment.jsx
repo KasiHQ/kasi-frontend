@@ -6,6 +6,7 @@ import api from '../../../api/axios';
 import { Package, Truck, CheckCircle as CheckCircle2, Clock, MapPin, Phone, User, MagnifyingGlass as Search, WarningCircle as AlertCircle, ShoppingBag, PaperPlaneRight as Send, Bicycle as Bike, CaretRight as ChevronRight, CaretLeft as ChevronLeft, ArrowCounterClockwise as RotateCcw, X, Check, DeviceMobile as Smartphone, Monitor, GridFour as LayoutGrid, ListBullets as List, Storefront as Store, Lightning as Sparkles, ArrowSquareOut as ExternalLink, Gear as SettingsIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import Offcanvas from '../../../components/common/Offcanvas';
+import { AppPageHeader, PillButton, AppBadge, AppSectionLabel, AppTh } from '../../../components/ui/AppUI';
 
 // ─── Pathway Steps Definition ──────────────────────────────────────────────────
 const STEPS = {
@@ -436,125 +437,114 @@ export default function Fulfilment() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans text-[#16211b] dark:text-gray-100">
-      
-      {/* ─── Top Bar with View Mode and Refresh ─────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#1C774E] text-[#DBF361] flex items-center justify-center font-bold shadow-xs">
-              <Truck size={20} />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                Orders & Fulfilment
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                {todoCount > 0 ? `${todoCount} order${todoCount > 1 ? 's' : ''} require action` : 'All caught up'}
-              </p>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-6 max-w-7xl mx-auto pb-12 text-[var(--text)]">
+      {/* Top Bar */}
+      <AppPageHeader
+        title="Orders & Fulfilment"
+        subtitle={
+          todoCount > 0
+            ? `${todoCount} order${todoCount > 1 ? 's' : ''} require action`
+            : 'All orders fulfilled and caught up'
+        }
+        actions={
+          <>
+            <Link
+              to="/settings?tab=logistics"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--surface-muted)] rounded-lg text-xs font-semibold text-[var(--text)] transition-colors no-underline shadow-[0_1px_2px_rgba(11,15,12,0.02)]"
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  autoDispatchRiders ? 'bg-[var(--primary)]' : 'bg-[#D97706]'
+                }`}
+              />
+              <span>{autoDispatchRiders ? 'Auto-dispatch riders ON' : 'Manual rider assignment'}</span>
+              <SettingsIcon size={13} className="text-[var(--text-muted)]" />
+            </Link>
+            <PillButton variant="outline" onClick={fetchOrders}>
+              <RotateCcw size={13} className={loading ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </PillButton>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <Link
-            to="/settings?tab=logistics"
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-          >
-            <span className={`w-2 h-2 rounded-full ${autoDispatchRiders ? 'bg-[#1C774E]' : 'bg-amber-500'}`} />
-            <span>{autoDispatchRiders ? 'Auto-dispatch riders ON' : 'Manual rider assignment'}</span>
-            <SettingsIcon size={13} className="text-gray-400" />
-          </Link>
-          <button
-            onClick={fetchOrders}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-2xs cursor-pointer"
-          >
-            <RotateCcw size={13} className={loading ? 'animate-spin' : ''} />
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      {/* ─── DESKTOP VIEW ───────────────────────────────────────────────────── */}
-      <div className="hidden md:block relative bg-white dark:bg-gray-900 rounded-3xl border border-gray-200/90 dark:border-gray-800 shadow-sm overflow-hidden">
-        
+      {/* DESKTOP VIEW */}
+      <div className="hidden md:block relative bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-[0_1px_2px_rgba(11,15,12,0.03)] overflow-hidden">
         {/* Desktop Header & Search */}
-        <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-gray-900">
-          <div className="flex items-center gap-2">
-            <span className="text-base font-bold text-gray-900 dark:text-white">Active Pipeline</span>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#1C774E]/10 text-[#1C774E] dark:bg-[#1C774E]/20 dark:text-[#DBF361]">
-              {todoCount} to do
-            </span>
+        <div className="p-4 sm:p-5 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">
+              Active Pipeline
+            </h2>
+            <AppBadge tone="lime">{todoCount} TO DO</AppBadge>
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={14} />
             <input
               type="text"
               placeholder="Search customer, order ID…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#1C774E]/20 focus:border-[#1C774E] outline-none transition-all dark:text-white placeholder-gray-400"
+              className="w-full pl-9 pr-3 py-2 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-lg text-xs font-medium text-[var(--text)] placeholder:text-[var(--text-muted)] focus:bg-[var(--card)] focus:border-[var(--primary)] outline-none transition-all"
             />
           </div>
         </div>
 
         {/* Desktop Filter Chips */}
-        <div className="flex items-center gap-2 px-5 py-3 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 overflow-x-auto">
+        <div className="flex items-center gap-1.5 px-5 py-3 border-b border-[var(--border)] bg-[var(--surface-subtle)] overflow-x-auto">
           {[
             { key: 'todo', label: 'To do', count: todoCount },
             { key: 'delivery', label: 'Delivery', count: deliveryCount },
             { key: 'pickup', label: 'Pickup', count: pickupCount },
-            { key: 'done', label: 'Done', count: doneCount }
-          ].map(tab => (
+            { key: 'done', label: 'Done', count: doneCount },
+          ].map((tab) => (
             <button
               key={tab.key}
               onClick={() => setFilter(tab.key)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 border ${
                 filter === tab.key
-                  ? 'bg-[#1C774E] text-white shadow-2xs font-bold'
-                  : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200/80 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+                  ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-text)] border-[var(--nav-active-border)]'
+                  : 'bg-[var(--card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)]'
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`text-[11px] ${filter === tab.key ? 'text-white/80' : 'text-gray-400'}`}>
-                ({tab.count})
-              </span>
+              <span className="font-mono-labels text-[10px] opacity-80">({tab.count})</span>
             </button>
           ))}
         </div>
 
         {/* Desktop Table View */}
-        <div className="overflow-x-auto min-h-[420px]">
+        <div className="overflow-x-auto min-h-[400px]">
           {loading ? (
-            <div className="py-24 flex flex-col items-center justify-center gap-3 text-gray-400">
-              <div className="w-8 h-8 border-2 border-[#1C774E] border-t-transparent rounded-full animate-spin" />
+            <div className="py-24 flex flex-col items-center justify-center gap-3 text-[var(--text-muted)]">
+              <div className="w-7 h-7 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin" />
               <p className="text-xs">Loading orders…</p>
             </div>
           ) : filteredDesktopOrders.length === 0 ? (
-            <div className="py-24 text-center text-gray-400">
-              <ShoppingBag size={38} className="mx-auto text-gray-300 dark:text-gray-600 mb-2" />
-              <p className="font-semibold text-sm text-gray-600 dark:text-gray-300">Nothing here right now</p>
-              <p className="text-xs text-gray-400 mt-1">
+            <div className="py-24 text-center text-[var(--text-muted)]">
+              <ShoppingBag size={34} className="mx-auto text-[var(--text-muted)] opacity-45 mb-2" />
+              <p className="font-display font-semibold text-sm text-[var(--text)]">Nothing here right now</p>
+              <p className="text-xs text-[var(--text-muted)] mt-1">
                 {searchQuery ? 'Try adjusting your search query.' : 'Orders will appear here as customers buy.'}
               </p>
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 text-[11px] uppercase tracking-wider font-semibold text-gray-400">
-                  <th className="py-3.5 px-4">Customer</th>
-                  <th className="py-3.5 px-3">Order ID</th>
-                  <th className="py-3.5 px-3">Type</th>
-                  <th className="py-3.5 px-3">Items</th>
-                  <th className="py-3.5 px-3">Total</th>
-                  <th className="py-3.5 px-3">Destination</th>
-                  <th className="py-3.5 px-3">Phase</th>
-                  <th className="py-3.5 px-4 text-right">Next action</th>
+                <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)]">
+                  <AppTh>Customer</AppTh>
+                  <AppTh>Order ID</AppTh>
+                  <AppTh>Type</AppTh>
+                  <AppTh>Items</AppTh>
+                  <AppTh>Total</AppTh>
+                  <AppTh>Destination</AppTh>
+                  <AppTh>Phase</AppTh>
+                  <AppTh align="right">Next action</AppTh>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {filteredDesktopOrders.map(order => {
+              <tbody className="divide-y divide-[var(--border)]">
+                {filteredDesktopOrders.map((order) => {
                   const phase = getPhaseInfo(order);
                   const nextAction = getNextAction(order);
                   const isSelected = selectedId === order.id;
@@ -565,81 +555,77 @@ export default function Fulfilment() {
                       onClick={() => setSelectedId(order.id)}
                       className={`cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-[#ECEFE8]/80 dark:bg-[#1C774E]/10 ring-1 ring-inset ring-[#1A7A4A]/25'
-                          : 'hover:bg-gray-50/70 dark:hover:bg-gray-800/50'
+                          ? 'bg-[var(--primary-soft)]/50'
+                          : 'hover:bg-[var(--surface-subtle)]'
                       }`}
                     >
-                      {/* Customer */}
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-gray-900 dark:text-white">{order.name}</div>
-                        <div className="text-[11px] text-gray-400 dark:text-gray-500 font-mono mt-0.5">{order.phone}</div>
+                        <div className="font-semibold text-[var(--text)]">{order.name}</div>
+                        <div className="text-[11px] text-[var(--text-muted)] font-mono mt-0.5">{order.phone}</div>
                       </td>
 
-                      {/* Order ID */}
-                      <td className="py-3.5 px-3 font-mono text-gray-500 dark:text-gray-400">
+                      <td className="py-3.5 px-4 font-mono text-[var(--text-muted)]">
                         {order.displayId}
                       </td>
 
-                      {/* Type Badge - Phosphor SVG icons */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         {order.delivery_type === 'delivery' ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#1C774E] dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/50">
-                            <Truck size={12} className="shrink-0 text-[#1C774E]" />
+                          <AppBadge tone="success">
+                            <Truck size={11} className="mr-1 shrink-0" />
                             Delivery
-                          </span>
+                          </AppBadge>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/50">
-                            <ShoppingBag size={12} className="shrink-0 text-amber-600" />
+                          <AppBadge tone="warning">
+                            <ShoppingBag size={11} className="mr-1 shrink-0" />
                             Pickup
-                          </span>
+                          </AppBadge>
                         )}
                       </td>
 
-                      {/* Items */}
-                      <td className="py-3.5 px-3 max-w-[200px] truncate text-gray-700 dark:text-gray-300" title={order.items.map(i => `${i[0]} ×${i[1]}`).join(', ')}>
-                        {order.items.map(i => `${i[0]} ×${i[1]}`).join(', ')}
+                      <td
+                        className="py-3.5 px-4 max-w-[200px] truncate text-[var(--text)]"
+                        title={order.items.map((i) => `${i[0]} ×${i[1]}`).join(', ')}
+                      >
+                        {order.items.map((i) => `${i[0]} ×${i[1]}`).join(', ')}
                       </td>
 
-                      {/* Total */}
-                      <td className="py-3.5 px-3 font-bold text-gray-900 dark:text-white whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-semibold text-[var(--text)] whitespace-nowrap tabular-nums">
                         {formatMoney(order.total_amount)}
                       </td>
 
-                      {/* Destination */}
-                      <td className="py-3.5 px-3 max-w-[150px] truncate text-gray-500 dark:text-gray-400" title={getDestination(order)}>
+                      <td
+                        className="py-3.5 px-4 max-w-[150px] truncate text-[var(--text-muted)]"
+                        title={getDestination(order)}
+                      >
                         {getDestination(order)}
                       </td>
 
-                      {/* Phase */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                            phase.cls === 'new'
-                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/50'
-                              : phase.cls === 'mid'
-                              ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/50'
-                              : 'bg-emerald-50 text-[#1C774E] dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/50'
-                          }`}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <AppBadge
+                          tone={phase.cls === 'new' ? 'warning' : phase.cls === 'mid' ? 'info' : 'success'}
+                          dot
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${phase.dotCls}`} />
                           {phase.label}
-                        </span>
+                        </AppBadge>
                       </td>
 
-                      {/* Next Action Button */}
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <td
+                        className="py-3.5 px-4 text-right whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {nextAction ? (
-                          <button
+                          <PillButton
+                            size="sm"
+                            variant="primary"
                             onClick={nextAction.run}
                             disabled={updating}
-                            className="px-3.5 py-1.5 bg-[#1C774E] hover:bg-[#15603A] text-white rounded-xl font-bold text-xs shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                           >
                             {nextAction.label}
-                          </button>
+                          </PillButton>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-gray-500 rounded-xl font-semibold text-xs border border-gray-200/70 dark:border-gray-700">
-                            Completed <Check size={12} strokeWidth={3} className="text-[#1C774E]" />
-                          </span>
+                          <AppBadge tone="neutral">
+                            Completed <Check size={11} weight="bold" className="ml-1 text-[var(--primary)]" />
+                          </AppBadge>
                         )}
                       </td>
                     </tr>
@@ -657,40 +643,34 @@ export default function Fulfilment() {
           maxWidthClass="max-w-[430px]"
         >
           {selectedOrder && (
-            <div className="flex-1 overflow-y-auto p-6 sm:p-7 space-y-5 custom-scrollbar">
-              {/* Top Drawer Header */}
-              <div className="flex items-start justify-between">
+            <div className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
+              <div className="flex items-start justify-between pb-4 border-b border-[var(--border)]">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  <h2 className="font-display text-lg font-semibold text-[var(--text)] tracking-[-0.02em]">
                     {selectedOrder.name}
                   </h2>
-                  <p className="text-xs font-mono text-gray-400 mt-0.5">
+                  <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5">
                     {selectedOrder.displayId} · {selectedOrder.phone}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   {selectedOrder.delivery_type === 'delivery' ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#1C774E] dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60">
-                      <Truck size={12} /> Delivery
-                    </span>
+                    <AppBadge tone="success">Delivery</AppBadge>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/60">
-                      <ShoppingBag size={12} /> Pickup
-                    </span>
+                    <AppBadge tone="warning">Pickup</AppBadge>
                   )}
                   <button
                     onClick={() => setSelectedId(null)}
-                    className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-lg hover:bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X size={16} />
                   </button>
                 </div>
               </div>
 
-              {/* Now Banner */}
               {!isOrderDone(selectedOrder) && (
-                <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl text-xs text-[#1C774E] dark:text-emerald-300 flex items-start gap-2.5 shadow-2xs">
-                  <Clock size={15} className="shrink-0 mt-0.5 text-[#1C774E]" />
+                <div className="p-3.5 bg-[var(--primary-soft)] border border-[var(--primary-soft-border)] rounded-lg text-xs text-[var(--text)] flex items-start gap-2.5">
+                  <Clock size={15} className="shrink-0 mt-0.5 text-[var(--primary)]" />
                   <div className="leading-relaxed">
                     <span className="font-bold mr-1.5">Now:</span>
                     <span>{getNowText(selectedOrder)}</span>
@@ -698,13 +678,10 @@ export default function Fulfilment() {
                 </div>
               )}
 
-              {/* Horizontal Stepper */}
               <div>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">
-                  Pathway Progress
-                </p>
+                <AppSectionLabel className="block mb-2.5">Pathway Progress</AppSectionLabel>
                 <div className="relative flex justify-between items-center py-2">
-                  <div className="absolute top-1/2 -translate-y-1/2 left-4 right-4 h-0.5 bg-gray-200 dark:bg-gray-700 z-0" />
+                  <div className="absolute top-1/2 -translate-y-1/2 left-4 right-4 h-0.5 bg-[var(--border)] z-0" />
                   {(STEPS[selectedOrder.delivery_type] || STEPS.delivery).map((step, idx) => {
                     const currentIdx = getStepIndex(selectedOrder);
                     const isDone = idx < currentIdx;
@@ -715,17 +692,23 @@ export default function Fulfilment() {
                         <div
                           className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${
                             isDone
-                              ? 'bg-[#1C774E] text-white'
+                              ? 'bg-[var(--primary)] text-[var(--on-primary)]'
                               : isCurrent
-                              ? 'bg-white dark:bg-gray-900 border-2 border-[#1C774E] text-[#1C774E] ring-4 ring-[#1C774E]/15'
-                              : 'bg-gray-200 dark:bg-gray-700 text-gray-500 border border-gray-300 dark:border-gray-600'
+                                ? 'bg-[var(--card)] border-2 border-[var(--primary)] text-[var(--primary)] ring-4 ring-[var(--primary)]/15'
+                                : 'bg-[var(--surface-muted)] text-[var(--text-muted)] border border-[var(--border)]'
                           }`}
                         >
-                          {isDone ? <Check size={11} strokeWidth={3} /> : isCurrent ? <span className="w-2 h-2 rounded-full bg-[#1C774E]" /> : idx + 1}
+                          {isDone ? (
+                            <Check size={11} weight="bold" />
+                          ) : isCurrent ? (
+                            <span className="w-2 h-2 rounded-full bg-[var(--primary)]" />
+                          ) : (
+                            idx + 1
+                          )}
                         </div>
                         <span
                           className={`text-[10px] mt-1.5 whitespace-nowrap ${
-                            isCurrent || isDone ? 'font-bold text-gray-900 dark:text-white' : 'text-gray-400'
+                            isCurrent || isDone ? 'font-semibold text-[var(--text)]' : 'text-[var(--text-muted)]'
                           }`}
                         >
                           {step.label}
@@ -736,29 +719,27 @@ export default function Fulfilment() {
                 </div>
               </div>
 
-              {/* Big CTA Button */}
               {(() => {
                 const action = getNextAction(selectedOrder);
                 return (
                   <div>
                     {action ? (
-                      <button
+                      <PillButton
+                        variant="primary"
+                        size="lg"
                         onClick={action.run}
                         disabled={updating}
-                        className="w-full py-3 bg-[#1C774E] hover:bg-[#15603A] text-white rounded-xl font-bold text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                        className="w-full"
                       >
                         {action.label}
-                      </button>
+                      </PillButton>
                     ) : (
-                      <button
-                        disabled
-                        className="w-full py-3 bg-gray-100 dark:bg-gray-800 text-gray-400 rounded-xl font-bold text-sm cursor-default flex items-center justify-center gap-1.5"
-                      >
-                        Order complete <Check size={14} strokeWidth={3} />
-                      </button>
+                      <div className="w-full py-2.5 bg-[var(--surface-muted)] text-[var(--text-muted)] border border-[var(--border)] rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5">
+                        Order complete <Check size={13} weight="bold" className="text-[var(--primary)]" />
+                      </div>
                     )}
                     {action && (
-                      <p className="text-center text-[11px] text-gray-400 mt-1.5">
+                      <p className="text-center text-[11px] text-[var(--text-muted)] mt-1.5">
                         This sends a WhatsApp update to {selectedOrder.name.split(' ')[0]}.
                       </p>
                     )}
@@ -766,49 +747,45 @@ export default function Fulfilment() {
                 );
               })()}
 
-              {/* Order Items Breakdown */}
-              <div className="pt-4 border-t border-gray-100 dark:border-gray-800 space-y-2">
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                  Order Items
-                </h3>
-                <div className="space-y-1.5 divide-y divide-gray-100 dark:divide-gray-800 text-xs">
+              <div className="pt-4 border-t border-[var(--border)] space-y-2">
+                <AppSectionLabel className="block">Order Items</AppSectionLabel>
+                <div className="space-y-1.5 divide-y divide-[var(--border)] text-xs">
                   {selectedOrder.items.map((item, i) => (
                     <div key={i} className="pt-1.5 first:pt-0 flex items-center justify-between">
-                      <span className="font-medium text-gray-800 dark:text-gray-200">
-                        {item[0]} <span className="text-gray-400">×{item[1]}</span>
+                      <span className="font-medium text-[var(--text)]">
+                        {item[0]} <span className="text-[var(--text-muted)]">×{item[1]}</span>
                       </span>
-                      <span className="font-semibold text-gray-900 dark:text-white">
+                      <span className="font-semibold text-[var(--text)] tabular-nums">
                         {formatMoney(item[1] * item[2])}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-1 text-xs">
-                  <div className="flex justify-between text-gray-500">
+                <div className="pt-2 border-t border-[var(--border)] space-y-1 text-xs">
+                  <div className="flex justify-between text-[var(--text-muted)]">
                     <span>Delivery fee</span>
-                    <span>{selectedOrder.fee ? formatMoney(selectedOrder.fee) : '—'}</span>
+                    <span className="tabular-nums">{selectedOrder.fee ? formatMoney(selectedOrder.fee) : '—'}</span>
                   </div>
-                  <div className="flex justify-between font-bold text-sm text-gray-900 dark:text-white pt-1">
+                  <div className="flex justify-between font-bold text-sm text-[var(--text)] pt-1 tabular-nums">
                     <span>Total paid</span>
                     <span>{formatMoney(selectedOrder.total_amount)}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Destination & Logistics */}
-              <div className="pt-4 border-t border-gray-100 dark:border-gray-800 space-y-2">
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+              <div className="pt-4 border-t border-[var(--border)] space-y-2">
+                <AppSectionLabel className="block">
                   {selectedOrder.delivery_type === 'delivery' ? 'Deliver to' : 'Pickup at'}
-                </h3>
-                <div className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed bg-gray-50 dark:bg-gray-800/60 p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-1.5">
+                </AppSectionLabel>
+                <div className="text-xs text-[var(--text)] leading-relaxed bg-[var(--surface-subtle)] p-3.5 rounded-lg border border-[var(--border)] space-y-1.5">
                   <div>{getDestination(selectedOrder)}</div>
                   {selectedOrder.delivery_type === 'delivery' && selectedOrder.google_maps_link && (
                     <a
                       href={selectedOrder.google_maps_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1C774E] dark:text-[#DBF361] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--primary)] hover:underline"
                     >
                       <MapPin size={12} /> Open customer map pin <ExternalLink size={11} />
                     </a>
@@ -817,33 +794,28 @@ export default function Fulfilment() {
 
                 {selectedOrder.delivery_type === 'delivery' && (
                   <div className="pt-1">
-                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">
-                      Assigned Rider
-                    </p>
+                    <AppSectionLabel className="block mb-1.5">Assigned Rider</AppSectionLabel>
                     {selectedOrder.rider ? (
-                      <div className="flex items-center justify-between text-xs bg-gray-50 dark:bg-gray-800/60 p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800">
-                        <div className="flex items-center gap-2">
-                          <Bike size={16} className="text-[#1C774E]" />
+                      <div className="flex items-center justify-between text-xs bg-[var(--surface-subtle)] p-3.5 rounded-lg border border-[var(--border)]">
+                        <div className="flex items-center gap-2.5">
+                          <Bike size={16} className="text-[var(--primary)]" />
                           <div>
-                            <p className="font-bold text-gray-900 dark:text-white">{selectedOrder.rider.n}</p>
-                            <p className="text-gray-500">{selectedOrder.rider.p}</p>
+                            <p className="font-semibold text-[var(--text)]">{selectedOrder.rider.n}</p>
+                            <p className="text-[var(--text-muted)] font-mono">{selectedOrder.rider.p}</p>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <p className="text-xs text-gray-400 italic">Not booked yet. Use “Book rider” button.</p>
+                      <p className="text-xs text-[var(--text-muted)]">Not assigned yet. Use “Assign rider” button.</p>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Customer Note / Context - Summarized in 2 Sentences */}
               {selectedOrder.note && (
-                <div className="pt-4 border-t border-gray-100 dark:border-gray-800 space-y-1.5">
-                  <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                    Customer Note / Context
-                  </h3>
-                  <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 rounded-2xl text-xs text-amber-950 dark:text-amber-200 leading-relaxed font-medium">
+                <div className="pt-4 border-t border-[var(--border)] space-y-1.5">
+                  <AppSectionLabel className="block">Customer Note / Context</AppSectionLabel>
+                  <div className="p-3.5 bg-[var(--badge-warning-bg)] border border-[#F6D59B]/50 rounded-lg text-xs text-[var(--badge-warning-text)] leading-relaxed font-medium">
                     “{formatTwoSentenceSummary(selectedOrder.note)}”
                   </div>
                 </div>
@@ -853,41 +825,37 @@ export default function Fulfilment() {
         </Offcanvas>
       </div>
 
-      {/* ─── MOBILE VIEW ────────────────────────────────────────────────────── */}
+      {/* MOBILE VIEW */}
       <div className="block md:hidden">
-        
-        {/* Main List Screen */}
         <div className={`space-y-3 ${mobileFlowOpen ? 'hidden' : 'block'}`}>
-          {/* Mobile Tabs */}
-          <div className="flex items-center gap-1.5 bg-gray-100 dark:bg-gray-800/90 p-1.5 rounded-2xl border border-gray-200/70 dark:border-gray-700/60 overflow-x-auto">
+          <div className="flex items-center gap-1.5 bg-[var(--card)] p-1 rounded-xl border border-[var(--border)] overflow-x-auto">
             {[
               { key: 'todo', label: 'To do', count: todoCount },
               { key: 'delivery', label: 'Delivery', count: deliveryCount },
               { key: 'pickup', label: 'Pickup', count: pickupCount },
-              { key: 'done', label: 'Done', count: doneCount }
-            ].map(tab => (
+              { key: 'done', label: 'Done', count: doneCount },
+            ].map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setMobileFilter(tab.key)}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all text-center cursor-pointer ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all text-center cursor-pointer whitespace-nowrap ${
                   mobileFilter === tab.key
-                    ? 'bg-[#1C774E] text-white shadow-2xs font-bold'
-                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-900'
+                    ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-text)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
-                {tab.label} <span className="text-[11px] opacity-80">({tab.count})</span>
+                {tab.label} <span className="text-[10px] opacity-80">({tab.count})</span>
               </button>
             ))}
           </div>
 
-          {/* Cards vs List View Switch with Phosphor Icons */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setMobileViewMode('cards')}
-              className={`flex-1 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 mobileViewMode === 'cards'
-                  ? 'bg-[#1C774E]/10 border-[#1C774E] text-[#1C774E] dark:text-[#DBF361] font-bold'
-                  : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                  ? 'bg-[var(--primary-soft)] border-[var(--primary)] text-[var(--primary)]'
+                  : 'bg-[var(--card)] border-[var(--border)] text-[var(--text-muted)]'
               }`}
             >
               <LayoutGrid size={13} />
@@ -895,10 +863,10 @@ export default function Fulfilment() {
             </button>
             <button
               onClick={() => setMobileViewMode('list')}
-              className={`flex-1 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 mobileViewMode === 'list'
-                  ? 'bg-[#1C774E]/10 border-[#1C774E] text-[#1C774E] dark:text-[#DBF361] font-bold'
-                  : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                  ? 'bg-[var(--primary-soft)] border-[var(--primary)] text-[var(--primary)]'
+                  : 'bg-[var(--card)] border-[var(--border)] text-[var(--text-muted)]'
               }`}
             >
               <List size={13} />
@@ -906,23 +874,20 @@ export default function Fulfilment() {
             </button>
           </div>
 
-          {/* Mobile Orders List */}
           {loading ? (
-            <div className="py-20 flex flex-col items-center justify-center gap-2 text-gray-400">
-              <div className="w-7 h-7 border-2 border-[#1C774E] border-t-transparent rounded-full animate-spin" />
+            <div className="py-20 flex flex-col items-center justify-center gap-2 text-[var(--text-muted)]">
+              <div className="w-7 h-7 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin" />
               <p className="text-xs">Loading orders…</p>
             </div>
           ) : filteredMobileOrders.length === 0 ? (
-            <div className="py-16 text-center bg-white dark:bg-gray-800/50 rounded-3xl border border-gray-100 dark:border-gray-800 text-gray-400">
-              <ShoppingBag size={34} className="mx-auto text-gray-300 dark:text-gray-600 mb-2" />
-              <p className="font-semibold text-xs text-gray-600 dark:text-gray-300">Nothing here right now</p>
+            <div className="py-16 text-center bg-[var(--card)] rounded-xl border border-[var(--border)] text-[var(--text-muted)]">
+              <ShoppingBag size={32} className="mx-auto text-[var(--text-muted)] opacity-45 mb-2" />
+              <p className="font-semibold text-xs text-[var(--text)]">Nothing here right now</p>
             </div>
           ) : mobileViewMode === 'list' ? (
-            /* Compact List View */
             <div className="space-y-2">
-              {filteredMobileOrders.map(order => {
+              {filteredMobileOrders.map((order) => {
                 const phase = getPhaseInfo(order);
-
                 return (
                   <div
                     key={order.id}
@@ -930,47 +895,44 @@ export default function Fulfilment() {
                       setSelectedId(order.id);
                       setMobileFlowOpen(true);
                     }}
-                    className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200/80 dark:border-gray-700 p-3.5 flex items-center justify-between gap-3 shadow-2xs hover:border-gray-300 active:bg-gray-50 dark:active:bg-gray-700 transition-all cursor-pointer"
+                    className="bg-[var(--card)] rounded-xl border border-[var(--border)] p-3.5 flex items-center justify-between gap-3 cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-sm text-gray-900 dark:text-white truncate">
+                        <span className="font-semibold text-sm text-[var(--text)] truncate">
                           {order.name}
                         </span>
                         {order.delivery_type === 'delivery' ? (
-                          <Truck size={12} className="text-gray-400 shrink-0" />
+                          <Truck size={12} className="text-[var(--text-muted)] shrink-0" />
                         ) : (
-                          <ShoppingBag size={12} className="text-gray-400 shrink-0" />
+                          <ShoppingBag size={12} className="text-[var(--text-muted)] shrink-0" />
                         )}
                       </div>
-                      <div className="text-[11px] text-gray-400 truncate mt-0.5 font-mono">
+                      <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5 font-mono">
                         {order.displayId} · {order.phone}
                       </div>
-                      <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
-                        {order.items.map(i => `${i[0]} ×${i[1]}`).join(', ')}
+                      <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+                        {order.items.map((i) => `${i[0]} ×${i[1]}`).join(', ')}
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <div className="font-bold text-sm text-gray-900 dark:text-white">
+                      <div className="font-semibold text-sm text-[var(--text)] tabular-nums">
                         {formatMoney(order.total_amount)}
                       </div>
-                      <div className={`text-[10px] font-semibold mt-0.5 ${
-                        phase.cls === 'new' ? 'text-amber-600 dark:text-amber-400' : phase.cls === 'mid' ? 'text-sky-600 dark:text-sky-400' : 'text-[#1C774E] dark:text-[#DBF361]'
-                      }`}>
+                      <div className="text-[10px] font-semibold mt-0.5 text-[var(--primary)]">
                         {phase.label}
                       </div>
                     </div>
 
-                    <ChevronRight size={16} className="text-gray-300 dark:text-gray-600 shrink-0" />
+                    <ChevronRight size={15} className="text-[var(--text-muted)] shrink-0" />
                   </div>
                 );
               })}
             </div>
           ) : (
-            /* Cards View */
             <div className="space-y-3">
-              {filteredMobileOrders.map(order => {
+              {filteredMobileOrders.map((order) => {
                 const phase = getPhaseInfo(order);
                 const nextAction = getNextAction(order);
 
@@ -981,66 +943,56 @@ export default function Fulfilment() {
                       setSelectedId(order.id);
                       setMobileFlowOpen(true);
                     }}
-                    className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200/80 dark:border-gray-700 p-4 shadow-xs space-y-3 cursor-pointer"
+                    className="bg-[var(--card)] rounded-xl border border-[var(--border)] p-4 space-y-3 cursor-pointer"
                   >
-                    {/* Top row */}
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-bold text-base text-gray-900 dark:text-white">
+                        <h3 className="font-display font-semibold text-sm text-[var(--text)]">
                           {order.name}
                         </h3>
-                        <p className="text-xs text-gray-400 font-mono mt-0.5">
+                        <p className="text-xs text-[var(--text-muted)] font-mono mt-0.5">
                           {order.displayId} · {order.phone}
                         </p>
                       </div>
                       {order.delivery_type === 'delivery' ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#1C774E] dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60">
-                          <Truck size={12} /> Delivery
-                        </span>
+                        <AppBadge tone="success">Delivery</AppBadge>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/60">
-                          <ShoppingBag size={12} /> Pickup
-                        </span>
+                        <AppBadge tone="warning">Pickup</AppBadge>
                       )}
                     </div>
 
-                    {/* Status Pill */}
-                    <div className="flex items-center gap-2 text-xs font-semibold">
-                      <span className={`w-2 h-2 rounded-full ${phase.dotCls}`} />
-                      <span className={
-                        phase.cls === 'new' ? 'text-amber-700 dark:text-amber-400' : phase.cls === 'mid' ? 'text-sky-700 dark:text-sky-400' : 'text-[#1C774E] dark:text-[#DBF361]'
-                      }>
+                    <div>
+                      <AppBadge
+                        tone={phase.cls === 'new' ? 'warning' : phase.cls === 'mid' ? 'info' : 'success'}
+                        dot
+                      >
                         {phase.label}
-                      </span>
+                      </AppBadge>
                     </div>
 
-                    {/* Items & Amount */}
-                    <div className="text-xs text-gray-500 dark:text-gray-400 pt-1 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between">
+                    <div className="text-xs text-[var(--text-muted)] pt-2 border-t border-[var(--border)] flex items-center justify-between">
                       <span className="truncate max-w-[200px]">
-                        {order.items.map(i => `${i[0]} ×${i[1]}`).join(', ')}
+                        {order.items.map((i) => `${i[0]} ×${i[1]}`).join(', ')}
                       </span>
-                      <span className="font-bold text-sm text-gray-900 dark:text-white">
+                      <span className="font-semibold text-sm text-[var(--text)] tabular-nums">
                         {formatMoney(order.total_amount)}
                       </span>
                     </div>
 
-                    {/* Next Action Button */}
                     <div onClick={(e) => e.stopPropagation()}>
                       {nextAction ? (
-                        <button
+                        <PillButton
+                          variant="primary"
                           onClick={nextAction.run}
                           disabled={updating}
-                          className="w-full py-2.5 bg-[#1C774E] hover:bg-[#15603A] text-white rounded-xl font-bold text-xs shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                          className="w-full"
                         >
                           {nextAction.label}
-                        </button>
+                        </PillButton>
                       ) : (
-                        <button
-                          disabled
-                          className="w-full py-2 bg-gray-100 dark:bg-gray-700 text-gray-400 rounded-xl font-semibold text-xs cursor-default flex items-center justify-center gap-1"
-                        >
-                          Completed <Check size={12} strokeWidth={3} />
-                        </button>
+                        <div className="w-full py-2 bg-[var(--surface-muted)] text-[var(--text-muted)] rounded-lg font-semibold text-xs flex items-center justify-center gap-1">
+                          Completed <Check size={12} weight="bold" />
+                        </div>
                       )}
                     </div>
                   </div>
@@ -1052,34 +1004,31 @@ export default function Fulfilment() {
 
         {/* Full Flow Sub-Screen (Mobile) */}
         {mobileFlowOpen && selectedOrder && (
-          <div className="bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 overflow-hidden space-y-4 animate-in fade-in zoom-in-95 duration-150 shadow-sm">
-            {/* Mobile Header with Back */}
-            <div className="p-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3">
+          <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] overflow-hidden space-y-4">
+            <div className="p-4 border-b border-[var(--border)] flex items-center gap-3">
               <button
                 onClick={() => setMobileFlowOpen(false)}
-                className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[var(--surface-muted)] flex items-center justify-center text-[var(--text)] cursor-pointer"
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={16} />
               </button>
               <div className="min-w-0 flex-1">
-                <h2 className="font-bold text-base text-gray-900 dark:text-white truncate">
+                <h2 className="font-display font-semibold text-base text-[var(--text)] truncate">
                   {selectedOrder.name}
                 </h2>
-                <p className="text-xs font-mono text-gray-400">
+                <p className="text-xs font-mono text-[var(--text-muted)]">
                   {selectedOrder.displayId} · {selectedOrder.phone}
                 </p>
               </div>
-              <span className="shrink-0 text-xs font-medium">
+              <AppBadge tone={selectedOrder.delivery_type === 'delivery' ? 'success' : 'warning'}>
                 {selectedOrder.delivery_type === 'delivery' ? 'Delivery' : 'Pickup'}
-              </span>
+              </AppBadge>
             </div>
 
-            {/* Content Body */}
             <div className="p-4 space-y-5">
-              {/* Now Banner */}
               {!isOrderDone(selectedOrder) && (
-                <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 rounded-2xl text-xs text-[#1C774E] dark:text-emerald-300 flex items-start gap-2.5">
-                  <Clock size={15} className="shrink-0 mt-0.5 text-[#1C774E]" />
+                <div className="p-3.5 bg-[var(--primary-soft)] border border-[var(--primary-soft-border)] rounded-lg text-xs text-[var(--text)] flex items-start gap-2.5">
+                  <Clock size={15} className="shrink-0 mt-0.5 text-[var(--primary)]" />
                   <div className="leading-relaxed">
                     <span className="font-bold mr-1.5">Now:</span>
                     <span>{getNowText(selectedOrder)}</span>
@@ -1087,15 +1036,10 @@ export default function Fulfilment() {
                 </div>
               )}
 
-              {/* Vertical Stepper */}
-              <div className="space-y-4">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                  Pathway Progress
-                </p>
+              <div className="space-y-3">
+                <AppSectionLabel className="block">Pathway Progress</AppSectionLabel>
                 <div className="relative pl-7 space-y-4">
-                  {/* Vertical connecting line */}
-                  <div className="absolute left-2.5 top-2 bottom-2 w-0.5 bg-gray-200 dark:bg-gray-700" />
-                  
+                  <div className="absolute left-2.5 top-2 bottom-2 w-0.5 bg-[var(--border)]" />
                   {(STEPS[selectedOrder.delivery_type] || STEPS.delivery).map((step, idx) => {
                     const currentIdx = getStepIndex(selectedOrder);
                     const isDone = idx < currentIdx;
@@ -1111,21 +1055,23 @@ export default function Fulfilment() {
                         <div
                           className={`absolute -left-7 top-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                             isDone
-                              ? 'bg-[#1C774E] text-white'
+                              ? 'bg-[var(--primary)] text-[var(--on-primary)]'
                               : isCurrent
-                              ? 'bg-white dark:bg-gray-900 border-2 border-[#1C774E] text-[#1C774E] ring-3 ring-[#1C774E]/20'
-                              : 'bg-gray-200 dark:bg-gray-700 text-gray-500'
+                                ? 'bg-[var(--card)] border-2 border-[var(--primary)] text-[var(--primary)]'
+                                : 'bg-[var(--surface-muted)] text-[var(--text-muted)]'
                           }`}
                         >
-                          {isDone ? <Check size={10} strokeWidth={3} /> : isCurrent ? '•' : ''}
+                          {isDone ? <Check size={10} weight="bold" /> : isCurrent ? '•' : ''}
                         </div>
                         <div>
-                          <p className={`text-xs font-bold ${
-                            isCurrent || isDone ? 'text-gray-900 dark:text-white' : 'text-gray-400'
-                          }`}>
+                          <p
+                            className={`text-xs font-semibold ${
+                              isCurrent || isDone ? 'text-[var(--text)]' : 'text-[var(--text-muted)]'
+                            }`}
+                          >
                             {step.label}
                           </p>
-                          <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>
+                          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{sub}</p>
                         </div>
                       </div>
                     );
@@ -1133,74 +1079,65 @@ export default function Fulfilment() {
                 </div>
               </div>
 
-              {/* Items Card */}
-              <div className="p-3.5 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-2 text-xs">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                  Purchased Items
-                </p>
-                <div className="space-y-1.5 divide-y divide-gray-100 dark:divide-gray-700/60">
+              <div className="p-3.5 bg-[var(--surface-subtle)] rounded-lg border border-[var(--border)] space-y-2 text-xs">
+                <AppSectionLabel className="block">Purchased Items</AppSectionLabel>
+                <div className="space-y-1.5 divide-y divide-[var(--border)]">
                   {selectedOrder.items.map((item, i) => (
                     <div key={i} className="pt-1.5 first:pt-0 flex justify-between">
-                      <span className="font-medium text-gray-800 dark:text-gray-200">
-                        {item[0]} <span className="text-gray-400">×{item[1]}</span>
+                      <span className="font-medium text-[var(--text)]">
+                        {item[0]} <span className="text-[var(--text-muted)]">×{item[1]}</span>
                       </span>
-                      <span className="font-bold text-gray-900 dark:text-white">
+                      <span className="font-semibold text-[var(--text)] tabular-nums">
                         {formatMoney(item[1] * item[2])}
                       </span>
                     </div>
                   ))}
                 </div>
-                <div className="pt-2 border-t border-gray-200/70 dark:border-gray-700 flex justify-between font-bold text-sm text-gray-900 dark:text-white">
+                <div className="pt-2 border-t border-[var(--border)] flex justify-between font-bold text-sm text-[var(--text)] tabular-nums">
                   <span>Total</span>
                   <span>{formatMoney(selectedOrder.total_amount)}</span>
                 </div>
               </div>
 
-              {/* Destination */}
-              <div className="p-3.5 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-1 text-xs">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              <div className="p-3.5 bg-[var(--surface-subtle)] rounded-lg border border-[var(--border)] space-y-1 text-xs">
+                <AppSectionLabel className="block">
                   {selectedOrder.delivery_type === 'delivery' ? 'Deliver to' : 'Pickup at'}
-                </p>
-                <p className="text-gray-700 dark:text-gray-300 font-medium">
-                  {getDestination(selectedOrder)}
-                </p>
+                </AppSectionLabel>
+                <p className="text-[var(--text)] font-medium">{getDestination(selectedOrder)}</p>
               </div>
 
-              {/* Note / Context (2-sentence formatted) */}
               {selectedOrder.note && (
-                <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 rounded-2xl text-xs text-amber-950 dark:text-amber-200 space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                <div className="p-3.5 bg-[var(--badge-warning-bg)] border border-[#F6D59B]/50 rounded-lg text-xs text-[var(--badge-warning-text)] space-y-1">
+                  <AppSectionLabel className="block text-[var(--badge-warning-text)]">
                     Customer Context
-                  </p>
+                  </AppSectionLabel>
                   <p className="leading-relaxed font-medium">
                     “{formatTwoSentenceSummary(selectedOrder.note)}”
                   </p>
                 </div>
               )}
 
-              {/* Action Button at bottom */}
               {(() => {
                 const action = getNextAction(selectedOrder);
                 return (
-                  <div className="pt-2">
+                  <div className="pt-1">
                     {action ? (
-                      <button
+                      <PillButton
+                        variant="primary"
+                        size="lg"
                         onClick={action.run}
                         disabled={updating}
-                        className="w-full py-3 bg-[#1C774E] hover:bg-[#15603A] text-white rounded-xl font-bold text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                        className="w-full"
                       >
                         {action.label}
-                      </button>
+                      </PillButton>
                     ) : (
-                      <button
-                        disabled
-                        className="w-full py-3 bg-gray-100 dark:bg-gray-800 text-gray-400 rounded-xl font-bold text-sm cursor-default flex items-center justify-center gap-1.5"
-                      >
-                        Order complete <Check size={14} strokeWidth={3} />
-                      </button>
+                      <div className="w-full py-2.5 bg-[var(--surface-muted)] text-[var(--text-muted)] rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5">
+                        Order complete <Check size={14} weight="bold" />
+                      </div>
                     )}
                     {action && (
-                      <p className="text-center text-[11px] text-gray-400 mt-1.5">
+                      <p className="text-center text-[11px] text-[var(--text-muted)] mt-1.5">
                         This sends a WhatsApp update to {selectedOrder.name.split(' ')[0]}.
                       </p>
                     )}
@@ -1212,128 +1149,124 @@ export default function Fulfilment() {
         )}
       </div>
 
-      {/* ─── BOOK A RIDER MODAL - Enhanced border radius & soft elevation ──── */}
+      {/* ASSIGN & DISPATCH RIDER MODAL */}
       {riderModalOrder && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="kasi-portal fixed inset-0 z-50 bg-[#0B0F0C]/55 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-150"
           onClick={(e) => e.target === e.currentTarget && setRiderModalOrder(null)}
         >
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-7 space-y-4 border border-gray-100 dark:border-gray-700/80 animate-in zoom-in-95 duration-150">
-            <div className="flex items-start justify-between">
+          <div className="bg-[var(--card)] text-[var(--text)] rounded-xl shadow-[0_20px_50px_rgba(11,15,12,0.22)] w-full max-w-md border border-[var(--border)] overflow-hidden">
+            <div className="flex items-start justify-between px-5 py-4 border-b border-[var(--border)]">
               <div>
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                  Assign & dispatch rider
+                <AppSectionLabel className="block">Delivery dispatch</AppSectionLabel>
+                <h2 className="font-display text-base font-semibold text-[var(--text)] mt-0.5">
+                  Assign &amp; dispatch rider
                 </h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                   Kasi WhatsApps the rider the pickup pin + customer drop-off pin, and notifies {riderModalOrder.name.split(' ')[0]}.
                 </p>
               </div>
               <button
                 onClick={() => setRiderModalOrder(null)}
-                className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg hover:bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <X size={16} />
               </button>
             </div>
 
-            {savedRiders.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Saved riders (1-click select)
-                  </label>
-                  <Link to="/settings?tab=logistics" className="text-[11px] font-semibold text-[#1C774E] hover:underline">
-                    Manage riders
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 gap-2 max-h-36 overflow-y-auto">
-                  {savedRiders.map(r => {
-                    const active = selectedRiderId === r.id;
-                    return (
-                      <button
-                        key={r.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedRiderId(r.id);
-                          setRiderName(r.name);
-                          setRiderPhone(r.phone);
-                        }}
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                          active
-                            ? 'border-[#1C774E] bg-[#1C774E]/10 text-gray-900 dark:text-white'
-                            : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 hover:border-gray-300'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Bike size={15} className="text-[#1C774E] shrink-0" />
-                          <div>
-                            <p className="text-xs font-bold text-gray-900 dark:text-white">{r.name}</p>
-                            <p className="text-[11px] font-mono text-gray-500">{r.phone}</p>
+            <div className="p-5 space-y-4">
+              {savedRiders.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <AppSectionLabel>Saved riders (1-click select)</AppSectionLabel>
+                    <Link
+                      to="/settings?tab=logistics"
+                      className="text-[11px] font-semibold text-[var(--primary)] hover:underline"
+                    >
+                      Manage riders
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 max-h-36 overflow-y-auto">
+                    {savedRiders.map((r) => {
+                      const active = selectedRiderId === r.id;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedRiderId(r.id);
+                            setRiderName(r.name);
+                            setRiderPhone(r.phone);
+                          }}
+                          className={`w-full px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                            active
+                              ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--text)]'
+                              : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <Bike size={15} className="text-[var(--primary)] shrink-0" />
+                            <div>
+                              <p className="text-xs font-semibold text-[var(--text)]">{r.name}</p>
+                              <p className="text-[11px] font-mono text-[var(--text-muted)]">{r.phone}</p>
+                            </div>
                           </div>
-                        </div>
-                        {active && <Check size={14} className="text-[#1C774E]" />}
-                      </button>
-                    );
-                  })}
+                          {active && <Check size={14} className="text-[var(--primary)]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  Rider's name
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Musa or Samuel"
-                  value={riderName}
-                  onChange={(e) => {
-                    setSelectedRiderId(null);
-                    setRiderName(e.target.value);
-                  }}
-                  autoFocus={savedRiders.length === 0}
-                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs outline-none focus:border-[#1C774E] focus:ring-2 focus:ring-[#1C774E]/20 transition-all text-gray-900 dark:text-white"
-                />
-              </div>
+              <div className="space-y-3">
+                <div>
+                  <AppSectionLabel as="label" className="block mb-1.5">
+                    Rider&apos;s name
+                  </AppSectionLabel>
+                  <input
+                    type="text"
+                    placeholder="e.g. Musa or Samuel"
+                    value={riderName}
+                    onChange={(e) => {
+                      setSelectedRiderId(null);
+                      setRiderName(e.target.value);
+                    }}
+                    autoFocus={savedRiders.length === 0}
+                    className="w-full px-3.5 py-2.5 bg-[var(--card)] border border-[var(--border)] rounded-lg text-xs outline-none focus:border-[var(--primary)] transition-all text-[var(--text)]"
+                  />
+                </div>
 
-              <div>
-                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  Rider's WhatsApp phone number
-                </label>
-                <input
-                  type="tel"
-                  placeholder="e.g. 0803 000 0000"
-                  value={riderPhone}
-                  onChange={(e) => {
-                    setSelectedRiderId(null);
-                    setRiderPhone(e.target.value);
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs outline-none focus:border-[#1C774E] focus:ring-2 focus:ring-[#1C774E]/20 transition-all text-gray-900 dark:text-white"
-                />
+                <div>
+                  <AppSectionLabel as="label" className="block mb-1.5">
+                    Rider&apos;s WhatsApp phone number
+                  </AppSectionLabel>
+                  <input
+                    type="tel"
+                    placeholder="e.g. 0803 000 0000"
+                    value={riderPhone}
+                    onChange={(e) => {
+                      setSelectedRiderId(null);
+                      setRiderPhone(e.target.value);
+                    }}
+                    className="w-full px-3.5 py-2.5 bg-[var(--card)] border border-[var(--border)] rounded-lg text-xs outline-none focus:border-[var(--primary)] transition-all text-[var(--text)]"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="flex gap-2.5 pt-2">
-              <button
-                onClick={() => setRiderModalOrder(null)}
-                className="flex-none px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl text-xs font-semibold hover:bg-gray-200 cursor-pointer transition-colors"
-              >
+            <div className="px-5 py-4 border-t border-[var(--border)] bg-[var(--surface-subtle)] flex justify-end gap-2.5">
+              <PillButton variant="outline" onClick={() => setRiderModalOrder(null)}>
                 Cancel
-              </button>
-              <button
-                onClick={handleConfirmRider}
-                disabled={updating}
-                className="flex-1 px-4 py-2.5 bg-[#1C774E] hover:bg-[#15603A] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-1.5"
-              >
+              </PillButton>
+              <PillButton variant="primary" onClick={handleConfirmRider} disabled={updating}>
                 <Truck size={14} />
-                Send order with rider
-              </button>
+                <span>Send order with rider</span>
+              </PillButton>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

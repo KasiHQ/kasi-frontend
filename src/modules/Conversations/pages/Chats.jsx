@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import {
   ChatText as MessageSquare,
@@ -22,6 +23,7 @@ import api from '../../../api/axios';
 import DeleteConfirmModal from '../../../components/ui/DeleteConfirmModal';
 import { useToast } from '../../../context/ToastContext';
 import { getAvatarInitials, getAvatarFirstLetter, getChatPreviewInfo } from '../../../utils/formatters';
+import { AppSectionLabel, AppBadge, PillButton } from '../../../components/ui/AppUI';
 
 const normalizePhoneDigits = (val) => (val || '').toString().replace(/\D/g, '');
 
@@ -162,7 +164,7 @@ const inferMediaLabel = (url, caption) => {
 const formatMessageTime = (isoString) => {
   if (!isoString) return '';
   const cleanIso =
-    isoString.endsWith('Z') || isoString.includes('+') || (isoString.lastIndexOf('-') > 7)
+    isoString.endsWith('Z') || isoString.includes('+') || isoString.lastIndexOf('-') > 7
       ? isoString
       : `${isoString}Z`;
   const d = new Date(cleanIso);
@@ -180,7 +182,8 @@ const formatMessageTime = (isoString) => {
 
 const parseLegacyMessages = (summaryText, defaultCustomerName) => {
   if (!summaryText || !summaryText.trim()) return [];
-  const regex = /\[(Merchant|Customer|Kasi|Kasi AI|Agent)\]:\s*([\s\S]*?)(?=(?:\[(?:Merchant|Customer|Kasi|Kasi AI|Agent)\]:|$))/gi;
+  const regex =
+    /\[(Merchant|Customer|Kasi|Kasi AI|Agent)\]:\s*([\s\S]*?)(?=(?:\[(?:Merchant|Customer|Kasi|Kasi AI|Agent)\]:|$))/gi;
   const messages = [];
   let match;
 
@@ -222,7 +225,7 @@ const parseLegacyMessages = (summaryText, defaultCustomerName) => {
 
     messages.push({
       senderType: isDirectMerchant ? 'merchant' : isAi ? 'ai' : 'customer',
-      sender: isDirectMerchant ? 'You' : isAi ? 'Kasi AI' : (defaultCustomerName || 'Customer'),
+      sender: isDirectMerchant ? 'You' : isAi ? 'Kasi AI' : defaultCustomerName || 'Customer',
       content,
       isMerchant: isOutgoing,
       mediaItems: [],
@@ -237,7 +240,7 @@ const parseLegacyMessages = (summaryText, defaultCustomerName) => {
       summaryText.includes('🧾');
     messages.push({
       senderType: isInvoice ? 'ai' : 'customer',
-      sender: isInvoice ? 'Kasi AI' : (defaultCustomerName || 'Customer'),
+      sender: isInvoice ? 'Kasi AI' : defaultCustomerName || 'Customer',
       content: summaryText.trim(),
       isMerchant: isInvoice,
       mediaItems: [],
@@ -262,7 +265,6 @@ const resolveConversationMessages = (conv, optimisticList = []) => {
             .filter((it) => it && it.url)
         : [];
 
-      // Avoid rendering the exact same image URL twice if it's already in mediaItems
       let cleanText = (m.content || '').trim();
       if (mediaItems.length > 0 && cleanText) {
         mediaItems.forEach((mi) => {
@@ -300,7 +302,6 @@ const resolveConversationMessages = (conv, optimisticList = []) => {
   return [...baseMessages, ...optimisticList];
 };
 
-// Dynamic Color Mapping for Avatars
 const getAvatarTheme = (name) => {
   if (!name) return { bg: 'bg-[#1A7A4A]', text: 'text-white' };
   const initial = getAvatarFirstLetter(name, 'B');
@@ -313,7 +314,7 @@ const getAvatarTheme = (name) => {
     { bg: 'bg-[#EC4899]', text: 'text-white' },
     { bg: 'bg-[#7A5AF8]', text: 'text-white' },
     { bg: 'bg-[#175CD3]', text: 'text-white' },
-    { bg: 'bg-[#F97316]', text: 'text-white' },
+    { bg: 'bg-[#B45309]', text: 'text-white' },
   ];
   return themes[initial.charCodeAt(0) % themes.length];
 };
@@ -323,7 +324,7 @@ const getInitials = (name) => getAvatarInitials(name, 'C');
 const timeAgo = (dateString) => {
   if (!dateString) return '';
   const cleanDateString =
-    dateString.endsWith('Z') || dateString.includes('+') || (dateString.lastIndexOf('-') > 7)
+    dateString.endsWith('Z') || dateString.includes('+') || dateString.lastIndexOf('-') > 7
       ? dateString
       : `${dateString}Z`;
   const diff = Date.now() - new Date(cleanDateString).getTime();
@@ -337,28 +338,17 @@ const timeAgo = (dateString) => {
   return `${days}d ago`;
 };
 
-const statusConfig = {
-  'In Progress': { bg: 'bg-[#EFF8FF]', text: 'text-[#175CD3]', dot: 'bg-[#2E90FA]', label: 'In Progress' },
-  'Paid': { bg: 'bg-[#ECFDF3]', text: 'text-[#027A48]', dot: 'bg-[#12B76A]', label: 'Paid' },
-  'Requires Attention': { bg: 'bg-[#FFFAEB]', text: 'text-[#B54708]', dot: 'bg-[#F79009]', label: 'Needs Attention' },
-  'Delivered': { bg: 'bg-[#ECFDF3]', text: 'text-[#027A48]', dot: 'bg-[#12B76A]', label: 'Delivered' },
-  'In Transit': { bg: 'bg-[#F0F9FF]', text: 'text-[#026AA2]', dot: 'bg-[#0284C7]', label: 'In Transit' },
-  'Muted': { bg: 'bg-[#F2F4F7]', text: 'text-[#475467]', dot: 'bg-[#667085]', label: 'Direct DM (Muted)' },
-};
-
 const StatusBadge = ({ status }) => {
-  const config = statusConfig[status] || {
-    bg: 'bg-[#EFF8FF]',
-    text: 'text-[#175CD3]',
-    dot: 'bg-[#2E90FA]',
-    label: status,
-  };
-
+  const label =
+    status === 'Requires Attention'
+      ? 'Needs Attention'
+      : status === 'Muted'
+      ? 'Direct DM (Muted)'
+      : status;
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${config.dot} mr-1.5`} />
-      {config.label || status}
-    </span>
+    <AppBadge status={status} dot>
+      {label}
+    </AppBadge>
   );
 };
 
@@ -366,44 +356,35 @@ const getPlatformBadge = (platform) => {
   const cleanPlatform = (platform || '').toLowerCase();
   if (cleanPlatform === 'whatsapp' || cleanPlatform === 'whatsapp_meta') {
     return {
-      bg: 'bg-emerald-50 border border-emerald-200/60 dark:bg-emerald-950/30 dark:border-emerald-800/40',
-      color: 'text-emerald-700 dark:text-emerald-400',
       label: 'WhatsApp',
-      icon: <SiWhatsapp size={12} className="text-[#25D366] shrink-0" />,
+      icon: <SiWhatsapp size={11} className="text-[#25D366] shrink-0" />,
     };
   }
   if (cleanPlatform === 'telegram') {
     return {
-      bg: 'bg-sky-50 border border-sky-200/60 dark:bg-sky-950/30 dark:border-sky-800/40',
-      color: 'text-sky-700 dark:text-sky-400',
       label: 'Telegram',
-      icon: <SiTelegram size={12} className="text-[#229ED9] shrink-0" />,
+      icon: <SiTelegram size={11} className="text-[#229ED9] shrink-0" />,
     };
   }
   if (cleanPlatform === 'instagram') {
     return {
-      bg: 'bg-pink-50 border border-pink-200/60 dark:bg-pink-950/30 dark:border-pink-800/40',
-      color: 'text-pink-700 dark:text-pink-400',
       label: 'Instagram',
-      icon: <SiInstagram size={12} className="text-[#E1306C] shrink-0" />,
+      icon: <SiInstagram size={11} className="text-[#E1306C] shrink-0" />,
     };
   }
   if (cleanPlatform === 'facebook') {
     return {
-      bg: 'bg-blue-50 border border-blue-200/60 dark:bg-blue-950/30 dark:border-blue-800/40',
-      color: 'text-blue-700 dark:text-blue-400',
       label: 'Messenger',
-      icon: <SiFacebook size={12} className="text-[#1877F2] shrink-0" />,
+      icon: <SiFacebook size={11} className="text-[#1877F2] shrink-0" />,
     };
   }
   return {
-    bg: 'bg-gray-50 border border-gray-200/60 dark:bg-gray-800 dark:border-gray-700',
-    color: 'text-gray-700 dark:text-gray-300',
     label: platform || 'Web',
     icon: null,
   };
 };
 
+/* Inherits currentColor from parent bubble so both Light (#FFFFFF on #1A7A4A) and Dark (#10130f on #4cc38a) pass WCAG AA */
 const DeliveryStatusIndicator = ({ status, error }) => {
   if (!status) return null;
   if (status === 'sending') {
@@ -416,15 +397,18 @@ const DeliveryStatusIndicator = ({ status, error }) => {
   }
   if (status === 'read') {
     return (
-      <span className="inline-flex items-center gap-0.5 text-[10px] text-sky-200 font-semibold" title="Read by customer">
-        <Checks size={13} weight="bold" className="text-sky-300" />
+      <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold opacity-95" title="Read by customer">
+        <Checks size={13} weight="bold" />
         <span>Read</span>
       </span>
     );
   }
   if (status === 'delivered') {
     return (
-      <span className="inline-flex items-center gap-0.5 text-[10px] opacity-90" title="Delivered to customer's device">
+      <span
+        className="inline-flex items-center gap-0.5 text-[10px] opacity-85"
+        title="Delivered to customer's device"
+      >
         <Checks size={13} weight="bold" />
         <span>Delivered</span>
       </span>
@@ -432,7 +416,10 @@ const DeliveryStatusIndicator = ({ status, error }) => {
   }
   if (status === 'sent') {
     return (
-      <span className="inline-flex items-center gap-0.5 text-[10px] opacity-85" title="Sent via messaging channel">
+      <span
+        className="inline-flex items-center gap-0.5 text-[10px] opacity-80"
+        title="Sent via messaging channel"
+      >
         <Check size={12} weight="bold" />
         <span>Sent</span>
       </span>
@@ -441,10 +428,10 @@ const DeliveryStatusIndicator = ({ status, error }) => {
   if (status === 'failed') {
     return (
       <span
-        className="inline-flex items-center gap-1 text-[10px] text-amber-200 font-bold"
+        className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.2 rounded bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]"
         title={error || 'Message failed to deliver'}
       >
-        <AlertTriangle size={12} weight="fill" className="text-amber-300" />
+        <AlertTriangle size={11} weight="fill" />
         <span>Failed</span>
       </span>
     );
@@ -526,7 +513,6 @@ const Chats = () => {
       setPipeline(pipeRes.data || {});
       setInvoices(invoicesRes.data || []);
 
-      // Keep selected conversation synced in real time (even if canonical phone merged to a newer row)
       setSelectedConversation((prev) => {
         if (!prev) return null;
         const exact = newConvs.find((c) => c.id === prev.id);
@@ -591,7 +577,6 @@ const Chats = () => {
       });
   }, [conversations]);
 
-  // URL Query Param pre-selection (?id=123 or ?customer=... or ?phone=...) — run once per distinct query
   useEffect(() => {
     const targetId = searchParams.get('id');
     const targetCust = searchParams.get('customer') || searchParams.get('phone');
@@ -631,7 +616,6 @@ const Chats = () => {
 
   const messagesEndRef = useRef(null);
 
-  // Only scroll to bottom when opening a conversation or when new messages arrive (never interrupt reading history!)
   useEffect(() => {
     if (!selectedConversation) return;
     const prev = lastScrollStateRef.current;
@@ -646,7 +630,6 @@ const Chats = () => {
     };
   }, [selectedConversation?.id, activeThreadMessages.length]);
 
-  // Sync modal defaults ONLY when switching to a different conversation ID — never wipe while typing during 2.5s polls!
   useEffect(() => {
     if (selectedConversation) {
       if (!instructionModalOpen) {
@@ -658,7 +641,7 @@ const Chats = () => {
 
   const openInstructionModal = (prefillValue = undefined) => {
     const initial =
-      prefillValue !== undefined ? prefillValue : (selectedConversation?.vendor_instructions || '');
+      prefillValue !== undefined ? prefillValue : selectedConversation?.vendor_instructions || '';
     setInstructions(initial);
     setInstructionModalOpen(true);
   };
@@ -865,7 +848,7 @@ const Chats = () => {
           <img
             src={url}
             alt={label}
-            className="rounded-xl max-h-72 max-w-full object-contain border border-black/10 dark:border-white/10 shadow-sm group-hover:opacity-95 transition-opacity bg-white/10"
+            className="rounded-xl max-h-72 max-w-full object-contain border border-black/10 shadow-xs group-hover:opacity-95 transition-opacity bg-white/10"
             loading="lazy"
           />
           <span className="text-[11px] opacity-80 mt-1 inline-flex items-center gap-1 underline">
@@ -886,7 +869,12 @@ const Chats = () => {
       }
       return 'Pay Now';
     }
-    if (low.includes('maps.google.') || low.includes('google.com/maps') || low.includes('goo.gl/maps') || low.includes('maps.app.goo.gl')) {
+    if (
+      low.includes('maps.google.') ||
+      low.includes('google.com/maps') ||
+      low.includes('goo.gl/maps') ||
+      low.includes('maps.app.goo.gl')
+    ) {
       return 'Open in Maps';
     }
     if (low.includes('/api/public/invoices/') || low.split('?')[0].endsWith('.pdf')) {
@@ -897,10 +885,12 @@ const Chats = () => {
 
   const renderFormattedText = (content, isOutgoing) => {
     if (!content) return null;
-    // Strip legacy link lead-in lines so buttons stand cleanly on their own in the DM inbox too
     const cleanedContent = isOutgoing
       ? content
-          .replace(/^[ \t]*(?:💳|🗺️|🔗|📄)?[ \t]*\*?(?:Pay here|Pay Securely Online|Payment Link|Google Maps(?: Pin)?|Store Map|View Order|View PDF Invoice)\*?[ \t:👇👆]*$/gim, '')
+          .replace(
+            /^[ \t]*(?:💳|🗺️|🔗|📄)?[ \t]*\*?(?:Pay here|Pay Securely Online|Payment Link|Google Maps(?: Pin)?|Store Map|View Order|View PDF Invoice)\*?[ \t:👇👆]*$/gim,
+            ''
+          )
           .replace(/\n{3,}/g, '\n\n')
           .trim()
       : content;
@@ -927,7 +917,7 @@ const Chats = () => {
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1.5 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#0B0F0C] hover:bg-[#DBF361] font-bold text-xs shadow-sm transition-colors no-underline"
+                className="mt-1.5 inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--card)] text-[var(--text)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] border border-[var(--border)] font-semibold text-xs transition-colors no-underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 <span>{btnLabel}</span>
@@ -944,7 +934,7 @@ const Chats = () => {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline font-bold break-all transition-colors text-[#1A7A4A] hover:text-[#0F5533]"
+              className="underline font-semibold break-all transition-colors text-[var(--primary)] hover:opacity-85"
               onClick={(e) => e.stopPropagation()}
             >
               {url}
@@ -957,7 +947,7 @@ const Chats = () => {
       return boldParts.map((sub, j) => {
         if (sub.startsWith('*') && sub.endsWith('*') && sub.length > 2) {
           return (
-            <strong key={j} className="font-bold">
+            <strong key={j} className="font-semibold">
               {sub.slice(1, -1)}
             </strong>
           );
@@ -982,61 +972,68 @@ const Chats = () => {
     <div className="kasi-app flex h-[calc(100vh-64px)] overflow-hidden -m-6 md:-m-8">
       {/* COLUMN 2 — CHAT LIST (340px) */}
       <div
-        className={`w-full md:w-[340px] shrink-0 border-r border-[#EAECF0] bg-white h-full flex flex-col overflow-hidden ${
+        className={`w-full md:w-[340px] shrink-0 border-r border-[var(--border)] bg-[var(--card)] h-full flex flex-col overflow-hidden ${
           selectedConversation ? 'hidden md:flex' : 'flex'
         }`}
       >
         {/* Top search */}
-        <div className="p-4 shrink-0">
+        <div className="p-3.5 shrink-0">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={15} />
             <input
               type="text"
               placeholder="Search customers, phone, or messages..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-[#F2F4F7] border-0 rounded-lg text-xs outline-none text-[#101828] placeholder-[#98A2B3] focus:bg-white focus:ring-1 focus:ring-[#1A7A4A] transition-all"
+              className="w-full h-9 pl-9 pr-3 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-lg text-xs outline-none text-[var(--text)] placeholder-[var(--text-muted)] focus:bg-[var(--card)] focus:border-[var(--primary)] transition-colors"
             />
           </div>
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex gap-1.5 overflow-x-auto scrollbar-hide px-3 pb-2.5 border-b border-gray-200/80 dark:border-gray-700/60 shrink-0 select-none">
-          {filters.map((f) => (
-            <button
-              key={f.label}
-              onClick={() => setActiveFilter(f.label)}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all outline-none cursor-pointer ${
-                activeFilter === f.label
-                  ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-xs'
-                  : 'bg-transparent text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-              }`}
-            >
-              <span>{f.short || f.label}</span>
-              {f.count > 0 && (
-                <span
-                  className={`text-[10px] font-semibold ml-0.5 px-1.5 py-0.2 rounded-md ${
-                    activeFilter === f.label
-                      ? 'bg-white/20 text-white dark:bg-gray-900/20 dark:text-gray-900'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
-                  }`}
-                >
-                  {f.count}
-                </span>
-              )}
-            </button>
-          ))}
+        <div className="flex gap-1.5 overflow-x-auto scrollbar-hide px-3.5 pb-2.5 border-b border-[var(--border)] shrink-0 select-none">
+          {filters.map((f) => {
+            const active = activeFilter === f.label;
+            return (
+              <button
+                key={f.label}
+                onClick={() => setActiveFilter(f.label)}
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors outline-none cursor-pointer border ${
+                  active
+                    ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-text)] border-[var(--nav-active-border)]'
+                    : 'bg-transparent text-[var(--text-muted)] border-transparent hover:bg-[var(--surface-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                <span>{f.short || f.label}</span>
+                {f.count > 0 && (
+                  <span
+                    className={`text-[10px] font-mono font-semibold ml-0.5 px-1.5 py-0.2 rounded ${
+                      active
+                        ? 'bg-white/15 text-current'
+                        : 'bg-[var(--surface-muted)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {f.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Conversation List */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
           {loading ? (
-            <div className="p-8 text-center text-[#667085] text-xs font-medium">Loading conversations...</div>
+            <div className="p-8 text-center text-[var(--text-muted)] text-xs font-medium">
+              Loading conversations...
+            </div>
           ) : filteredConversations.length === 0 ? (
             <div className="p-8 text-center">
-              <MessageSquare size={32} className="mx-auto text-[#D0D5DD] mb-3" />
-              <p className="text-sm font-semibold text-[#101828] mb-1">No conversations</p>
-              <p className="text-xs text-[#667085]">Conversations will appear here when customers message you</p>
+              <MessageSquare size={28} className="mx-auto text-[var(--text-muted)] opacity-50 mb-2.5" />
+              <p className="text-sm font-semibold text-[var(--text)] mb-1">No conversations</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Conversations will appear here when customers message you
+              </p>
             </div>
           ) : (
             filteredConversations.map((conv) => {
@@ -1049,17 +1046,19 @@ const Chats = () => {
                 <div
                   key={conv.id}
                   onClick={() => setSelectedConversation(conv)}
-                  className={`py-[14px] px-4 cursor-pointer transition-all flex gap-3 relative border-b border-[#F2F4F7] border-r-[3px] select-none ${
-                    isSelected ? 'bg-[#E8F5EE] border-r-[#1A7A4A]' : 'hover:bg-[#F9FAFB] border-r-transparent'
+                  className={`py-3.5 px-4 cursor-pointer transition-colors flex gap-3 relative border-b border-[var(--border)] border-r-[3px] select-none ${
+                    isSelected
+                      ? 'bg-[var(--primary-soft)] border-r-[var(--primary)]'
+                      : 'hover:bg-[var(--surface-subtle)] border-r-transparent'
                   }`}
                 >
                   {/* Avatar */}
                   <div
-                    className={`w-10 h-10 rounded-full ${avatarTheme.bg} ${avatarTheme.text} flex items-center justify-center font-bold text-xs shrink-0 relative`}
+                    className={`w-9 h-9 rounded-full ${avatarTheme.bg} ${avatarTheme.text} flex items-center justify-center font-bold text-xs shrink-0 relative`}
                   >
                     {getInitials(conv.customer_name)}
                     {msgInfo.isCustomer && conv.status !== 'Delivered' && (
-                      <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#12B76A] border-2 border-white shadow-xs" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--accent)] border-2 border-[var(--card)]" />
                     )}
                   </div>
 
@@ -1068,30 +1067,30 @@ const Chats = () => {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <p
-                          className={`text-sm truncate ${
-                            msgInfo.isCustomer ? 'font-bold text-[#101828]' : 'font-semibold text-[#101828]'
+                          className={`text-xs truncate text-[var(--text)] ${
+                            msgInfo.isCustomer ? 'font-bold' : 'font-semibold'
                           }`}
                         >
                           {conv.customer_name || conv.customer_phone || 'Unknown Customer'}
                         </p>
                         {msgInfo.isCustomer && conv.status !== 'Delivered' && (
-                          <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#12B76A] text-white shrink-0 shadow-xs">
+                          <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-[var(--accent)] text-[var(--on-accent)] border border-[var(--accent-border)] shrink-0">
                             Reply
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-[#98A2B3] whitespace-nowrap shrink-0">
+                      <span className="text-[11px] text-[var(--text-muted)] whitespace-nowrap shrink-0">
                         {timeAgo(conv.last_message_at)}
                       </span>
                     </div>
 
                     <p
-                      className={`text-[13px] truncate mt-0.5 flex items-center gap-1 ${
-                        msgInfo.isCustomer ? 'font-medium text-[#101828]' : 'text-[#667085]'
+                      className={`text-xs truncate mt-0.5 flex items-center gap-1 ${
+                        msgInfo.isCustomer ? 'font-medium text-[var(--text)]' : 'text-[var(--text-muted)]'
                       }`}
                     >
                       {msgInfo.deliveryStatus === 'failed' && (
-                        <AlertTriangle size={12} weight="fill" className="text-red-500 shrink-0" />
+                        <AlertTriangle size={12} weight="fill" className="text-[var(--badge-danger-text)] shrink-0" />
                       )}
                       <span className="truncate">{msgInfo.snippet}</span>
                     </p>
@@ -1099,18 +1098,16 @@ const Chats = () => {
                     {/* Status & Platform Tags */}
                     <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                       <StatusBadge status={conv.status} />
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${pb.bg} ${pb.color}`}
-                      >
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)]">
                         {pb.icon} {pb.label}
                       </span>
                     </div>
 
                     {/* Attention alert panel inside list item */}
                     {conv.status === 'Requires Attention' && (conv.attention_reason || conv.ai_summary) && (
-                      <div className="mt-2.5 py-2 px-3 bg-[#FFFDF5] border border-[#FEC84B] rounded-[6px] overflow-hidden">
-                        <p className="text-xs text-[#92400E] leading-normal font-medium line-clamp-2 break-words flex items-start gap-1.5">
-                          <AlertTriangle size={13} className="shrink-0 mt-0.5 text-[#B54708]" />
+                      <div className="mt-2 py-1.5 px-2.5 bg-[var(--badge-warning-bg)] border border-[var(--badge-warning-dot)]/30 rounded-lg overflow-hidden">
+                        <p className="text-[11px] text-[var(--badge-warning-text)] leading-normal font-medium line-clamp-2 break-words flex items-start gap-1.5">
+                          <AlertTriangle size={12} className="shrink-0 mt-0.5" />
                           <span>
                             {conv.attention_reason ||
                               formatTwoSentenceSummary(conv.ai_summary) ||
@@ -1129,46 +1126,48 @@ const Chats = () => {
 
       {/* COLUMN 3 — CONVERSATION DETAIL */}
       <div
-        className={`flex-1 bg-[#F7F8FA] h-full overflow-hidden flex flex-col relative ${
+        className={`flex-1 bg-[var(--bg)] h-full overflow-hidden flex flex-col relative ${
           selectedConversation ? 'flex' : 'hidden md:flex'
         }`}
       >
         {!selectedConversation ? (
           <div className="flex-1 flex items-center justify-center">
-            <div className="text-center">
-              <MessageSquare size={48} className="mx-auto text-[#D0D5DD] mb-4" />
-              <p className="text-[#667085] text-sm font-semibold">Select a conversation to view and reply in real time</p>
+            <div className="text-center px-6">
+              <MessageSquare size={38} className="mx-auto text-[var(--text-muted)] opacity-45 mb-3" />
+              <p className="text-[var(--text-muted)] text-xs font-medium">
+                Select a conversation to view and reply in real time
+              </p>
             </div>
           </div>
         ) : (
           <>
             {/* Header bar */}
-            <div className="h-16 bg-white border-b border-[#EAECF0] px-4 md:px-6 flex items-center justify-between shrink-0 select-none">
+            <div className="h-16 bg-[var(--card)] border-b border-[var(--border)] px-4 md:px-6 flex items-center justify-between shrink-0 select-none">
               <div className="flex items-center gap-2 md:gap-3 min-w-0">
                 <button
                   onClick={() => setSelectedConversation(null)}
-                  className="md:hidden p-2 -ml-2 text-[#667085] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-xl transition-all cursor-pointer mr-1"
+                  className="md:hidden p-2 -ml-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] rounded-lg transition-colors cursor-pointer mr-1"
                   title="Back to conversations"
                 >
-                  <ArrowLeft size={20} />
+                  <ArrowLeft size={18} />
                 </button>
 
                 <div
-                  className={`w-10 h-10 rounded-full ${
+                  className={`w-9 h-9 rounded-full ${
                     getAvatarTheme(selectedConversation.customer_name).bg
-                  } text-white flex items-center justify-center font-bold text-sm shrink-0`}
+                  } text-white flex items-center justify-center font-bold text-xs shrink-0`}
                 >
                   {getInitials(selectedConversation.customer_name)}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-gray-900 dark:text-white text-base leading-tight truncate">
+                  <h3 className="font-display font-semibold text-[var(--text)] text-sm sm:text-base leading-tight truncate tracking-[-0.02em]">
                     {selectedConversation.customer_name || 'Unknown Customer'}
                   </h3>
-                  <p className="text-[12px] text-[#667085] flex items-center gap-1.5 mt-0.5 truncate">
+                  <p className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5 truncate">
                     <Phone size={11} />
-                    <span>{selectedConversation.customer_phone || ''}</span>
-                    <span className="text-[#D0D5DD]">•</span>
-                    <span className="text-[#12B76A] font-medium">Live DM</span>
+                    <span className="font-mono">{selectedConversation.customer_phone || ''}</span>
+                    <span className="opacity-50">•</span>
+                    <span className="text-[var(--primary)] font-semibold">Live DM</span>
                   </p>
                 </div>
               </div>
@@ -1180,10 +1179,10 @@ const Chats = () => {
                     const newStatus = selectedConversation.status === 'Muted' ? 'In Progress' : 'Muted';
                     handleStatusUpdate(selectedConversation.id, newStatus);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                     selectedConversation.status === 'Muted'
-                      ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-900/40'
-                      : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700'
+                      ? 'bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)] border-[var(--badge-warning-dot)]/35'
+                      : 'bg-[var(--card)] text-[var(--text)] border-[var(--border)] hover:bg-[var(--surface-muted)]'
                   }`}
                   title={
                     selectedConversation.status === 'Muted'
@@ -1193,12 +1192,12 @@ const Chats = () => {
                 >
                   {selectedConversation.status === 'Muted' ? (
                     <>
-                      <PiSpeakerSimpleHigh size={15} className="text-amber-600 shrink-0" />
+                      <PiSpeakerSimpleHigh size={14} className="shrink-0" />
                       <span className="hidden sm:inline">Unmute Kasi</span>
                     </>
                   ) : (
                     <>
-                      <PiSpeakerSimpleSlash size={15} className="text-gray-500 shrink-0" />
+                      <PiSpeakerSimpleSlash size={14} className="text-[var(--text-muted)] shrink-0" />
                       <span className="hidden sm:inline">Mute Kasi</span>
                     </>
                   )}
@@ -1207,24 +1206,24 @@ const Chats = () => {
                 {/* Delete Chat Button */}
                 <button
                   onClick={() => setShowDeleteModal(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white hover:bg-red-50 text-gray-700 hover:text-red-700 border border-gray-200 hover:border-red-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-red-950/30 dark:hover:text-red-400 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[var(--card)] hover:bg-[var(--badge-danger-bg)] text-[var(--text)] hover:text-[var(--badge-danger-text)] border border-[var(--border)] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                   title="Delete chat conversation"
                 >
-                  <PiTrash size={15} className="text-gray-500 hover:text-red-600 shrink-0" />
+                  <PiTrash size={14} className="shrink-0" />
                   <span className="hidden sm:inline">Delete</span>
                 </button>
 
                 {/* Order History Toggle */}
                 <button
                   onClick={() => setHistoryOpen(!historyOpen)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 border rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 border rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     historyOpen
-                      ? 'bg-[#0D7043] text-white border-[#0D7043] shadow-xs'
-                      : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700'
+                      ? 'bg-[var(--primary)] text-[var(--on-primary)] border-[var(--primary)]'
+                      : 'bg-[var(--card)] text-[var(--text)] border-[var(--border)] hover:bg-[var(--surface-muted)]'
                   }`}
                   title="Toggle order history"
                 >
-                  <PiReceipt size={15} className="shrink-0" />
+                  <PiReceipt size={14} className="shrink-0" />
                   <span className="hidden lg:inline">Order History</span>
                 </button>
 
@@ -1233,9 +1232,7 @@ const Chats = () => {
                   {(() => {
                     const pb = getPlatformBadge(selectedConversation.platform);
                     return (
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${pb.bg} ${pb.color}`}
-                      >
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)]">
                         {pb.icon} {pb.label}
                       </span>
                     );
@@ -1248,16 +1245,17 @@ const Chats = () => {
             <div className="flex-1 overflow-y-auto space-y-4 pb-52 md:pb-48 pt-4">
               {/* Direct DM Mode Banner when Kasi AI is Muted */}
               {selectedConversation.status === 'Muted' && (
-                <div className="bg-slate-900 text-white rounded-xl py-3 px-4 mx-6 flex items-center justify-between gap-3 shadow-xs">
+                <div className="bg-[var(--highlight-bg)] text-[var(--highlight-text)] border border-[var(--highlight-border)] rounded-xl py-3 px-4 mx-6 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <PiSpeakerSimpleSlash size={18} className="text-amber-300 shrink-0" />
+                    <PiSpeakerSimpleSlash size={17} className="text-[var(--highlight-accent)] shrink-0" />
                     <p className="text-xs leading-relaxed">
-                      <strong className="font-semibold">Direct DM Mode:</strong> Kasi AI is paused for this customer. You can chat directly below and incoming replies will appear live.
+                      <strong className="font-semibold">Direct DM Mode:</strong> Kasi AI is paused for this customer.
+                      You can chat directly below and incoming replies will appear live.
                     </p>
                   </div>
                   <button
                     onClick={() => handleStatusUpdate(selectedConversation.id, 'In Progress')}
-                    className="px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                    className="px-3 py-1.5 bg-[var(--accent)] text-[var(--on-accent)] rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90"
                   >
                     Resume Kasi
                   </button>
@@ -1266,24 +1264,27 @@ const Chats = () => {
 
               {/* Active AI Instructions card */}
               {selectedConversation.vendor_instructions && (
-                <div className="bg-[#F0FDF4] dark:bg-emerald-950/20 border border-[#D1FAE5] dark:border-emerald-900/50 rounded-xl py-3.5 px-5 mx-6">
+                <div className="bg-[var(--primary-soft)] border border-[var(--primary-soft-border)] rounded-xl py-3.5 px-5 mx-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
-                      <p className="text-xs font-bold text-[#1A7A4A] dark:text-emerald-400 flex items-center gap-1.5 uppercase tracking-wide">
-                        <Sparkles size={13} /> Active Instruction for Kasi
+                      <p className="font-mono-labels text-[10px] font-medium text-[var(--primary)] flex items-center gap-1.5 uppercase tracking-[0.06em]">
+                        <Sparkles size={12} /> Active Instruction for Kasi
                       </p>
-                      <p className="text-[13px] text-[#344054] dark:text-slate-300 mt-1 italic font-medium leading-relaxed">
-                        "{selectedConversation.vendor_instructions}"
+                      <p className="text-xs text-[var(--text)] mt-1 italic font-medium leading-relaxed">
+                        &ldquo;{selectedConversation.vendor_instructions}&rdquo;
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <button
+                      <PillButton
+                        variant="outline"
+                        size="xs"
                         onClick={() => openInstructionModal(selectedConversation.vendor_instructions)}
-                        className="text-xs font-semibold text-[#1A7A4A] hover:bg-emerald-100/70 px-2.5 py-1 rounded-md transition-all cursor-pointer"
                       >
                         Edit
-                      </button>
-                      <button
+                      </PillButton>
+                      <PillButton
+                        variant="dangerSoft"
+                        size="xs"
                         onClick={async () => {
                           try {
                             await conversationAPI.clearInstructions(selectedConversation.id);
@@ -1294,11 +1295,10 @@ const Chats = () => {
                             console.error('Failed to clear instructions:', err);
                           }
                         }}
-                        className="text-xs font-bold text-[#b42318] hover:text-[#912018] bg-[#fef3f2] hover:bg-[#fee4e2] px-2.5 py-1 rounded-md transition-all cursor-pointer border border-[#fda29b]/35"
                         title="Clear Active Instruction"
                       >
                         Clear
-                      </button>
+                      </PillButton>
                     </div>
                   </div>
                 </div>
@@ -1306,25 +1306,22 @@ const Chats = () => {
 
               {/* Kasi Needs Help card */}
               {selectedConversation.status === 'Requires Attention' && (
-                <div className="bg-[#FFFAEB] border border-[#FEC84B] rounded-xl py-3.5 px-5 mx-6 overflow-hidden">
+                <div className="bg-[var(--badge-warning-bg)] border border-[var(--badge-warning-dot)]/35 rounded-xl py-3.5 px-5 mx-6 overflow-hidden">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <AlertTriangle size={16} className="text-[#B54708] mt-0.5 shrink-0" />
+                      <AlertTriangle size={15} className="text-[var(--badge-warning-text)] mt-0.5 shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#B54708]">Kasi needs your help</p>
-                        <p className="text-[13px] text-[#344054] mt-1 leading-relaxed break-words">
+                        <p className="text-xs font-semibold text-[var(--badge-warning-text)]">Kasi needs your help</p>
+                        <p className="text-xs text-[var(--text)] mt-1 leading-relaxed break-words">
                           {selectedConversation.attention_reason ||
                             formatTwoSentenceSummary(selectedConversation.ai_summary) ||
                             'This conversation requires manual review.'}
                         </p>
                       </div>
                     </div>
-                    <button
-                      onClick={() => openInstructionModal('')}
-                      className="text-[13px] font-semibold text-[#1A7A4A] hover:underline whitespace-nowrap cursor-pointer shrink-0"
-                    >
+                    <PillButton variant="primary" size="xs" onClick={() => openInstructionModal('')}>
                       Instruct Kasi
-                    </button>
+                    </PillButton>
                   </div>
                 </div>
               )}
@@ -1332,7 +1329,7 @@ const Chats = () => {
               {/* Interactive Social DM Stream */}
               <div className="px-4 sm:px-6 space-y-2.5">
                 {activeThreadMessages.length === 0 ? (
-                  <div className="bg-white border border-[#EAECF0] rounded-2xl p-8 text-center text-[#667085] text-xs">
+                  <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-[var(--text-muted)] text-xs">
                     No messages in this thread yet. Send a message below to start chatting.
                   </div>
                 ) : (
@@ -1341,10 +1338,10 @@ const Chats = () => {
                     const isAi = msg.senderType === 'ai';
                     const isOutgoing = msg.isMerchant;
                     const bubbleClasses = isDirectMerchant
-                      ? 'bg-[#0F5533] text-white rounded-br-none ring-1 ring-emerald-900/20'
+                      ? 'bg-[var(--bubble-merchant-bg)] text-[var(--bubble-merchant-text)] border border-[var(--primary)]/40 rounded-br-xs'
                       : isAi
-                      ? 'bg-[#1A7A4A] text-white rounded-br-none'
-                      : 'bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700/60 text-gray-900 dark:text-white rounded-bl-none';
+                      ? 'bg-[var(--bubble-ai-bg)] text-[var(--bubble-ai-text)] rounded-br-xs'
+                      : 'bg-[var(--bubble-customer-bg)] text-[var(--bubble-customer-text)] border border-[var(--border)] rounded-bl-xs';
 
                     const timeLabel = formatMessageTime(msg.createdAt);
 
@@ -1354,7 +1351,7 @@ const Chats = () => {
                         className={`flex flex-col ${isOutgoing ? 'items-end' : 'items-start'}`}
                       >
                         <div
-                          className={`max-w-[84%] sm:max-w-[76%] rounded-2xl px-3.5 py-2.5 shadow-2xs text-xs sm:text-sm leading-relaxed ${bubbleClasses}`}
+                          className={`max-w-[84%] sm:max-w-[76%] rounded-xl px-3.5 py-2.5 shadow-[0_1px_2px_rgba(11,15,12,0.04)] text-xs sm:text-[13px] leading-relaxed ${bubbleClasses}`}
                         >
                           {/* Sender Header */}
                           <div className="flex items-center justify-between gap-3 text-[10px] font-semibold mb-1 opacity-85">
@@ -1364,10 +1361,12 @@ const Chats = () => {
                             </span>
                           </div>
 
-                          {/* Structured Media Attachments (Product photos, Invoices, Receipts, Customer photos) */}
+                          {/* Structured Media Attachments */}
                           {Array.isArray(msg.mediaItems) && msg.mediaItems.length > 0 && (
                             <div className="space-y-2">
-                              {msg.mediaItems.map((mi, mIdx) => renderMediaCard(mi, `${msg.key || idx}-media-${mIdx}`))}
+                              {msg.mediaItems.map((mi, mIdx) =>
+                                renderMediaCard(mi, `${msg.key || idx}-media-${mIdx}`)
+                              )}
                             </div>
                           )}
 
@@ -1378,11 +1377,11 @@ const Chats = () => {
                             </div>
                           )}
 
-                          {/* Timestamp + Live Delivery Status Ticks */}
+                          {/* Timestamp + Live Delivery Status Ticks (WCAG AA compliant via inherited color) */}
                           {(timeLabel || (isOutgoing && msg.deliveryStatus)) && (
                             <div
                               className={`mt-1.5 flex items-center justify-end gap-2 text-[10px] select-none ${
-                                isOutgoing ? 'text-emerald-100/90' : 'text-[#98A2B3]'
+                                isOutgoing ? 'opacity-80' : 'text-[var(--text-muted)]'
                               }`}
                             >
                               {timeLabel && <span>{timeLabel}</span>}
@@ -1396,10 +1395,10 @@ const Chats = () => {
                           )}
                         </div>
 
-                        {/* Explicit Failure Banner + 1-Click Retry when Cloud API / Channel Rejects Outbound Message */}
+                        {/* Explicit Failure Banner + 1-Click Retry */}
                         {isOutgoing && msg.deliveryStatus === 'failed' && (
-                          <div className="mt-1 max-w-[84%] sm:max-w-[76%] flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium">
-                            <AlertTriangle size={13} className="shrink-0 text-red-600" />
+                          <div className="mt-1 max-w-[84%] sm:max-w-[76%] flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--badge-danger-bg)] border border-[var(--badge-danger-dot)]/30 text-[var(--badge-danger-text)] text-[11px] font-medium">
+                            <AlertTriangle size={13} className="shrink-0" />
                             <span className="break-words">
                               {msg.deliveryError || 'Message could not be delivered.'}
                             </span>
@@ -1413,7 +1412,7 @@ const Chats = () => {
                                   })
                                 }
                                 disabled={sendingDirectMessage}
-                                className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-600 hover:bg-red-700 text-white font-semibold shrink-0 cursor-pointer"
+                                className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold shrink-0 cursor-pointer"
                               >
                                 <ArrowClockwise size={11} weight="bold" />
                                 Retry
@@ -1430,28 +1429,28 @@ const Chats = () => {
             </div>
 
             {/* Bottom Direct Social Chat Input & Action Bar */}
-            <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-[#EAECF0] dark:border-gray-700 p-3 md:p-4 flex flex-col gap-2 shrink-0 z-20">
+            <div className="absolute bottom-0 left-0 right-0 bg-[var(--card)] border-t border-[var(--border)] p-3 md:p-4 flex flex-col gap-2 shrink-0 z-20">
               {/* Image Preview Attachment Badge */}
               {selectedImagePreview && (
-                <div className="relative inline-flex items-center gap-3 p-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl mb-1 self-start">
+                <div className="relative inline-flex items-center gap-3 p-2 bg-[var(--primary-soft)] border border-[var(--primary-soft-border)] rounded-xl mb-1 self-start">
                   <img
                     src={selectedImagePreview}
                     alt="Preview"
-                    className="w-12 h-12 object-cover rounded-lg border border-emerald-300 dark:border-emerald-700"
+                    className="w-11 h-11 object-cover rounded-lg border border-[var(--primary-soft-border)]"
                   />
-                  <div className="text-xs text-emerald-900 dark:text-emerald-200 pr-5">
+                  <div className="text-xs text-[var(--text)] pr-5">
                     <p className="font-semibold truncate max-w-[180px]">
                       {selectedImageFile?.name || 'Image attached'}
                     </p>
-                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400">Ready to send</p>
+                    <p className="text-[11px] text-[var(--primary)]">Ready to send</p>
                   </div>
                   <button
                     type="button"
                     onClick={handleClearImage}
-                    className="absolute -top-1.5 -right-1.5 p-1 bg-gray-800 hover:bg-black text-white rounded-full shadow cursor-pointer transition-colors"
+                    className="absolute -top-1.5 -right-1.5 p-1 bg-[var(--ink-btn)] text-[var(--on-ink-btn)] rounded-full shadow cursor-pointer transition-opacity hover:opacity-90"
                     title="Remove attachment"
                   >
-                    <X size={12} />
+                    <X size={11} />
                   </button>
                 </div>
               )}
@@ -1470,10 +1469,10 @@ const Chats = () => {
                   onClick={() => fileInputRef.current?.click()}
                   title="Attach Image"
                   disabled={sendingDirectMessage}
-                  className={`p-2.5 rounded-xl border transition-all cursor-pointer shrink-0 ${
+                  className={`h-10 w-10 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 ${
                     selectedImageFile
-                      ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-300 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-[#F2F4F7] dark:bg-gray-800 border-transparent hover:border-gray-300 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+                      ? 'bg-[var(--primary-soft)] border-[var(--primary-soft-border)] text-[var(--primary)]'
+                      : 'bg-[var(--surface-subtle)] border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   <PiImageSquare size={18} />
@@ -1489,31 +1488,32 @@ const Chats = () => {
                   value={directMessageText}
                   onChange={(e) => setDirectMessageText(e.target.value)}
                   disabled={sendingDirectMessage}
-                  className="flex-1 px-4 py-2.5 bg-[#F2F4F7] dark:bg-gray-800 border border-transparent rounded-xl text-xs md:text-sm outline-none text-[#101828] dark:text-white placeholder-[#98A2B3] focus:bg-white dark:focus:bg-gray-700 focus:border-[#1A7A4A] transition-all font-medium"
+                  className="flex-1 h-10 px-3.5 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-lg text-xs md:text-sm outline-none text-[var(--text)] placeholder-[var(--text-muted)] focus:bg-[var(--card)] focus:border-[var(--primary)] transition-colors"
                 />
 
-                <button
+                <PillButton
                   type="submit"
+                  variant="primary"
+                  className="h-10 px-4"
                   disabled={(!directMessageText.trim() && !selectedImageFile) || sendingDirectMessage}
-                  className="px-5 py-2.5 bg-[#1A7A4A] hover:bg-[#0F5533] text-white rounded-xl text-xs md:text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer shadow-sm shrink-0"
                 >
                   {sendingDirectMessage ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <Send size={15} />
+                      <Send size={14} />
                       Send
                     </>
                   )}
-                </button>
+                </PillButton>
               </form>
 
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-gray-100">
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleGenerateSummary}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F5EE] text-[#1A7A4A] rounded-lg text-xs font-semibold hover:bg-[#D1FAE5] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-soft-border)] rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     <Sparkles size={13} />
                     <span>AI Summary</span>
@@ -1521,7 +1521,7 @@ const Chats = () => {
                   <button
                     type="button"
                     onClick={() => openInstructionModal()}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 text-[#344054] border border-[#D0D5DD] rounded-lg text-xs font-semibold hover:bg-gray-100 transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--border)] rounded-lg text-xs font-semibold hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                   >
                     <MessageSquare size={13} />
                     <span>Instruct Kasi</span>
@@ -1532,7 +1532,7 @@ const Chats = () => {
                   <button
                     type="button"
                     onClick={() => handleStatusUpdate(selectedConversation.id, 'In Progress')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFAEB] text-[#B54708] border border-[#FEC84B] rounded-lg text-xs font-semibold hover:bg-[#FEF3C7] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)] border border-[var(--badge-warning-dot)]/35 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     <CheckCircle2 size={13} />
                     <span>Resolve</span>
@@ -1546,12 +1546,12 @@ const Chats = () => {
 
       {/* COLUMN 4 — ORDER HISTORY (320px) */}
       {selectedConversation && historyOpen && (
-        <div className="w-80 shrink-0 border-l border-[#EAECF0] bg-white h-full flex flex-col overflow-hidden select-none">
-          <div className="h-16 border-b border-[#EAECF0] px-4 flex items-center justify-between shrink-0">
-            <h3 className="font-bold text-[#101828] text-sm uppercase tracking-wider">Order History</h3>
+        <div className="w-80 shrink-0 border-l border-[var(--border)] bg-[var(--card)] h-full flex flex-col overflow-hidden select-none">
+          <div className="h-16 border-b border-[var(--border)] px-4 flex items-center justify-between shrink-0">
+            <AppSectionLabel>Order History</AppSectionLabel>
             <button
               onClick={() => setHistoryOpen(false)}
-              className="text-gray-450 hover:text-dark text-xs font-bold cursor-pointer"
+              className="w-7 h-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] flex items-center justify-center cursor-pointer transition-colors"
             >
               <X size={15} />
             </button>
@@ -1585,40 +1585,34 @@ const Chats = () => {
 
               return (
                 <>
-                  <div className="bg-gray-50 p-3 rounded-xl border border-gray-150">
-                    <p className="text-[10px] font-bold text-[#98A2B3] uppercase tracking-wider">Customer Profile</p>
-                    <p className="text-xs font-bold text-gray-850 mt-1">
+                  <div className="bg-[var(--surface-subtle)] p-3.5 rounded-xl border border-[var(--border)]">
+                    <AppSectionLabel className="block">Customer Profile</AppSectionLabel>
+                    <p className="text-xs font-semibold text-[var(--text)] mt-1">
                       {selectedConversation.customer_name || 'Walk-in Customer'}
                     </p>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5">
                       {selectedConversation.customer_phone || 'No Phone'}
                     </p>
-                    <p className="text-[11px] text-gray-500 mt-1">Total Invoices: {customerInvoices.length}</p>
+                    <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                      Total Invoices: <strong className="text-[var(--text)]">{customerInvoices.length}</strong>
+                    </p>
                   </div>
 
-                  <div className="space-y-3">
-                    <p className="text-[10px] font-bold text-[#98A2B3] uppercase tracking-wider">Deals & Invoices</p>
+                  <div className="space-y-2.5">
+                    <AppSectionLabel className="block">Deals &amp; Invoices</AppSectionLabel>
                     {customerInvoices.map((item, idx) => (
                       <div
                         key={idx}
-                        className="bg-white border border-[#EAECF0] rounded-xl p-3 shadow-xs hover:shadow-sm transition-shadow"
+                        className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 hover:border-[var(--border-strong)] transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-mono font-bold text-gray-800">#{item.reference}</span>
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                              item.status === 'Paid' || item.status === 'Delivered'
-                                ? 'bg-green-50 text-green-700'
-                                : item.status === 'In Transit'
-                                ? 'bg-blue-50 text-blue-700'
-                                : 'bg-amber-50 text-amber-700'
-                            }`}
-                          >
-                            {item.status}
+                          <span className="text-[11px] font-mono font-semibold text-[var(--text)]">
+                            #{item.reference}
                           </span>
+                          <AppBadge status={item.status} />
                         </div>
 
-                        <div className="mt-2 text-[11px] text-gray-550">
+                        <div className="mt-2 text-[11px] text-[var(--text-muted)]">
                           Issued:{' '}
                           {new Date(item.date_issued || item.created_at || Date.now()).toLocaleDateString(undefined, {
                             month: 'short',
@@ -1628,24 +1622,27 @@ const Chats = () => {
                         </div>
 
                         {item.rider_name && (
-                          <div className="mt-1.5 text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100/60 truncate font-semibold">
+                          <div className="mt-1.5 text-[10px] bg-[var(--badge-info-bg)] text-[var(--badge-info-text)] px-2 py-0.5 rounded truncate font-semibold">
                             Rider: {item.rider_name} {item.rider_phone ? `(${item.rider_phone})` : ''}
                           </div>
                         )}
 
                         {item.items && item.items.length > 0 && (
-                          <div className="mt-2 pt-2 border-t border-gray-100 space-y-1">
+                          <div className="mt-2 pt-2 border-t border-[var(--border)] space-y-1">
                             {item.items.map((it, iIdx) => (
-                              <div key={iIdx} className="flex justify-between items-center text-[10px] text-gray-600">
-                                <span className="truncate mr-2 font-medium">{it.description}</span>
-                                <span className="shrink-0 font-bold text-gray-400">x{it.quantity}</span>
+                              <div
+                                key={iIdx}
+                                className="flex justify-between items-center text-[11px] text-[var(--text-muted)]"
+                              >
+                                <span className="truncate mr-2 font-medium text-[var(--text)]">{it.description}</span>
+                                <span className="shrink-0 font-mono font-semibold">×{it.quantity}</span>
                               </div>
                             ))}
                           </div>
                         )}
 
-                        <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-gray-800">
-                          <span>Amount:</span>
+                        <div className="mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs font-semibold text-[var(--text)] tabular-nums">
+                          <span className="text-[var(--text-muted)]">Amount</span>
                           <span>₦{(item.total_amount || item.amount || 0).toLocaleString()}</span>
                         </div>
                       </div>
@@ -1659,154 +1656,158 @@ const Chats = () => {
       )}
 
       {/* Full-Screen Image Lightbox Modal */}
-      {lightboxImage && (
-        <div
-          onClick={() => setLightboxImage(null)}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 bg-black/85 backdrop-blur-xs"
-        >
+      {lightboxImage &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full flex flex-col items-center"
+            onClick={() => setLightboxImage(null)}
+            className="kasi-portal fixed inset-0 z-[120] flex flex-col items-center justify-center p-4 bg-black/85 backdrop-blur-xs"
           >
-            <div className="w-full flex items-center justify-between text-white mb-3 px-1">
-              <span className="text-sm font-semibold truncate">{lightboxImage.caption || 'Photo'}</span>
-              <div className="flex items-center gap-3">
-                <a
-                  href={lightboxImage.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors"
-                >
-                  Open original ↗
-                </a>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full flex flex-col items-center"
+            >
+              <div className="w-full flex items-center justify-between text-white mb-3 px-1">
+                <span className="text-sm font-semibold truncate">{lightboxImage.caption || 'Photo'}</span>
+                <div className="flex items-center gap-2.5">
+                  <a
+                    href={lightboxImage.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors"
+                  >
+                    Open original ↗
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxImage(null)}
+                    className="p-2 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+              <img
+                src={lightboxImage.url}
+                alt={lightboxImage.caption || 'Attachment'}
+                className="max-h-[80vh] max-w-full object-contain rounded-xl shadow-2xl bg-black/40"
+              />
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* AI Summary Modal (Portalled, no decorative header icon circle) */}
+      {summaryModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="kasi-portal fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+            <div className="bg-[var(--card)] text-[var(--text)] rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.22)] w-full max-w-xl overflow-hidden border border-[var(--border)]">
+              <div className="px-6 py-4 border-b border-[var(--border)] flex items-start justify-between">
+                <div>
+                  <h3 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">
+                    AI Conversation Summary
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">Key context distilled into two sentences</p>
+                </div>
                 <button
-                  type="button"
-                  onClick={() => setLightboxImage(null)}
-                  className="p-2 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer"
+                  onClick={() => setSummaryModalOpen(false)}
+                  className="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
-            </div>
-            <img
-              src={lightboxImage.url}
-              alt={lightboxImage.caption || 'Attachment'}
-              className="max-h-[80vh] max-w-full object-contain rounded-2xl shadow-2xl bg-black/40"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Summary Modal */}
-      {summaryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden border border-[#EAECF0]">
-            <div className="p-6 border-b border-[#EAECF0] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-[#1A7A4A]/10 text-[#1A7A4A] flex items-center justify-center text-sm font-bold">
-                  <Sparkles size={16} />
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-[#101828]">AI Conversation Summary</h3>
-                  <p className="text-xs text-[#667085]">Key context distilled into two sentences</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setSummaryModalOpen(false)}
-                className="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-dark flex items-center justify-center cursor-pointer transition-colors"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="p-6 max-h-[60vh] overflow-y-auto">
-              {generatingSummary ? (
-                <div className="flex flex-col items-center justify-center py-10">
-                  <div className="w-8 h-8 border-3 border-[#1A7A4A] border-t-transparent rounded-full animate-spin mb-3" />
-                  <p className="text-[#667085] text-xs font-semibold">Analyzing conversation history...</p>
-                </div>
-              ) : (
-                <div className="p-4 bg-[#F8F9FC] border border-[#EAECF0] rounded-2xl text-[#101828] leading-relaxed text-sm font-medium">
-                  {formatTwoSentenceSummary(detailedSummary) || 'No detailed summary available.'}
-                </div>
-              )}
-            </div>
-            <div className="p-5 bg-[#F8F9FC] border-t border-[#EAECF0] flex justify-end">
-              <button
-                onClick={() => setSummaryModalOpen(false)}
-                className="px-5 py-2.5 bg-white border border-[#D0D5DD] rounded-xl text-xs font-bold text-[#344054] hover:bg-gray-50 transition-colors cursor-pointer shadow-2xs"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Instruction Modal */}
-      {instructionModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-[#EAECF0]">
-            <div className="p-6 border-b border-[#EAECF0] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#1A7A4A]/10 text-[#1A7A4A] flex items-center justify-center">
-                  <MessageSquare size={16} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#101828]">Instruct Kasi</h3>
-                  <p className="text-xs text-[#667085]">Tell Kasi what to say or offer — Kasi replies immediately</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setInstructionModalOpen(false)}
-                className="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-dark flex items-center justify-center cursor-pointer transition-colors"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="p-6">
-              <p className="text-xs text-[#667085] mb-3 leading-relaxed font-semibold">
-                Give Kasi a clear instruction for this customer. Kasi will apply it as top priority and send a reply right away.
-              </p>
-              <textarea
-                autoFocus
-                value={instructions}
-                onChange={(e) => setInstructions(e.target.value)}
-                onKeyDown={(e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && instructions.trim() && !savingInstructions) {
-                    e.preventDefault();
-                    handleSaveInstructions();
-                  }
-                }}
-                placeholder="e.g., 'Tell them size 14 is in stock (2 left) and offer 10% off if they pay today' or 'Let them know same-day delivery to Lekki is available.'"
-                className="w-full h-32 p-3 bg-[#F8F9FC] border border-[#D0D5DD] rounded-xl text-xs font-semibold focus:bg-white focus:border-[#1A7A4A] focus:ring-2 focus:ring-[#1A7A4A]/20 transition-all resize-none outline-none text-[#101828]"
-              />
-              <p className="text-[11px] text-[#98A2B3] mt-2">
-                Tip: Press Ctrl + Enter to send immediately.
-              </p>
-            </div>
-            <div className="p-5 bg-[#F8F9FC] border-t border-[#EAECF0] flex gap-2.5 justify-end">
-              <button
-                type="button"
-                onClick={() => setInstructionModalOpen(false)}
-                className="px-5 py-2.5 bg-white border border-[#D0D5DD] rounded-xl text-xs font-bold text-[#344054] hover:bg-gray-50 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveInstructions}
-                disabled={savingInstructions || !instructions.trim()}
-                className="px-6 py-2.5 bg-[#1A7A4A] hover:bg-[#0F5533] text-white rounded-xl text-xs font-bold transition-all shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
-              >
-                {savingInstructions && (
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="p-6 max-h-[60vh] overflow-y-auto">
+                {generatingSummary ? (
+                  <div className="flex flex-col items-center justify-center py-10">
+                    <div className="w-7 h-7 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin mb-3" />
+                    <p className="text-[var(--text-muted)] text-xs font-medium">Analyzing conversation history...</p>
+                  </div>
+                ) : (
+                  <div className="p-4 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl text-[var(--text)] leading-relaxed text-xs sm:text-sm font-medium">
+                    {formatTwoSentenceSummary(detailedSummary) || 'No detailed summary available.'}
+                  </div>
                 )}
-                {savingInstructions ? 'Instructing Kasi...' : 'Instruct & Reply Now'}
-              </button>
+              </div>
+              <div className="px-6 py-3.5 bg-[var(--surface-subtle)] border-t border-[var(--border)] flex justify-end">
+                <PillButton variant="outline" onClick={() => setSummaryModalOpen(false)}>
+                  Close
+                </PillButton>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
+
+      {/* Instruction Modal (Portalled, no decorative header icon circle) */}
+      {instructionModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="kasi-portal fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+            <div className="bg-[var(--card)] text-[var(--text)] rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.22)] w-full max-w-lg overflow-hidden border border-[var(--border)]">
+              <div className="px-6 py-4 border-b border-[var(--border)] flex items-start justify-between">
+                <div>
+                  <h3 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">
+                    Instruct Kasi
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Tell Kasi what to say or offer — Kasi replies immediately
+                  </p>
+                </div>
+                <button
+                  onClick={() => setInstructionModalOpen(false)}
+                  className="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="p-6">
+                <p className="text-xs text-[var(--text-muted)] mb-3 leading-relaxed">
+                  Give Kasi a clear instruction for this customer. Kasi will apply it as top priority and send a reply
+                  right away.
+                </p>
+                <textarea
+                  autoFocus
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      (e.metaKey || e.ctrlKey) &&
+                      e.key === 'Enter' &&
+                      instructions.trim() &&
+                      !savingInstructions
+                    ) {
+                      e.preventDefault();
+                      handleSaveInstructions();
+                    }
+                  }}
+                  placeholder="e.g., 'Tell them size 14 is in stock (2 left) and offer 10% off if they pay today' or 'Let them know same-day delivery to Lekki is available.'"
+                  className="w-full h-32 p-3 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:bg-[var(--card)] focus:border-[var(--primary)] transition-colors resize-none outline-none"
+                />
+                <p className="text-[11px] text-[var(--text-muted)] mt-2">
+                  Tip: Press Ctrl + Enter to send immediately.
+                </p>
+              </div>
+              <div className="px-6 py-3.5 bg-[var(--surface-subtle)] border-t border-[var(--border)] flex gap-2.5 justify-end">
+                <PillButton type="button" variant="outline" onClick={() => setInstructionModalOpen(false)}>
+                  Cancel
+                </PillButton>
+                <PillButton
+                  type="button"
+                  variant="primary"
+                  onClick={handleSaveInstructions}
+                  disabled={savingInstructions || !instructions.trim()}
+                >
+                  {savingInstructions && (
+                    <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  )}
+                  {savingInstructions ? 'Instructing Kasi...' : 'Instruct & Reply Now'}
+                </PillButton>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Delete Confirmation Modal */}
       <DeleteConfirmModal

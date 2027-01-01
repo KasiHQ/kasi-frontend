@@ -19,6 +19,67 @@
     <link rel="icon" type="image/png" href="/kasi.png" />
     <link rel="apple-touch-icon" href="/kasi.png" />
 
+    <!-- Scoped App Shell Dark Mode Pre-Paint (signed-in app routes only; public & auth untouched) -->
+    <style>
+      html[data-app-shell="true"][data-theme="dark"],
+      html[data-app-shell="true"][data-theme="dark"] body {
+        background-color: #121412;
+        color: #e9e8e2;
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var path = window.location.pathname || '/';
+          var hasSession = localStorage.getItem('kasi_has_session') === '1';
+          var appPrefixes = [
+            '/dashboard',
+            '/products',
+            '/fulfilment',
+            '/logistics',
+            '/chats',
+            '/customers',
+            '/clients',
+            '/analytics',
+            '/payments',
+            '/settings',
+            '/services',
+            '/bookings',
+            '/invoices',
+            '/sales',
+            '/billing',
+            '/payment/callback',
+            '/help',
+            '/market'
+          ];
+          var isAppRoute =
+            hasSession &&
+            appPrefixes.some(function (prefix) {
+              return path === prefix || path.indexOf(prefix + '/') === 0;
+            });
+          if (isAppRoute) {
+            var pref = localStorage.getItem('kasi-appearance') || 'light';
+            if (pref !== 'light' && pref !== 'dark' && pref !== 'system') {
+              pref = 'light';
+            }
+            var resolved =
+              pref === 'system'
+                ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                  ? 'dark'
+                  : 'light'
+                : pref;
+            root.setAttribute('data-app-shell', 'true');
+            root.setAttribute('data-theme', resolved);
+          } else {
+            root.removeAttribute('data-app-shell');
+            root.removeAttribute('data-theme');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Preload Hero LCP Mascot -->
     <link rel="preload" as="image" href="/mascot/mascot-rig-base-sm.webp" type="image/webp" fetchpriority="high" />
 

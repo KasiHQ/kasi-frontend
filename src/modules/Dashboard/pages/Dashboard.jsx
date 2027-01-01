@@ -23,6 +23,7 @@ import {
   PiMapPin
 } from 'react-icons/pi';
 import { DashboardSkeleton } from '../../../components/ui/Skeleton';
+import { AppStatCard, AppBadge } from '../../../components/ui/AppUI';
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import { conversationAPI } from '../../../api/conversations';
@@ -68,24 +69,15 @@ const statusConfig = {
   'In Transit': { bg: 'bg-[#F0F9FF]', text: 'text-[#026AA2]', dot: 'bg-[#0284C7]', label: 'In Transit' },
 };
 
-// Custom Status Badge with Semantic Dot
-const StatusBadge = ({ status }) => {
-  const config = statusConfig[status] || { bg: 'bg-[#EFF8FF]', text: 'text-[#175CD3]', dot: 'bg-[#2E90FA]', label: status };
-
-  return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${config.dot || 'bg-[#2E90FA]'} mr-1.5`} />
-      {config.label || status}
-    </span>
-  );
-};
+// Custom Status Badge with Semantic Dot (uses semantic tokens)
+const StatusBadge = ({ status }) => <AppBadge status={status} dot />;
 
 // Custom Chart Tooltip
 const CustomChartTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     const displayLabel = payload[0]?.payload?.fullLabel || label;
     return (
-      <div className="relative bg-[#0B0F0C] text-white px-3 py-2 rounded-lg text-[12px] font-semibold shadow-md flex flex-col items-center">
+      <div className="relative bg-[#0B0F0C] text-white border border-white/10 px-3 py-2 rounded-lg text-[12px] font-semibold shadow-md flex flex-col items-center">
         <span>{`${displayLabel} · ₦${Number(payload[0].value || 0).toLocaleString()}`}</span>
         <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#0B0F0C] rotate-45" />
       </div>
@@ -182,10 +174,10 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="kasi-app space-y-6 min-h-screen bg-[#F4F6F1] p-6">
+      <div className="kasi-app space-y-6 min-h-screen bg-[var(--bg)]">
         <div>
-          <h1 className="font-display text-2xl sm:text-[28px] font-medium text-[#0B0F0C] tracking-[-0.03em] leading-snug">{getGreeting()}</h1>
-          <p className="text-xs text-[#4E5851] mt-1">Loading your dashboard...</p>
+          <h1 className="font-display text-2xl sm:text-[28px] font-medium text-[var(--text)] tracking-[-0.03em] leading-snug">{getGreeting()}</h1>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Loading your dashboard...</p>
         </div>
         <DashboardSkeleton />
       </div>
@@ -195,9 +187,9 @@ const Dashboard = () => {
   const isServiceBusiness = user?.business_type === 'service';
 
   return (
-    <div className="kasi-app space-y-6 bg-[#F4F6F1] min-h-screen">
+    <div className="kasi-app space-y-6 bg-[var(--bg)]">
       {!isOnline && (
-        <div className="bg-[#FEF6E6] text-[#9A3412] px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-center border border-[#F6D59B]">
+        <div className="bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)] px-4 py-3 rounded-xl text-xs font-medium flex items-center justify-center border border-[var(--badge-warning-dot)]/35">
           You are currently offline. Showing cached data.
         </div>
       )}
@@ -208,10 +200,10 @@ const Dashboard = () => {
       {/* Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-0.5">
         <div>
-          <h1 className="font-display text-2xl sm:text-[28px] font-medium text-[#0B0F0C] dark:text-white tracking-[-0.03em] leading-snug">
+          <h1 className="font-display text-2xl sm:text-[28px] font-medium text-[var(--text)] tracking-[-0.03em] leading-snug">
             {getGreeting()}, {user?.business_name || 'AFH'}
           </h1>
-          <p className="text-xs text-[#4E5851] dark:text-gray-400 mt-1">
+          <p className="text-xs text-[var(--text-muted)] mt-1">
             {formatDate()} · {isAutomated ? 'Kasi is live and handling conversations' : 'Kasi is paused'}
           </p>
         </div>
@@ -219,12 +211,12 @@ const Dashboard = () => {
           onClick={handleToggleAutomated}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold self-start sm:self-center cursor-pointer border transition-colors ${
             isAutomated 
-              ? 'bg-[#CCF4E8] text-[#0B0F0C] border-[#B2E8D8] hover:bg-[#BAEEDB] dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/40' 
-              : 'bg-[#FDE1D3] text-[#9A3412] border-[#F6C8B0] hover:bg-[#FBD3BF] dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-900/40'
+              ? 'bg-[var(--primary-soft)] text-[var(--text)] border-[var(--primary-soft-border)] hover:opacity-90' 
+              : 'bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)] border-[var(--badge-warning-dot)]/40 hover:opacity-90'
           }`}
           title={isAutomated ? "Click to Pause Kasi AI Chatbot" : "Click to Resume Kasi AI Chatbot"}
         >
-          <span className={`w-2 h-2 rounded-full ${isAutomated ? 'bg-[#1A7A4A] animate-pulse' : 'bg-[#D97706]'}`} />
+          <span className={`w-2 h-2 rounded-full ${isAutomated ? 'bg-[var(--primary)] animate-pulse' : 'bg-[#D97706]'}`} />
           <span>{isAutomated ? 'Kasi is running' : 'Kasi is paused'}</span>
         </button>
       </div>
@@ -389,54 +381,21 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
       {/* Stat Cards Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
         {stats.map((stat, i) => (
-          <div
+          <AppStatCard
             key={i}
-            className={
-              stat.isPrimary
-                ? 'bg-[#0B0F0C] rounded-xl p-5 border border-[#0B0F0C] dark:border-emerald-800/50 flex flex-col justify-between shadow-[0_2px_6px_rgba(11,15,12,0.10)] transition-colors'
-                : 'bg-white dark:bg-gray-800 rounded-xl p-5 border border-[#E4E8DF] dark:border-gray-700/60 flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)] hover:border-[#CFD6C8] dark:hover:border-gray-600 transition-colors'
-            }
-          >
-            <p
-              className={`font-mono-labels text-[10px] font-medium uppercase tracking-[0.06em] line-clamp-1 ${
-                stat.isPrimary ? 'text-[#A6B0A9]' : 'text-[#4E5851] dark:text-gray-400'
-              }`}
-            >
-              {stat.label}
-            </p>
-            <div className="mt-2.5">
-              <p
-                className={
-                  stat.isPrimary
-                    ? 'font-display text-[28px] sm:text-[32px] font-bold text-white tracking-[-0.03em] tabular-nums leading-tight'
-                    : 'font-display text-xl sm:text-2xl font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.03em] tabular-nums leading-tight'
-                }
-              >
-                {stat.value}
-              </p>
-              {stat.trend ? (
-                <p
-                  className={`text-xs font-medium mt-1.5 ${
-                    stat.isPrimary
-                      ? stat.isNegativeTrend
-                        ? 'text-[#FCA5A5]'
-                        : 'text-[#DBF361]'
-                      : 'text-[#1A7A4A] dark:text-emerald-400'
-                  }`}
-                >
-                  {stat.trend}
-                </p>
-              ) : (
-                <p className="text-xs font-medium mt-1.5 text-[#4E5851] dark:text-gray-400">{stat.sub || ''}</p>
-              )}
-            </div>
-          </div>
+            label={stat.label}
+            value={stat.value}
+            sub={stat.sub}
+            trend={stat.trend}
+            isNegativeTrend={stat.isNegativeTrend}
+            highlight={Boolean(stat.isPrimary)}
+          />
         ))}
       </div>
 
       {/* Quick Actions — Compact Button Row (non-sidebar actions only) */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono-labels text-[10px] font-medium text-[#6B756D] dark:text-gray-400 uppercase tracking-[0.08em] mr-1">
+        <span className="font-mono-labels text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-[0.08em] mr-1">
           Quick actions
         </span>
         {[
@@ -448,9 +407,9 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
           <button
             key={idx}
             onClick={() => navigate(act.path)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4E8DF] dark:border-gray-700/60 bg-white dark:bg-gray-800 hover:bg-[#ECEFE8] dark:hover:bg-gray-700/70 hover:border-[#CFD6C8] text-xs font-semibold text-[#0B0F0C] dark:text-gray-200 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(11,15,12,0.02)]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text)] transition-colors cursor-pointer shadow-[0_1px_2px_rgba(11,15,12,0.02)]"
           >
-            <act.icon className="w-3.5 h-3.5 text-[#1A7A4A] dark:text-[#DBF361] shrink-0" />
+            <act.icon className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
             <span>{act.label}</span>
           </button>
         ))}
@@ -458,20 +417,20 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Revenue Chart Card */}
-        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="lg:col-span-3 bg-[var(--card)] rounded-xl p-5 sm:p-6 border border-[var(--border)] h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">
+              <h3 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">
                 {revenuePeriod === 'Week' ? 'Booking revenue this week' : revenuePeriod === 'Month' ? 'Booking revenue (last 30 days)' : 'All-time Booking Revenue'}
               </h3>
-              <p className="text-xs text-[#4E5851] dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Paid deposits &amp; bookings by day
               </p>
             </div>
             <select
               value={revenuePeriod}
               onChange={(e) => setRevenuePeriod(e.target.value)}
-              className="text-xs font-semibold text-[#0B0F0C] dark:text-gray-300 bg-[#ECEFE8] dark:bg-gray-800 border border-[#DCE2D6] dark:border-gray-700 rounded-lg px-3 py-1.5 outline-none cursor-pointer hover:border-[#CFD6C8]"
+              className="text-xs font-semibold text-[var(--text)] bg-[var(--surface-muted)] border border-[var(--border)] rounded-lg px-3 py-1.5 outline-none cursor-pointer hover:border-[var(--border-strong)]"
             >
               <option value="Week">Week</option>
               <option value="Month">Month</option>
@@ -481,36 +440,36 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
           <div className="h-[240px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8DF" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
                   interval={chartData.length > 14 ? Math.ceil(chartData.length / 7) - 1 : 0}
-                  tick={{ fill: '#4E5851', fontSize: 12 }}
+                  tick={{ fill: 'var(--chart-tick)', fontSize: 12 }}
                   dy={8}
                 />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v}`} />
-                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'rgba(26, 122, 74, 0.06)' }} />
-                <Bar dataKey="value" fill="#1A7A4A" radius={[5, 5, 0, 0]} maxBarSize={revenuePeriod === 'Week' ? 32 : 16} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v}`} />
+                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'var(--chart-cursor)' }} />
+                <Bar dataKey="value" fill="var(--primary)" radius={[5, 5, 0, 0]} maxBarSize={revenuePeriod === 'Week' ? 32 : 16} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Live Client Conversations */}
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-          <div className="flex items-center justify-between mb-3 border-b border-[#E4E8DF] dark:border-gray-700/60 pb-3 shrink-0">
-            <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">Client inquiries</h3>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/30 dark:text-emerald-300 border border-[#B2E8D8]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A4A] animate-pulse" />
+        <div className="lg:col-span-2 bg-[var(--card)] rounded-xl p-5 sm:p-6 border border-[var(--border)] h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+          <div className="flex items-center justify-between mb-3 border-b border-[var(--border)] pb-3 shrink-0">
+            <h3 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">Client inquiries</h3>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-soft-border)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
               Live
             </span>
           </div>
 
           <div className="flex-1 space-y-1 overflow-y-auto pr-1">
             {liveConversations.length === 0 ? (
-              <p className="text-xs text-[#4E5851] dark:text-gray-400 text-center py-12">No client inquiries yet</p>
+              <p className="text-xs text-[var(--text-muted)] text-center py-12">No client inquiries yet</p>
             ) : (
               liveConversations.map((conv) => {
                 const avatarTheme = getAvatarTheme(conv.customer_name);
@@ -518,7 +477,7 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
                 return (
                   <div
                     key={conv.id}
-                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[#F4F6F1] dark:hover:bg-gray-700/40 rounded-lg cursor-pointer group transition-colors border-b border-[#E4E8DF]/70 dark:border-gray-800 last:border-0"
+                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[var(--surface-subtle)] rounded-lg cursor-pointer group transition-colors border-b border-[var(--border)]/70 last:border-0"
                     onClick={() => navigate('/chats')}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -526,8 +485,8 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
                         {getInitials(conv.customer_name)}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#0B0F0C] dark:text-white text-xs sm:text-sm truncate">{conv.customer_name || conv.customer_phone || 'Client'}</p>
-                        <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">{preview.snippet}</p>
+                        <p className="font-semibold text-[var(--text)] text-xs sm:text-sm truncate">{conv.customer_name || conv.customer_phone || 'Client'}</p>
+                        <p className="text-xs text-[var(--text-muted)] truncate">{preview.snippet}</p>
                       </div>
                     </div>
                     <div className="shrink-0 ml-2">
@@ -539,32 +498,32 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
             )}
           </div>
 
-          <Link to="/chats" className="text-xs font-semibold text-[#0B0F0C] dark:text-emerald-400 hover:text-[#1A7A4A] dark:hover:text-emerald-300 flex items-center justify-center gap-1 pt-3 border-t border-[#E4E8DF] dark:border-gray-700/60 mt-2 shrink-0 select-none transition-colors">
+          <Link to="/chats" className="text-xs font-semibold text-[var(--text)] hover:text-[var(--primary)] flex items-center justify-center gap-1 pt-3 border-t border-[var(--border)] mt-2 shrink-0 select-none transition-colors">
             View all chats <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>
 
       {/* Today's Appointments Card */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+      <div className="bg-[var(--card)] rounded-xl p-5 sm:p-6 border border-[var(--border)] shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <h3 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em]">Today&apos;s schedule</h3>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#E6F89C] text-[#0B0F0C] text-[10px] font-bold tracking-wider uppercase border border-[#D4E68A]">
+            <h3 className="font-display text-sm font-semibold text-[var(--text)] tracking-[-0.015em]">Today&apos;s schedule</h3>
+            <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-bold tracking-wider uppercase border border-[var(--accent-border)]">
               {todaysBookings.length} APPOINTMENT{todaysBookings.length === 1 ? '' : 'S'}
             </span>
           </div>
-          <Link to="/bookings" className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 hover:underline">
+          <Link to="/bookings" className="text-xs font-semibold text-[var(--primary)] hover:underline">
             Open Bookings →
           </Link>
         </div>
 
         {todaysBookings.length === 0 ? (
-          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50">
-            <p className="text-xs font-medium text-[#4E5851] dark:text-gray-400">No appointments scheduled for today yet.</p>
+          <div className="py-8 text-center bg-[var(--surface-subtle)] rounded-lg border border-[var(--border)]">
+            <p className="text-xs font-medium text-[var(--text-muted)]">No appointments scheduled for today yet.</p>
             <button
               onClick={() => navigate('/bookings')}
-              className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0B0F0C] text-white text-xs font-semibold hover:bg-[#1E241F] transition-colors cursor-pointer"
+              className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-92 transition-colors cursor-pointer"
             >
               View Calendar &amp; Add Booking
             </button>
@@ -575,23 +534,23 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
               <div
                 key={booking.id}
                 onClick={() => navigate('/bookings')}
-                className="flex items-center gap-3.5 p-3.5 rounded-lg border border-[#E4E8DF] dark:border-gray-700/60 bg-[#F4F6F1]/70 dark:bg-gray-800/40 hover:bg-[#E6F89C]/35 dark:hover:bg-gray-700/40 transition-colors group cursor-pointer"
+                className="flex items-center gap-3.5 p-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)] transition-colors group cursor-pointer"
               >
                 <div className="w-16 text-center shrink-0">
-                  <p className="text-xs font-bold text-[#0B0F0C] dark:text-white tabular-nums">{booking.booking_time}</p>
-                  <p className="text-[10px] text-[#4E5851] dark:text-gray-400 font-medium uppercase tracking-tight">{booking.duration} MIN</p>
+                  <p className="text-xs font-bold text-[var(--text)] tabular-nums">{booking.booking_time}</p>
+                  <p className="text-[10px] text-[var(--text-muted)] font-medium uppercase tracking-tight">{booking.duration} MIN</p>
                 </div>
-                <div className="w-px h-8 bg-[#DCE2D6] dark:bg-gray-700 shrink-0" />
+                <div className="w-px h-8 bg-[var(--border)] shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-semibold text-[#0B0F0C] dark:text-white text-xs sm:text-sm truncate">{booking.service?.name || 'Service Session'}</h4>
-                  <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">
+                  <h4 className="font-semibold text-[var(--text)] text-xs sm:text-sm truncate">{booking.service?.name || 'Service Session'}</h4>
+                  <p className="text-xs text-[var(--text-muted)] truncate">
                     {booking.customer?.name || 'Client'}
                     {booking.location_type === 'home_service' ? ' · Home Service (Visit Client)' : booking.location_type === 'online' ? ' · Virtual / Online' : ' · In-Shop / Studio'}
                   </p>
                 </div>
                 <div className="shrink-0 flex items-center gap-2">
                   <StatusBadge status={booking.status} />
-                  <span className="p-1.5 text-[#4E5851] group-hover:text-[#0B0F0C] dark:group-hover:text-emerald-400 transition-colors">
+                  <span className="p-1.5 text-[var(--text-muted)] group-hover:text-[var(--text)] transition-colors">
                     <PiArrowRight size={15} />
                   </span>
                 </div>
@@ -602,17 +561,17 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
       </div>
 
       {/* Top Services */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+      <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em]">Top services by bookings</h2>
-          <Link to="/services" className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 hover:underline">Manage Services →</Link>
+          <h2 className="font-display text-sm font-semibold text-[var(--text)] tracking-[-0.015em]">Top services by bookings</h2>
+          <Link to="/services" className="text-xs font-semibold text-[var(--primary)] hover:underline">Manage Services →</Link>
         </div>
         {topServices.length === 0 ? (
-          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50">
-            <p className="text-xs font-medium text-[#4E5851] dark:text-gray-400">You haven&apos;t added any services yet.</p>
+          <div className="py-8 text-center bg-[var(--surface-subtle)] rounded-lg border border-[var(--border)]">
+            <p className="text-xs font-medium text-[var(--text-muted)]">You haven&apos;t added any services yet.</p>
             <button
               onClick={() => navigate('/services')}
-              className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#DBF361] text-[#0B0F0C] text-xs font-semibold hover:bg-[#d0ea50] transition-colors cursor-pointer"
+              className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--on-primary)] text-xs font-semibold hover:opacity-92 transition-colors cursor-pointer"
             >
               Add Your First Service
             </button>
@@ -620,16 +579,16 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {topServices.map(ts => (
-              <div key={ts.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
-                <h3 className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 truncate mb-2.5">{ts.name}</h3>
+              <div key={ts.id} className="bg-[var(--surface-subtle)] rounded-lg border border-[var(--border)] p-4 flex flex-col justify-between">
+                <h3 className="text-xs font-semibold text-[var(--text)] truncate mb-2.5">{ts.name}</h3>
                 <div className="flex justify-between items-end">
                   <div>
-                    <div className="font-display text-2xl font-semibold text-[#0B0F0C] dark:text-white tabular-nums leading-none mb-1">{ts.unitsSold}</div>
-                    <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">bookings</div>
+                    <div className="font-display text-2xl font-semibold text-[var(--text)] tabular-nums leading-none mb-1">{ts.unitsSold}</div>
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">bookings</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">₦{Number(ts.price || 0).toLocaleString()}</div>
-                    <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">{ts.duration || 60} mins</div>
+                    <div className="text-xs font-semibold text-[var(--primary)] tabular-nums leading-none mb-1">₦{Number(ts.price || 0).toLocaleString()}</div>
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">{ts.duration || 60} mins</div>
                   </div>
                 </div>
               </div>
@@ -758,54 +717,22 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
       {/* Stat Cards Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
         {stats.map((stat, i) => (
-          <div
+          <AppStatCard
             key={i}
-            className={
-              stat.isPrimary
-                ? 'bg-[#0B0F0C] rounded-xl p-5 border border-[#0B0F0C] dark:border-emerald-800/50 flex flex-col justify-between shadow-[0_2px_6px_rgba(11,15,12,0.10)] transition-colors'
-                : 'bg-white dark:bg-gray-800 rounded-xl p-5 border border-[#E4E8DF] dark:border-gray-700/60 flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)] hover:border-[#CFD6C8] dark:hover:border-gray-600 transition-colors'
-            }
-          >
-            <p
-              className={`font-mono-labels text-[10px] font-medium uppercase tracking-[0.06em] line-clamp-1 ${
-                stat.isPrimary ? 'text-[#A6B0A9]' : 'text-[#4E5851] dark:text-gray-400'
-              }`}
-            >
-              {stat.label}
-            </p>
-            <div className="mt-2.5">
-              <p
-                className={
-                  stat.isPrimary
-                    ? 'font-display text-[28px] sm:text-[32px] font-bold text-white tracking-[-0.03em] tabular-nums leading-tight'
-                    : 'font-display text-xl sm:text-2xl font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.03em] tabular-nums leading-tight'
-                }
-              >
-                {stat.value}
-              </p>
-              {stat.trend ? (
-                <p
-                  className={`text-xs font-medium mt-1.5 ${
-                    stat.isPrimary
-                      ? stat.isNegativeTrend
-                        ? 'text-[#FCA5A5]'
-                        : 'text-[#DBF361]'
-                      : 'text-[#1A7A4A] dark:text-emerald-400'
-                  }`}
-                >
-                  {stat.trend}
-                </p>
-              ) : (
-                <p className={`text-xs font-medium mt-1.5 ${stat.attention ? 'text-[#B45309] dark:text-amber-400' : 'text-[#4E5851] dark:text-gray-400'}`}>{stat.sub || ''}</p>
-              )}
-            </div>
-          </div>
+            label={stat.label}
+            value={stat.value}
+            sub={stat.sub}
+            trend={stat.trend}
+            isNegativeTrend={stat.isNegativeTrend}
+            attention={stat.attention}
+            highlight={Boolean(stat.isPrimary)}
+          />
         ))}
       </div>
 
       {/* Quick Actions — Compact Button Row (non-sidebar actions only) */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono-labels text-[10px] font-medium text-[#6B756D] dark:text-gray-400 uppercase tracking-[0.08em] mr-1">
+        <span className="font-mono-labels text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-[0.08em] mr-1">
           Quick actions
         </span>
         {[
@@ -817,9 +744,9 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
           <button 
             key={idx} 
             onClick={() => navigate(act.path)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4E8DF] dark:border-gray-700/60 bg-white dark:bg-gray-800 hover:bg-[#ECEFE8] dark:hover:bg-gray-700/70 hover:border-[#CFD6C8] text-xs font-semibold text-[#0B0F0C] dark:text-gray-200 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(11,15,12,0.02)]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text)] transition-colors cursor-pointer shadow-[0_1px_2px_rgba(11,15,12,0.02)]"
           >
-            <act.icon className="w-3.5 h-3.5 text-[#1A7A4A] dark:text-[#DBF361] shrink-0" />
+            <act.icon className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
             <span>{act.label}</span>
           </button>
         ))}
@@ -827,20 +754,20 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Revenue Chart Card (~65% width) */}
-        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="lg:col-span-3 bg-[var(--card)] rounded-xl p-5 sm:p-6 border border-[var(--border)] h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">
+              <h3 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">
                 {revenuePeriod === 'Week' ? 'Revenue this week' : revenuePeriod === 'Month' ? 'Revenue (last 30 days)' : 'All-time Revenue'}
               </h3>
-              <p className="text-xs text-[#4E5851] dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Paid invoice totals by day
               </p>
             </div>
             <select 
               value={revenuePeriod}
               onChange={(e) => setRevenuePeriod(e.target.value)}
-              className="text-xs font-semibold text-[#0B0F0C] dark:text-gray-300 bg-[#ECEFE8] dark:bg-gray-800 border border-[#DCE2D6] dark:border-gray-700 rounded-lg px-3 py-1.5 outline-none cursor-pointer hover:border-[#CFD6C8]"
+              className="text-xs font-semibold text-[var(--text)] bg-[var(--surface-muted)] border border-[var(--border)] rounded-lg px-3 py-1.5 outline-none cursor-pointer hover:border-[var(--border-strong)]"
             >
               <option value="Week">Week</option>
               <option value="Month">Month</option>
@@ -850,36 +777,36 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
           <div className="h-[240px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8DF" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
                   interval={chartData.length > 14 ? Math.ceil(chartData.length / 7) - 1 : 0}
-                  tick={{ fill: '#4E5851', fontSize: 12 }}
+                  tick={{ fill: 'var(--chart-tick)', fontSize: 12 }}
                   dy={8}
                 />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v/1000).toFixed(0) + 'k' : v}`} />
-                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'rgba(26, 122, 74, 0.06)' }} />
-                <Bar dataKey="value" fill="#1A7A4A" radius={[5, 5, 0, 0]} maxBarSize={revenuePeriod === 'Week' ? 32 : 16} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v/1000).toFixed(0) + 'k' : v}`} />
+                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'var(--chart-cursor)' }} />
+                <Bar dataKey="value" fill="var(--primary)" radius={[5, 5, 0, 0]} maxBarSize={revenuePeriod === 'Week' ? 32 : 16} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Live Conversations Panel (~35% width) */}
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-          <div className="flex items-center justify-between mb-3 border-b border-[#E4E8DF] dark:border-gray-700/60 pb-3 shrink-0">
-            <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">Live conversations</h3>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/30 dark:text-emerald-300 border border-[#B2E8D8]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A4A] animate-pulse" />
+        <div className="lg:col-span-2 bg-[var(--card)] rounded-xl p-5 sm:p-6 border border-[var(--border)] h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+          <div className="flex items-center justify-between mb-3 border-b border-[var(--border)] pb-3 shrink-0">
+            <h3 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">Live conversations</h3>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-soft-border)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
               Live
             </span>
           </div>
           
           <div className="flex-1 space-y-1 overflow-y-auto pr-1">
             {liveConversations.length === 0 ? (
-              <p className="text-xs text-[#4E5851] dark:text-gray-400 text-center py-12">No active conversations</p>
+              <p className="text-xs text-[var(--text-muted)] text-center py-12">No active conversations</p>
             ) : (
               liveConversations.map((conv) => {
                 const avatarTheme = getAvatarTheme(conv.customer_name);
@@ -887,7 +814,7 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
                 return (
                   <div 
                     key={conv.id} 
-                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[#F4F6F1] dark:hover:bg-gray-700/40 rounded-lg cursor-pointer group transition-colors border-b border-[#E4E8DF]/70 dark:border-gray-800 last:border-0" 
+                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[var(--surface-subtle)] rounded-lg cursor-pointer group transition-colors border-b border-[var(--border)]/70 last:border-0" 
                     onClick={() => navigate('/chats')}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -895,8 +822,8 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
                         {getInitials(conv.customer_name)}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#0B0F0C] dark:text-white text-xs sm:text-sm truncate">{conv.customer_name || conv.customer_phone || 'Unknown'}</p>
-                        <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">{preview.snippet}</p>
+                        <p className="font-semibold text-[var(--text)] text-xs sm:text-sm truncate">{conv.customer_name || conv.customer_phone || 'Unknown'}</p>
+                        <p className="text-xs text-[var(--text-muted)] truncate">{preview.snippet}</p>
                       </div>
                     </div>
                     <div className="shrink-0 ml-2">
@@ -908,34 +835,34 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
             )}
           </div>
           
-          <Link to="/chats" className="text-xs font-semibold text-[#0B0F0C] dark:text-emerald-400 hover:text-[#1A7A4A] dark:hover:text-emerald-300 flex items-center justify-center gap-1 pt-3 border-t border-[#E4E8DF] dark:border-gray-700/60 mt-2 shrink-0 select-none transition-colors">
+          <Link to="/chats" className="text-xs font-semibold text-[var(--text)] hover:text-[var(--primary)] flex items-center justify-center gap-1 pt-3 border-t border-[var(--border)] mt-2 shrink-0 select-none transition-colors">
             View all chats <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>
 
       {/* Bottom Row - Top Products */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-        <h2 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em] mb-4">Top products by units sold</h2>
+      <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <h2 className="font-display text-sm font-semibold text-[var(--text)] tracking-[-0.015em] mb-4">Top products by units sold</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {topProducts.map(tp => (
-            <div key={tp.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
-              <h3 className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 truncate mb-2.5">{tp.name}</h3>
+            <div key={tp.id} className="bg-[var(--surface-subtle)] rounded-lg border border-[var(--border)] p-4 flex flex-col justify-between">
+              <h3 className="text-xs font-semibold text-[var(--text)] truncate mb-2.5">{tp.name}</h3>
               <div className="flex justify-between items-end">
                 <div>
-                  <div className="font-display text-2xl font-semibold text-[#0B0F0C] dark:text-white tabular-nums leading-none mb-1">{tp.unitsSold}</div>
-                  <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">units sold</div>
+                  <div className="font-display text-2xl font-semibold text-[var(--text)] tabular-nums leading-none mb-1">{tp.unitsSold}</div>
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">units sold</div>
                 </div>
                 <div className="text-right">
                   {tp.margin !== null ? (
                     <>
-                      <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">{tp.margin}%</div>
-                      <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">margin</div>
+                      <div className="text-xs font-semibold text-[var(--primary)] tabular-nums leading-none mb-1">{tp.margin}%</div>
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">margin</div>
                     </>
                   ) : (
                     <>
-                      <div className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 tabular-nums leading-none mb-1">₦{Number(tp.price || 0).toLocaleString()}</div>
-                      <div className="text-[11px] font-medium text-[#4E5851] dark:text-gray-400">unit price</div>
+                      <div className="text-xs font-semibold text-[var(--primary)] tabular-nums leading-none mb-1">₦{Number(tp.price || 0).toLocaleString()}</div>
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">unit price</div>
                     </>
                   )}
                 </div>
@@ -1008,26 +935,26 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'trial',
       element: (
-        <div className="bg-[#E6F89C] border border-[#D4E68A] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-[var(--primary-soft)] border border-[var(--primary-soft-border)] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="w-5 h-5 rounded-full bg-[#0B0F0C] text-[#DBF361] flex items-center justify-center shrink-0">
-              <PiClock size={11} />
-            </div>
-            <p className="text-[11px] text-[#0B0F0C] truncate">
+            <span className="px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--on-accent)] font-mono-labels text-[9px] font-bold uppercase shrink-0">
+              Trial
+            </span>
+            <p className="text-[11px] text-[var(--text)] truncate">
               <span className="font-semibold">{daysRemaining}d left in trial</span>
-              <span className="text-[#2C352E] hidden sm:inline"> · Upgrade to keep Kasi live</span>
+              <span className="text-[var(--text-muted)] hidden sm:inline"> · Upgrade to keep Kasi live</span>
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=billing')}
-              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[var(--ink-btn)] hover:bg-[var(--ink-btn-hover)] text-[var(--on-ink-btn)] rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               Upgrade
             </button>
             <button
               onClick={() => setDismissedTrial(true)}
-              className="text-[#4E5851] hover:text-[#0B0F0C] p-0.5 rounded transition-colors cursor-pointer shrink-0"
+              className="text-[var(--text-muted)] hover:text-[var(--text)] p-0.5 rounded transition-colors cursor-pointer shrink-0"
               title="Dismiss"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1044,26 +971,24 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'paystack',
       element: (
-        <div className="bg-[#ECEFE8] border border-[#DCE2D6] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="w-5 h-5 rounded-full bg-white text-[#0B0F0C] border border-[#DCE2D6] flex items-center justify-center shrink-0">
-              <PiCurrencyDollar size={11} />
-            </div>
-            <p className="text-[11px] text-[#0B0F0C] truncate">
+            <PiCurrencyDollar size={14} className="text-[var(--primary)] shrink-0" />
+            <p className="text-[11px] text-[var(--text)] truncate">
               <span className="font-semibold">Payments not linked</span>
-              <span className="text-[#4E5851] hidden sm:inline"> · Connect Paystack to get paid</span>
+              <span className="text-[var(--text-muted)] hidden sm:inline"> · Connect Paystack to get paid</span>
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=payment')}
-              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[var(--ink-btn)] hover:bg-[var(--ink-btn-hover)] text-[var(--on-ink-btn)] rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               Link
             </button>
             <button
               onClick={() => setDismissedPaystack(true)}
-              className="text-[#4E5851] hover:text-[#0B0F0C] p-0.5 rounded transition-colors cursor-pointer shrink-0"
+              className="text-[var(--text-muted)] hover:text-[var(--text)] p-0.5 rounded transition-colors cursor-pointer shrink-0"
               title="Dismiss"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1080,26 +1005,24 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'whatsapp',
       element: (
-        <div className="bg-[#CCF4E8] border border-[#B2E8D8] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-[var(--primary-soft)] border border-[var(--primary-soft-border)] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="w-5 h-5 rounded-full bg-[#1A7A4A] text-white flex items-center justify-center shrink-0">
-              <PiChatCircleDots size={11} />
-            </div>
-            <p className="text-[11px] text-[#0B0F0C] truncate">
+            <PiChatCircleDots size={14} className="text-[var(--primary)] shrink-0" />
+            <p className="text-[11px] text-[var(--text)] truncate">
               <span className="font-semibold">WhatsApp not connected</span>
-              <span className="text-[#2C352E] hidden sm:inline"> · Connect to start chatting</span>
+              <span className="text-[var(--text-muted)] hidden sm:inline"> · Connect to start chatting</span>
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=integrations')}
-              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[var(--ink-btn)] hover:bg-[var(--ink-btn-hover)] text-[var(--on-ink-btn)] rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               Connect
             </button>
             <button
               onClick={() => setDismissedWhatsApp(true)}
-              className="text-[#4E5851] hover:text-[#0B0F0C] p-0.5 rounded transition-colors cursor-pointer shrink-0"
+              className="text-[var(--text-muted)] hover:text-[var(--text)] p-0.5 rounded transition-colors cursor-pointer shrink-0"
               title="Dismiss"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1116,26 +1039,24 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'storeprofile',
       element: (
-        <div className="bg-white border border-[#E4E8DF] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <div className="w-5 h-5 rounded-full bg-[#ECEFE8] text-[#1A7A4A] flex items-center justify-center shrink-0">
-              <PiMapPin size={11} />
-            </div>
-            <p className="text-[11px] text-[#0B0F0C] truncate">
+            <PiMapPin size={14} className="text-[var(--primary)] shrink-0" />
+            <p className="text-[11px] text-[var(--text)] truncate">
               <span className="font-semibold">Pickup profile incomplete</span>
-              <span className="text-[#4E5851] hidden sm:inline"> · Add address, map link &amp; phone</span>
+              <span className="text-[var(--text-muted)] hidden sm:inline"> · Add address, map link &amp; phone</span>
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => navigate('/settings?tab=general')}
-              className="px-2.5 py-1 bg-[#0B0F0C] hover:bg-[#1E241F] text-white rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="px-2.5 py-1 bg-[var(--ink-btn)] hover:bg-[var(--ink-btn-hover)] text-[var(--on-ink-btn)] rounded-full text-[10px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               Complete
             </button>
             <button
               onClick={() => setDismissedStoreProfile(true)}
-              className="text-[#4E5851] hover:text-[#0B0F0C] p-0.5 rounded transition-colors cursor-pointer shrink-0"
+              className="text-[var(--text-muted)] hover:text-[var(--text)] p-0.5 rounded transition-colors cursor-pointer shrink-0"
               title="Dismiss"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1198,7 +1119,7 @@ const ActionAlerts = ({ user }) => {
                 }
               }}
               className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                currentSlide === idx ? 'bg-[#1A7A4A] w-4' : 'bg-gray-300'
+                currentSlide === idx ? 'bg-[var(--primary)] w-4' : 'bg-[var(--border-strong)]'
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />

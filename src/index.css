@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-app-shell="true"][data-theme="dark"], [data-app-shell="true"][data-theme="dark"] *));
 
 @theme {
   --color-primary: #1A7A4A;
@@ -981,6 +981,7 @@ body {
 
 /* ========================================
    CLEAN PRODUCT DESIGN SYSTEM (INNER APP)
+   Scoped strictly to [data-app-shell="true"] and .kasi-app
    ======================================== */
 :root {
   --app-bg: #F4F6F1;
@@ -1011,10 +1012,197 @@ body {
   --accent-orange: #F97316;
 }
 
-/* Editorial Plus Jakarta Sans typography inside Kasi Inner App to match website */
+/* Dashboard-derived Light Mode Semantic Tokens (Scoped to Signed-In App Shell) */
+[data-app-shell="true"],
 .kasi-app {
+  --bg: #F4F6F1;
+  --sidebar: #FFFFFF;
+  --card: #FFFFFF;
+  --surface-muted: #ECEFE8;
+  --surface-subtle: #F6F8F4;
+  --border: #E4E8DF;
+  --border-strong: #CFD6C8;
+  --text: #0B0F0C;
+  --text-secondary: #2C352E;
+  --text-muted: #4E5851;
+  --text-subtle: #6B756D;
+  --primary: #1A7A4A;
+  --primary-hover: #14633B;
+  --on-primary: #FFFFFF;
+  --primary-soft: #CCF4E8;
+  --primary-soft-border: #B2E8D8;
+  --accent: #DBF361;
+  --accent-soft: #E6F89C;
+  --accent-soft-text: #0B0F0C;
+  --accent-border: #D4E68A;
+  --on-accent: #0B0F0C;
+
+  /* Avatar ink token */
+  --avatar-ink-bg: #0B0F0C;
+  --avatar-ink-text: #DBF361;
+
+  /* Ink action button & active nav tokens */
+  --ink-btn: #0B0F0C;
+  --ink-btn-hover: #1E241F;
+  --on-ink-btn: #FFFFFF;
+  --nav-active-bg: #0B0F0C;
+  --nav-active-text: #FFFFFF;
+  --nav-active-border: transparent;
+
+  /* Single hero highlight stat card tokens */
+  --highlight-bg: #0B0F0C;
+  --highlight-border: #0B0F0C;
+  --highlight-text: #FFFFFF;
+  --highlight-muted: #A6B0A9;
+  --highlight-accent: #DBF361;
+
+  /* Chat bubble tokens (WCAG AA compliant) */
+  --bubble-ai-bg: #1A7A4A;
+  --bubble-ai-text: #FFFFFF;
+  --bubble-merchant-bg: #0F5533;
+  --bubble-merchant-text: #FFFFFF;
+  --bubble-customer-bg: #FFFFFF;
+  --bubble-customer-text: #0B0F0C;
+
+  /* Semantic badge surfaces */
+  --badge-info-bg: #EFF8FF;
+  --badge-info-text: #175CD3;
+  --badge-info-dot: #2E90FA;
+  --badge-success-bg: #ECFDF3;
+  --badge-success-text: #027A48;
+  --badge-success-dot: #12B76A;
+  --badge-warning-bg: #FFFAEB;
+  --badge-warning-text: #B54708;
+  --badge-warning-dot: #F79009;
+  --badge-danger-bg: #FEF3F2;
+  --badge-danger-text: #B42318;
+  --badge-danger-dot: #F04438;
+  --badge-neutral-bg: #ECEFE8;
+  --badge-neutral-text: #4E5851;
+  --badge-neutral-dot: #6B756D;
+
+  /* Chart grid & axis tokens */
+  --chart-grid: #E4E8DF;
+  --chart-tick: #4E5851;
+  --chart-cursor: rgba(26, 122, 74, 0.06);
+}
+
+/* Scoped Dark Mode Semantic Tokens (Signed-In App Shell & Portalled App Overlays ONLY) */
+[data-app-shell="true"][data-theme="dark"],
+[data-app-shell="true"][data-theme="dark"] .kasi-app {
+  --bg: #121412;
+  --sidebar: #191c1a;
+  --card: #1d211e;
+  --surface-muted: #242925;
+  --surface-subtle: #161917;
+  --border: #2a2f2b;
+  --border-strong: #3a413c;
+  --text: #e9e8e2;
+  --text-secondary: #cfd3cc;
+  --text-muted: #a3a8a2;
+  --text-subtle: #8b918a;
+  --primary: #4cc38a;
+  --primary-hover: #5ecf98;
+  --on-primary: #10130f; /* 8.42:1 WCAG AAA contrast on #4cc38a */
+  --primary-soft: #17271e;
+  --primary-soft-border: #264233;
+  --accent: #dcf576;
+  --accent-soft: #252e16;
+  --accent-soft-text: #dcf576;
+  --accent-border: #4a5a24;
+  --on-accent: #10130f; /* 16.9:1 WCAG AAA contrast on #dcf576 */
+
+  /* Avatar ink token */
+  --avatar-ink-bg: #17271e;
+  --avatar-ink-text: #dcf576;
+
+  /* High-contrast action button & distinct active nav tokens (--primary-soft + --accent detail) */
+  --ink-btn: #e9e8e2;
+  --ink-btn-hover: #ffffff;
+  --on-ink-btn: #10130f;
+  --nav-active-bg: var(--primary-soft);
+  --nav-active-text: var(--text);
+  --nav-active-border: rgba(220, 245, 118, 0.42);
+
+  /* Distinct single hero highlight stat card (--primary-soft + --accent detail) */
+  --highlight-bg: var(--primary-soft);
+  --highlight-border: rgba(220, 245, 118, 0.42);
+  --highlight-text: var(--text);
+  --highlight-muted: var(--text-muted);
+  --highlight-accent: var(--accent);
+
+  /* WCAG AA/AAA compliant chat bubble tokens */
+  --bubble-ai-bg: #4cc38a;
+  --bubble-ai-text: #10130f; /* 8.42:1 AAA */
+  --bubble-merchant-bg: #17271e;
+  --bubble-merchant-text: #e9e8e2; /* 11.61:1 AAA */
+  --bubble-customer-bg: #1d211e;
+  --bubble-customer-text: #e9e8e2; /* 11.02:1 AAA */
+
+  /* Dark semantic badge surfaces (WCAG AA compliant) */
+  --badge-info-bg: #142234;
+  --badge-info-text: #7cc4fa;
+  --badge-info-dot: #38bdf8;
+  --badge-success-bg: #17271e;
+  --badge-success-text: #6ee7a8;
+  --badge-success-dot: #4cc38a;
+  --badge-warning-bg: #2b2112;
+  --badge-warning-text: #fcd34d;
+  --badge-warning-dot: #f59e0b;
+  --badge-danger-bg: #2c1618;
+  --badge-danger-text: #fca5a5;
+  --badge-danger-dot: #f87171;
+  --badge-neutral-bg: #242925;
+  --badge-neutral-text: #cfd3cc;
+  --badge-neutral-dot: #a3a8a2;
+
+  /* Chart grid & axis tokens */
+  --chart-grid: #2a2f2b;
+  --chart-tick: #a3a8a2;
+  --chart-cursor: rgba(76, 195, 138, 0.10);
+}
+
+html[data-app-shell="true"][data-theme="dark"],
+html[data-app-shell="true"][data-theme="dark"] body {
+  background-color: #121412;
+  color: #e9e8e2;
+  color-scheme: dark;
+}
+
+[data-app-shell="true"][data-theme="dark"] .kasi-portal {
+  color-scheme: dark;
+}
+
+[data-app-shell="true"][data-theme="dark"] .kasi-nav-active {
+  box-shadow: inset 3px 0 0 0 var(--accent), 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+[data-app-shell="true"][data-theme="dark"] .kasi-nav-active .kasi-nav-icon {
+  color: var(--accent);
+}
+
+[data-app-shell="true"][data-theme="dark"] .kasi-highlight-card {
+  box-shadow: inset 0 2px 0 0 var(--accent), 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+[data-app-shell="true"][data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-app-shell="true"][data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+
+[data-app-shell="true"][data-theme="dark"] .kasi-app-input:focus {
+  box-shadow: 0 0 0 3px rgba(76, 195, 138, 0.18);
+}
+
+/* Editorial Plus Jakarta Sans typography inside Kasi Inner App & Portalled Overlays */
+.kasi-app,
+[data-app-shell="true"] .kasi-portal {
   font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
-  background-color: var(--app-bg) !important;
+}
+
+.kasi-app {
+  background-color: var(--bg) !important;
+  color: var(--text);
 }
 
 .kasi-app h1,
@@ -1034,36 +1222,60 @@ body {
 .kasi-app table,
 .kasi-app th,
 .kasi-app td,
-.kasi-app a {
+.kasi-app a,
+[data-app-shell="true"] .kasi-portal h1,
+[data-app-shell="true"] .kasi-portal h2,
+[data-app-shell="true"] .kasi-portal h3,
+[data-app-shell="true"] .kasi-portal h4,
+[data-app-shell="true"] .kasi-portal p,
+[data-app-shell="true"] .kasi-portal span,
+[data-app-shell="true"] .kasi-portal div,
+[data-app-shell="true"] .kasi-portal button,
+[data-app-shell="true"] .kasi-portal input,
+[data-app-shell="true"] .kasi-portal select,
+[data-app-shell="true"] .kasi-portal textarea,
+[data-app-shell="true"] .kasi-portal label {
   font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
 }
 
-.kasi-app .font-mono-labels {
+.kasi-app .font-mono-labels,
+[data-app-shell="true"] .kasi-portal .font-mono-labels {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+}
+
+.kasi-app .font-mono,
+[data-app-shell="true"] .kasi-portal .font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+}
+
+[data-app-shell="true"] .kasi-sidebar {
+  background-color: var(--sidebar);
+  border-right: 1px solid var(--border);
 }
 
 /* Standard input in Clean Product Design */
 .kasi-app-input {
-  height: 44px;
-  border: 1px solid var(--app-border-strong);
+  height: 40px;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 10px 14px;
-  background: #FFFFFF;
-  font-size: 14px;
-  color: var(--text-primary);
-  transition: all 0.15s ease-in-out;
+  padding: 8px 12px;
+  background: var(--card);
+  font-size: 13px;
+  color: var(--text);
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 .kasi-app-input::placeholder {
-  color: var(--text-disabled);
+  color: var(--text-muted);
+  opacity: 0.72;
 }
 .kasi-app-input:focus {
   outline: none;
-  border-color: var(--brand-green);
-  box-shadow: 0 0 0 4px rgba(26, 122, 74, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 122, 74, 0.12);
 }
 .kasi-app-input.error {
   border-color: var(--status-error);
-  box-shadow: 0 0 0 4px rgba(240, 68, 56, 0.12);
+  box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.12);
 }
 
 /* Clean Product Badges */

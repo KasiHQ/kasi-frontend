@@ -40,6 +40,20 @@ export const getAvatarFirstLetter = (name, fallback = 'U') => {
 };
 
 /**
+ * Strip literal *asterisks* around amounts and bold tokens in single-line chat previews
+ * (e.g. "*₦15,000*" -> "₦15,000", "**₦400**" -> "₦400", "*Total: ₦5,000*" -> "Total: ₦5,000").
+ */
+export const stripPreviewAsterisks = (text) => {
+  if (!text) return '';
+  return String(text)
+    // Unwrap paired *...* or **...** spans (amounts, totals, bold phrases)
+    .replace(/\*+([^*\n]+?)\*+/g, '$1')
+    // Strip any stray/truncated asterisks directly adjacent to currency symbols or digits
+    .replace(/\*+(?=\s*(?:₦|NGN|\$|£|€)?\s*\d)/gi, '')
+    .replace(/(?<=\d)\*+/g, '');
+};
+
+/**
  * Replace raw transcript speaker tags in preview strings:
  *   [Customer]: -> ""
  *   [Merchant]: -> "You: "
@@ -47,10 +61,12 @@ export const getAvatarFirstLetter = (name, fallback = 'U') => {
  */
 export const replaceChatSpeakerTags = (text) => {
   if (!text) return '';
-  return String(text)
-    .replace(/\[Customer\]\s*:?\s*/gi, '')
-    .replace(/\[Merchant\]\s*:?\s*/gi, 'You: ')
-    .replace(/\[(?:Kasi\s*AI|Kasi|Agent)\]\s*:?\s*/gi, 'Kasi: ')
+  return stripPreviewAsterisks(
+    String(text)
+      .replace(/\[Customer\]\s*:?\s*/gi, '')
+      .replace(/\[Merchant\]\s*:?\s*/gi, 'You: ')
+      .replace(/\[(?:Kasi\s*AI|Kasi|Agent)\]\s*:?\s*/gi, 'Kasi: ')
+  )
     .replace(/\s+/g, ' ')
     .trim();
 };

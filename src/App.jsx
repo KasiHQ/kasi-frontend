@@ -23,7 +23,7 @@ import TermsOfService from './modules/Legal/pages/TermsOfService';
 import DataDeletion from './modules/Legal/pages/DataDeletion';
 import NotFound from './components/layout/NotFound';
 
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { LayoutProvider } from './context/LayoutContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
@@ -41,6 +41,9 @@ const VerifyEmail = lazy(() => import('./modules/Auth/pages/VerifyEmail'));
 const Marketplace = lazy(routeLoaders['/market']);
 const ProductDetail = lazy(() => import('./modules/Marketplace/pages/ProductDetail'));
 const VendorProfile = lazy(() => import('./modules/Marketplace/pages/VendorProfile'));
+const AppMarketplace = lazy(() => import('./modules/Marketplace/pages/AppMarketplace'));
+const AppProductDetail = lazy(() => import('./modules/Marketplace/pages/AppProductDetail'));
+const AppVendorProfile = lazy(() => import('./modules/Marketplace/pages/AppVendorProfile'));
 const DevLogos = lazy(() => import('./pages/DevLogos'));
 const DevType = lazy(() => import('./pages/DevType'));
 const MascotLab = lazy(() => import('./pages/MascotLab'));
@@ -164,6 +167,17 @@ const SubscriptionProtected = ({ children }) => (
   </ProtectedRoute>
 );
 
+const DualModeMarketRoute = ({ publicElement, appElement }) => {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return <div className="min-h-screen bg-[var(--bg,#F4F6F1)]" />;
+  }
+  if (user) {
+    return <MainLayout>{appElement}</MainLayout>;
+  }
+  return publicElement;
+};
+
 function AnalyticsTracker() {
   usePageTracker();
   return null;
@@ -232,7 +246,7 @@ function App() {
               <AnalyticsTracker />
               <ScrollToTop />
               <RoutedErrorBoundary>
-                <Suspense fallback={<div className="min-h-screen bg-[#F4F6F1]" />}>
+                <Suspense fallback={<div className="min-h-screen bg-[var(--bg,#F4F6F1)]" />}>
                   <SubtleRouteFade>
                   <Routes>
                     <Route path="/login" element={<Login />} />
@@ -253,9 +267,33 @@ function App() {
                     />
 
                     <Route path="/" element={<LandingPage />} />
-                    <Route path="/market" element={<Marketplace />} />
-                    <Route path="/market/product/:id" element={<ProductDetail />} />
-                    <Route path="/market/vendor/:vendorId" element={<VendorProfile />} />
+                    <Route
+                      path="/market"
+                      element={
+                        <DualModeMarketRoute
+                          publicElement={<Marketplace />}
+                          appElement={<AppMarketplace />}
+                        />
+                      }
+                    />
+                    <Route
+                      path="/market/product/:id"
+                      element={
+                        <DualModeMarketRoute
+                          publicElement={<ProductDetail />}
+                          appElement={<AppProductDetail />}
+                        />
+                      }
+                    />
+                    <Route
+                      path="/market/vendor/:vendorId"
+                      element={
+                        <DualModeMarketRoute
+                          publicElement={<VendorProfile />}
+                          appElement={<AppVendorProfile />}
+                        />
+                      }
+                    />
 
                     {/* Public Spec Routes */}
                     <Route path="/how-it-works" element={<HowItWorksPage />} />

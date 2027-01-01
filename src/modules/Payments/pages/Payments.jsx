@@ -1,15 +1,32 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import useNetwork from '../../../hooks/useNetwork';
 import { getLocalInvoices, addInvoiceToLocal } from '../../../db/db';
-import { MagnifyingGlass as Search, CheckCircle, CalendarBlank as Calendar, ArrowUpRight, Eye, CreditCard, ShieldCheck, Bank as Landmark, CurrencyDollar as DollarSign, Wallet, FileText, ArrowsClockwise as RefreshCw, Clock, XCircle, ArrowsLeftRight as ArrowRightLeft, Question as HelpCircle, X } from '@phosphor-icons/react';
-import Button from '../../../components/ui/Button';
-import DetailModal from '../../../components/ui/DetailModal';
+import {
+  MagnifyingGlass as Search,
+  CalendarBlank as Calendar,
+  Eye,
+  FileText,
+  ArrowsLeftRight as ArrowRightLeft,
+  Question as HelpCircle,
+  X,
+} from '@phosphor-icons/react';
 import { TableSkeleton } from '../../../components/ui/Skeleton';
-import { useNavigate } from 'react-router-dom';
 import Offcanvas from '../../../components/common/Offcanvas';
+import { getAvatarInitials } from '../../../utils/formatters';
+import {
+  AppSectionLabel,
+  AppStatCard,
+  AppPageHeader,
+  PillButton,
+  AppBadge,
+  AppThead,
+  AppTh,
+  AppTbody,
+} from '../../../components/ui/AppUI';
 
 const PAID_INVOICE_STATUSES = [
   'Paid',
@@ -30,157 +47,152 @@ const isPaidStatus = (status) => PAID_INVOICE_STATUSES.includes(status);
 const SplitLedgerCard = ({ total, fee, bankName, accNumber }) => {
   const net = total - fee;
   return (
-    <div className="bg-gray-50 dark:bg-gray-800/80 rounded-2xl p-5 border border-gray-100 dark:border-gray-700/50 space-y-4">
-      <h4 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Paystack Instant Split Ledger</h4>
-      
-      <div className="space-y-2.5">
-        {/* Total Collected */}
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-gray-500 dark:text-gray-400 font-medium">Customer Payment (Gross Total)</span>
-          <span className="font-semibold text-gray-900 dark:text-white">₦{total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+    <div className="bg-[var(--surface-subtle)] rounded-xl p-4 border border-[var(--border)] space-y-3.5">
+      <AppSectionLabel className="block">Instant Split Ledger</AppSectionLabel>
+
+      <div className="space-y-2">
+        <div className="flex justify-between items-center text-xs">
+          <span className="text-[var(--text-muted)]">Customer Payment (Gross Total)</span>
+          <span className="font-semibold text-[var(--text)] tabular-nums">
+            ₦{total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
         </div>
 
-        {/* 2% Kasi platform Fee */}
-        <div className="flex justify-between items-center text-sm">
+        <div className="flex justify-between items-center text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="text-gray-500 dark:text-gray-400 font-medium">Platform Fee (2%)</span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-100 dark:border-green-800/50">Auto Routing</span>
+            <span className="text-[var(--text-muted)]">Platform Fee (2%)</span>
+            <AppBadge tone="mint">Auto Routing</AppBadge>
           </div>
-          <span className="font-semibold text-gray-600 dark:text-gray-300">-₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <span className="font-semibold text-[var(--text-secondary)] tabular-nums">
+            -₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
         </div>
 
-        <div className="border-t border-dashed border-gray-200 dark:border-gray-700 my-2" />
+        <div className="border-t border-dashed border-[var(--border)] my-2" />
 
-        {/* 98% Merchant Net Payout */}
         <div className="flex justify-between items-center">
           <div className="flex flex-col">
-            <span className="text-sm font-bold text-gray-800 dark:text-gray-200">Direct Vendor Payout (98%)</span>
-            <span className="text-[10px] text-gray-400 dark:text-gray-500">Settled directly to your connected bank</span>
+            <span className="text-xs font-semibold text-[var(--text)]">Direct Vendor Payout (98%)</span>
+            <span className="text-[11px] text-[var(--text-muted)]">Settled directly to your connected bank</span>
           </div>
-          <span className="text-base font-extrabold text-primary dark:text-emerald-400">₦{net.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <span className="font-display text-base font-bold text-[var(--primary)] tabular-nums">
+            ₦{net.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
         </div>
       </div>
 
-      {/* Target Settlement Bank Details */}
-      <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
-          <Landmark size={15} />
-        </div>
+      {/* Target Settlement Bank Details — clean dot indicator, no decorative icon square */}
+      <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold text-gray-800 dark:text-gray-200 truncate">
+          <p className="text-xs font-semibold text-[var(--text)] truncate">
             {bankName || 'No bank connected'}
           </p>
-          <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate">
-            {accNumber ? `Account: ****${accNumber.slice(-4)}` : 'Link bank in Payout Settings to receive direct funds'}
+          <p className="text-[11px] text-[var(--text-muted)] truncate font-mono">
+            {accNumber ? `Account: ****${accNumber.slice(-4)}` : 'Link bank in Payout Settings'}
           </p>
         </div>
-        <span className="flex h-2.5 w-2.5 relative">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-        </span>
+        <span
+          className={`w-2 h-2 rounded-full shrink-0 ${
+            bankName ? 'bg-[var(--badge-success-dot)]' : 'bg-[var(--badge-warning-dot)]'
+          }`}
+        />
       </div>
     </div>
   );
 };
 
-/* ── Payment Detail Modal Content ─────────────────── */
+/* ── Payment Detail Drawer Content ─────────────────── */
 const PaymentDetail = ({ invoice, user }) => {
   if (!invoice) return null;
   const isPaid = isPaidStatus(invoice.status);
   const total = invoice.total_amount || 0;
-  const fee = invoice.platform_fee || (total * 0.02);
+  const fee = invoice.platform_fee || total * 0.02;
 
   return (
-    <div className="space-y-6">
-      {/* Transaction status card */}
-      <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-4">
+    <div className="space-y-5">
+      {/* Transaction status header */}
+      <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
         <div>
-          <p className="text-xs text-gray-400 uppercase tracking-wider mb-0.5">Reference ID</p>
-          <p className="font-mono text-sm font-bold text-gray-900 dark:text-white">{invoice.reference}</p>
+          <AppSectionLabel className="block mb-1">Reference ID</AppSectionLabel>
+          <p className="font-mono text-sm font-semibold text-[var(--text)]">{invoice.reference}</p>
         </div>
-        <div>
-          {isPaid ? (
-            <span className="inline-flex items-center gap-1.5 bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 px-3.5 py-1.5 rounded-full text-xs font-bold border border-green-100 dark:border-green-900/50 shadow-sm shadow-green-50/50">
-              <CheckCircle size={13} /> Paid & Settled
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-100 dark:border-amber-900/50 shadow-sm">
-              <Clock size={13} /> Pending Payment
-            </span>
-          )}
-        </div>
+        <AppBadge tone={isPaid ? 'success' : 'warning'} dot>
+          {isPaid ? 'Paid & Settled' : 'Pending Payment'}
+        </AppBadge>
       </div>
 
       {/* Customer Info Card */}
-      <div className="bg-gray-50 dark:bg-gray-800/80 rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
-        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">Customer Profile</p>
+      <div className="bg-[var(--surface-subtle)] rounded-xl p-3.5 border border-[var(--border)]">
+        <AppSectionLabel className="block mb-2">Customer Profile</AppSectionLabel>
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-primary/10 text-primary dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0">
-            {invoice.customer?.name?.charAt(0).toUpperCase() || 'C'}
+          <div className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--on-primary)] flex items-center justify-center font-bold text-xs shrink-0">
+            {getAvatarInitials(invoice.customer?.name, 'C')}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-gray-800 dark:text-gray-200 truncate text-sm">{invoice.customer?.name || 'Walk-in Customer'}</p>
-            {invoice.customer?.phone && <p className="text-xs text-gray-400 dark:text-gray-500">{invoice.customer.phone}</p>}
+            <p className="font-semibold text-[var(--text)] truncate text-xs sm:text-sm">
+              {invoice.customer?.name || 'Walk-in Customer'}
+            </p>
+            {invoice.customer?.phone && (
+              <p className="text-[11px] font-mono text-[var(--text-muted)]">{invoice.customer.phone}</p>
+            )}
           </div>
         </div>
       </div>
 
       {/* Line items table */}
       <div>
-        <p className="text-xs text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider mb-2.5">Order Summary</p>
-        <div className="border border-gray-100 dark:border-gray-700/50 rounded-2xl overflow-hidden shadow-sm">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-gray-50 dark:bg-gray-800/50 text-left border-b border-gray-100 dark:border-gray-700/50">
-                <th className="px-4 py-2.5 text-xs text-gray-400 dark:text-gray-500 font-bold">Item Description</th>
-                <th className="px-4 py-2.5 text-xs text-gray-400 dark:text-gray-500 font-bold text-center">Qty</th>
-                <th className="px-4 py-2.5 text-xs text-gray-400 dark:text-gray-500 font-bold text-right">Price</th>
+        <AppSectionLabel className="block mb-2">Order Summary</AppSectionLabel>
+        <div className="border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--card)]">
+          <table className="w-full text-xs">
+            <AppThead>
+              <tr>
+                <AppTh>Item Description</AppTh>
+                <AppTh align="center">Qty</AppTh>
+                <AppTh align="right">Price</AppTh>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
+            </AppThead>
+            <AppTbody>
               {invoice.items?.map((item, i) => (
-                <tr key={i} className="bg-white dark:bg-transparent">
-                  <td className="px-4 py-3 text-gray-800 dark:text-gray-200 font-medium">{item.description}</td>
-                  <td className="px-4 py-3 text-gray-400 dark:text-gray-500 text-center font-semibold">{item.quantity}</td>
-                  <td className="px-4 py-3 font-semibold text-gray-800 dark:text-gray-200 text-right">₦{item.unit_price?.toLocaleString()}</td>
+                <tr key={i}>
+                  <td className="px-4 py-2.5 text-[var(--text)] font-medium">{item.description}</td>
+                  <td className="px-4 py-2.5 text-[var(--text-muted)] text-center font-mono">{item.quantity}</td>
+                  <td className="px-4 py-2.5 font-semibold text-[var(--text)] text-right tabular-nums">
+                    ₦{item.unit_price?.toLocaleString()}
+                  </td>
                 </tr>
               ))}
-            </tbody>
+            </AppTbody>
           </table>
         </div>
       </div>
 
-      {/* Split Ledger Calculation (Only relevant for Paid, otherwise shows potential split) */}
-      <SplitLedgerCard 
-        total={total} 
-        fee={fee} 
-        bankName={user?.bank_name} 
-        accNumber={user?.account_number} 
-      />
+      {/* Split Ledger Calculation */}
+      <SplitLedgerCard total={total} fee={fee} bankName={user?.bank_name} accNumber={user?.account_number} />
 
       {/* Platform Note */}
-      <div className="flex gap-2 bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100/30 dark:border-blue-800/30 rounded-xl p-3 text-[11px] text-blue-600 dark:text-blue-400 leading-relaxed">
-        <HelpCircle size={14} className="shrink-0 mt-0.5" />
+      <div className="flex gap-2 bg-[var(--surface-subtle)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-[var(--text-muted)] leading-relaxed">
+        <HelpCircle size={14} className="shrink-0 mt-0.5 text-[var(--primary)]" />
         <p>
-          Payout Routing operates entirely in real-time. Payments processed through Kasi's checkout links split platform commissions automatically at the point of charge. Fund deposits to your connected bank occur immediately.
+          Payout routing operates automatically at checkout. Platform commissions split at the point of charge and
+          settlements route directly to your connected bank account.
         </p>
       </div>
     </div>
   );
 };
 
-/* ── Main Finance & Audit Dashboard Page ───────────── */
+/* ── Main Finance & Audit Page ─────────────────────── */
 const Payments = () => {
   const { user, logout } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
-  
+
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [activeTab, setActiveTab] = useState('audit'); // 'audit' | 'payouts'
-  const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL' | 'Paid' | 'Pending'
+  const [statusFilter] = useState('ALL');
   const isOnline = useNetwork();
 
   const [auditPage, setAuditPage] = useState(1);
@@ -220,8 +232,7 @@ const Payments = () => {
       } else {
         data = await getLocalInvoices();
       }
-      // Include all paid & post-payment fulfilment states (Packed, Ready, In Transit, Delivered, Collected, etc.)
-      const paidData = (Array.isArray(data) ? data : []).filter(inv => isPaidStatus(inv.status));
+      const paidData = (Array.isArray(data) ? data : []).filter((inv) => isPaidStatus(inv.status));
       setInvoices(paidData);
     } catch (error) {
       console.error('Error fetching invoices:', error);
@@ -235,174 +246,131 @@ const Payments = () => {
     }
   };
 
-  // Filter calculations
-  const paidInvoices = invoices.filter(inv => isPaidStatus(inv.status));
-  const pendingInvoices = invoices.filter(inv => !isPaidStatus(inv.status));
+  const paidInvoices = invoices.filter((inv) => isPaidStatus(inv.status));
 
-  // Math totals
   const totalGrossRevenue = paidInvoices.reduce((sum, p) => sum + (p.total_amount || 0), 0);
-  const totalPlatformFees = paidInvoices.reduce((sum, p) => sum + (p.platform_fee || (p.total_amount * 0.02)), 0);
+  const totalPlatformFees = paidInvoices.reduce(
+    (sum, p) => sum + (p.platform_fee || p.total_amount * 0.02),
+    0
+  );
   const netVendorEarnings = totalGrossRevenue - totalPlatformFees;
-  const pendingSettlementVal = pendingInvoices.reduce((sum, p) => sum + (p.total_amount || 0), 0);
 
-  // Search and status filters
-  const filteredInvoices = invoices.filter(inv => {
-    const matchesSearch = (inv.reference || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+  const filteredInvoices = invoices.filter((inv) => {
+    const matchesSearch =
+      (inv.reference || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (inv.customer?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     if (statusFilter === 'ALL') return matchesSearch;
     if (statusFilter === 'Paid') return matchesSearch && isPaidStatus(inv.status);
     return matchesSearch && inv.status === statusFilter;
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {!isOnline && (
-        <div className="bg-yellow-50 text-yellow-800 px-4 py-3 rounded-2xl text-sm font-medium flex items-center justify-center shadow-sm border border-yellow-200">
+        <div className="bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)] px-4 py-3 rounded-xl text-xs font-medium flex items-center justify-center border border-[var(--badge-warning-dot)]/30">
           You are currently offline. Showing cached financial records.
         </div>
       )}
 
-      {/* Header and connected Bank Info */}
-      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-dark dark:text-white mb-1 flex items-center gap-2">
-            <DollarSign className="text-primary dark:text-emerald-400" />
-            Finance & Sales Audit
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Real-time ledger audit, commission analysis, and automated payouts.</p>
-        </div>
+      {/* Header + Compact Bank Settlement Status (No decorative header icon blocks) */}
+      <AppPageHeader
+        title="Finance Audit"
+        subtitle="Real-time ledger audit, commission analysis, and automated payouts."
+        actions={
+          user?.bank_name ? (
+            <div className="inline-flex items-center gap-2.5 bg-[var(--card)] px-3.5 py-2 rounded-xl border border-[var(--border)] shadow-[0_1px_2px_rgba(11,15,12,0.02)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--badge-success-dot)] shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--text)] leading-tight truncate">{user.bank_name}</p>
+                <p className="text-[11px] font-mono text-[var(--text-muted)] leading-tight truncate">
+                  Payout: ****{(user.account_number || '').slice(-4)}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-3 bg-[var(--card)] px-3.5 py-2 rounded-xl border border-[var(--border)] shadow-[0_1px_2px_rgba(11,15,12,0.02)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--badge-warning-dot)] shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-[var(--text)] leading-tight">No payout account linked</p>
+                <button
+                  onClick={() => navigate('/settings?tab=payment')}
+                  className="text-[11px] text-[var(--primary)] font-semibold hover:underline cursor-pointer"
+                >
+                  Connect bank for split payments →
+                </button>
+              </div>
+            </div>
+          )
+        }
+      />
 
-        {/* Bank Connection Card */}
-        {user?.bank_name ? (
-          <div className="flex items-center gap-3.5 bg-white dark:bg-gray-800 px-5 py-3 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-            <div className="w-9 h-9 rounded-2xl bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Landmark size={17} />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <p className="text-xs font-bold text-[#0B0F0C] dark:text-gray-200 truncate">{user.bank_name}</p>
-                <span className="h-2 w-2 rounded-full bg-[#1A7A4A] shrink-0" />
-              </div>
-              <p className="text-[11px] text-[#4E5851] dark:text-gray-400 font-medium truncate">
-                Direct split Payout Account: ****{user.account_number.slice(-4)}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-3.5 bg-white dark:bg-gray-800 px-5 py-3 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-            <div className="w-9 h-9 rounded-2xl bg-[#FDE1D3] text-[#9A3412] dark:bg-amber-950/50 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Landmark size={17} />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <p className="text-xs font-bold text-[#0B0F0C] dark:text-gray-200">No payout account linked</p>
-                <span className="h-2 w-2 rounded-full bg-amber-500" />
-              </div>
-              <button 
-                onClick={() => navigate('/settings?tab=payment')}
-                className="text-[11px] text-[#9A3412] dark:text-amber-400 font-semibold hover:underline transition-all block mt-0.5 cursor-pointer"
-              >
-                Connect bank for split payments
-              </button>
-            </div>
-          </div>
-        )}
+      {/* Metrics Row — Single dark highlight card for Direct Vendor Revenue (98%) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <AppStatCard
+          highlight
+          label="Direct Vendor Revenue (98%)"
+          value={`₦${netVendorEarnings.toLocaleString(undefined, { minimumFractionDigits: 0 })}`}
+          sub="Settled directly to your bank"
+        />
+        <AppStatCard
+          label="Gross Sales (GMV)"
+          value={`₦${totalGrossRevenue.toLocaleString(undefined, { minimumFractionDigits: 0 })}`}
+          sub="Customer checkout total"
+        />
+        <AppStatCard
+          label="Platform Fees (2%)"
+          value={`₦${totalPlatformFees.toLocaleString(undefined, { minimumFractionDigits: 0 })}`}
+          sub="Auto-routed at processor"
+        />
+        <AppStatCard
+          label="Paid Orders"
+          value={paidInvoices.length}
+          sub="Verified paid invoices"
+        />
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Gross Revenue */}
-        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-          <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-xl bg-[#ECEFE8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
-              <DollarSign size={16} />
-            </div>
-            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Gross Sales (GMV)</p>
-          </div>
-          <p className="text-2xl font-bold text-[#0B0F0C] dark:text-white">₦{totalGrossRevenue.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
-        </div>
-
-        {/* Net Settlement */}
-        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-          <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-xl bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
-              <ShieldCheck size={16} />
-            </div>
-            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Direct Vendor Revenue (98%)</p>
-          </div>
-          <p className="text-2xl font-bold text-[#1A7A4A] dark:text-emerald-400">₦{netVendorEarnings.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
-        </div>
-
-        {/* Platform Fees */}
-        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-          <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-xl bg-[#ECEFE8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
-              <Wallet size={16} />
-            </div>
-            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Platform Fees (2%)</p>
-          </div>
-          <p className="text-2xl font-bold text-[#0B0F0C] dark:text-white">₦{totalPlatformFees.toLocaleString(undefined, { minimumFractionDigits: 0 })}</p>
-        </div>
-
-        {/* Paid Orders Count */}
-        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-          <div className="flex items-center gap-3.5 mb-3">
-            <div className="w-8 h-8 rounded-xl bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
-              <CheckCircle size={16} />
-            </div>
-            <p className="text-xs font-semibold text-[#4E5851] dark:text-gray-400 uppercase tracking-wider">Paid Orders</p>
-          </div>
-          <p className="text-2xl font-bold text-[#0B0F0C] dark:text-white">{paidInvoices.length}</p>
-        </div>
-      </div>
-
-      {/* Tabs Layout */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/60 overflow-hidden shadow-sm">
-        
+      {/* Tabs + Table Card */}
+      <div className="bg-[var(--card)] rounded-xl border border-[var(--border)] shadow-[0_1px_2px_rgba(11,15,12,0.03)] overflow-hidden">
         {/* Navigation Bar */}
-        <div className="border-b border-gray-100 dark:border-gray-700 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50/40 dark:bg-gray-800/60">
-          <div className="flex gap-2">
+        <div className="border-b border-[var(--border)] px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-[var(--surface-subtle)]">
+          <div className="flex gap-1.5">
             <button
               onClick={() => setActiveTab('audit')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold tracking-tight transition-all duration-200 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                 activeTab === 'audit'
-                  ? 'bg-primary dark:bg-emerald-600 text-white shadow-sm'
-                  : 'text-gray-500 hover:text-dark hover:bg-gray-100 dark:hover:bg-gray-750'
+                  ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-text)] border-[var(--nav-active-border)]'
+                  : 'bg-transparent text-[var(--text-muted)] border-transparent hover:text-[var(--text)] hover:bg-[var(--surface-muted)]'
               }`}
             >
-              <span className="flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5">
                 <FileText size={14} /> Sales Audit Log
               </span>
             </button>
             <button
               onClick={() => setActiveTab('payouts')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold tracking-tight transition-all duration-200 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                 activeTab === 'payouts'
-                  ? 'bg-primary dark:bg-emerald-600 text-white shadow-sm'
-                  : 'text-gray-500 hover:text-dark hover:bg-gray-100 dark:hover:bg-gray-750'
+                  ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-text)] border-[var(--nav-active-border)]'
+                  : 'bg-transparent text-[var(--text-muted)] border-transparent hover:text-[var(--text)] hover:bg-[var(--surface-muted)]'
               }`}
             >
-              <span className="flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5">
                 <ArrowRightLeft size={14} /> Payout Settlements
               </span>
             </button>
           </div>
 
-          {/* Filtering Controls */}
           {activeTab === 'audit' && (
-            <div className="flex gap-3 w-full sm:w-auto shrink-0">
-              {/* Search Bar */}
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
-                <input
-                  type="text"
-                  placeholder="Search ref or client..."
-                  className="w-full pl-9 pr-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 dark:text-white transition-all shadow-sm"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
+            <div className="relative w-full sm:w-64 shrink-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={14} />
+              <input
+                type="text"
+                placeholder="Search ref or client..."
+                className="w-full h-9 pl-8.5 pr-3 bg-[var(--card)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--primary)] transition-colors"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
             </div>
           )}
         </div>
@@ -411,106 +379,121 @@ const Payments = () => {
         {activeTab === 'audit' && (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50/20 dark:bg-gray-800/40">
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Reference</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Customer</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Date Issued</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Platform Fee (2%)</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Vendor Revenue</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Customer Paid</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-center">Status</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-center">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50 dark:divide-gray-700/40">
-                {loading ? (
-                  <TableSkeleton rows={5} cols={8} />
-                ) : filteredInvoices.length === 0 ? (
+              <table className="w-full text-left text-xs border-collapse">
+                <AppThead>
                   <tr>
-                    <td colSpan="8" className="text-center py-16 text-gray-400 dark:text-gray-500">
-                      <FileText size={38} className="mx-auto text-gray-200 dark:text-gray-750 mb-3" />
-                      <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No matching audit logs found</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Try refining your search terms or filters.</p>
-                    </td>
+                    <AppTh>Reference</AppTh>
+                    <AppTh>Customer</AppTh>
+                    <AppTh>Date Issued</AppTh>
+                    <AppTh align="right">Platform Fee (2%)</AppTh>
+                    <AppTh align="right">Vendor Revenue</AppTh>
+                    <AppTh align="right">Customer Paid</AppTh>
+                    <AppTh align="center">Status</AppTh>
+                    <AppTh align="center">Details</AppTh>
                   </tr>
-                ) : (
-                  filteredInvoices.slice((auditPage - 1) * 15, auditPage * 15).map((inv) => {
-                    const isPaid = isPaidStatus(inv.status);
-                    const fee = inv.platform_fee || (inv.total_amount * 0.02);
-                    const vendorNet = inv.total_amount - fee;
-                    return (
-                      <tr 
-                        key={inv.id} 
-                        onClick={() => setSelectedInvoice(inv)}
-                        className="group hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors cursor-pointer"
-                      >
-                        <td className="px-6 py-4 font-mono text-xs font-bold text-gray-800 dark:text-gray-200">{inv.reference}</td>
-                        <td className="px-6 py-4 text-gray-600 dark:text-gray-300 text-sm font-semibold">{inv.customer?.name || 'Walk-in Customer'}</td>
-                        <td className="px-6 py-4 text-gray-500 dark:text-gray-400 text-xs font-medium">
-                           <div className="flex items-center gap-2">
-                             <Calendar size={13} />
-                             {inv.date_issued}
-                           </div>
-                        </td>
-                        <td className="px-6 py-4 text-right text-xs font-mono font-bold text-gray-500 dark:text-gray-400">
-                          ₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-6 py-4 text-right text-sm font-extrabold text-gray-850 dark:text-white">
-                          ₦{vendorNet.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-6 py-4 text-right text-sm font-bold text-gray-700 dark:text-gray-300">
-                          ₦{inv.total_amount?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          {isPaid ? (
-                            <span className="inline-flex items-center gap-1 bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 px-2.5 py-1 rounded-full text-[10px] font-bold border border-green-100 dark:border-green-900/50">
-                              <CheckCircle size={10} /> Paid
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-100 dark:border-amber-900/50">
-                              <Clock size={10} /> Pending
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setSelectedInvoice(inv); }}
-                            className="text-gray-400 dark:text-gray-500 hover:text-primary dark:hover:text-emerald-400 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                          >
-                            <Eye size={16} />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-          {/* Pagination Controls */}
-          {Math.ceil(filteredInvoices.length / 15) > 1 && (
-            <div className="flex items-center justify-between px-6 py-4 bg-gray-50/20 dark:bg-gray-800/40 border-t border-gray-100 dark:border-gray-700">
-              <button
-                disabled={auditPage === 1}
-                onClick={() => setAuditPage(prev => Math.max(prev - 1, 1))}
-                className="px-3 py-1.5 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-750 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-750 rounded-xl text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-xs"
-              >
-                Previous
-              </button>
-              <span className="text-xs text-gray-500 dark:text-gray-400 font-bold font-mono">
-                Page {auditPage} of {Math.ceil(filteredInvoices.length / 15)}
-              </span>
-              <button
-                disabled={auditPage === Math.ceil(filteredInvoices.length / 15)}
-                onClick={() => setAuditPage(prev => Math.min(prev + 1, Math.ceil(filteredInvoices.length / 15)))}
-                className="px-3 py-1.5 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-750 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-750 rounded-xl text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-xs"
-              >
-                Next
-              </button>
+                </AppThead>
+                <AppTbody>
+                  {loading ? (
+                    <TableSkeleton rows={5} cols={8} />
+                  ) : filteredInvoices.length === 0 ? (
+                    <tr>
+                      <td colSpan="8" className="text-center py-16">
+                        <FileText size={32} className="mx-auto text-[var(--text-muted)] opacity-45 mb-2.5" />
+                        <p className="text-sm font-semibold text-[var(--text)]">No matching audit logs found</p>
+                        <p className="text-xs text-[var(--text-muted)] mt-1">
+                          Try refining your search terms or filters.
+                        </p>
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredInvoices.slice((auditPage - 1) * 15, auditPage * 15).map((inv) => {
+                      const isPaid = isPaidStatus(inv.status);
+                      const fee = inv.platform_fee || inv.total_amount * 0.02;
+                      const vendorNet = inv.total_amount - fee;
+                      return (
+                        <tr
+                          key={inv.id}
+                          onClick={() => setSelectedInvoice(inv)}
+                          className="group hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[var(--text)]">
+                            {inv.reference}
+                          </td>
+                          <td className="px-4 py-3.5 text-[var(--text)] text-xs font-semibold">
+                            {inv.customer?.name || 'Walk-in Customer'}
+                          </td>
+                          <td className="px-4 py-3.5 text-[var(--text-muted)] text-xs">
+                            <div className="flex items-center gap-1.5">
+                              <Calendar size={13} />
+                              {inv.date_issued}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 text-right text-xs font-mono text-[var(--text-muted)] tabular-nums">
+                            ₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                          <td className="px-4 py-3.5 text-right text-xs font-bold text-[var(--text)] tabular-nums">
+                            ₦
+                            {vendorNet.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </td>
+                          <td className="px-4 py-3.5 text-right text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                            ₦
+                            {inv.total_amount?.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </td>
+                          <td className="px-4 py-3.5 text-center">
+                            <AppBadge tone={isPaid ? 'success' : 'warning'} dot>
+                              {isPaid ? 'Paid' : 'Pending'}
+                            </AppBadge>
+                          </td>
+                          <td className="px-4 py-3.5 text-center">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedInvoice(inv);
+                              }}
+                              className="text-[var(--text-muted)] hover:text-[var(--primary)] p-1.5 rounded-lg hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
+                            >
+                              <Eye size={15} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </AppTbody>
+              </table>
             </div>
-          )}
+
+            {Math.ceil(filteredInvoices.length / 15) > 1 && (
+              <div className="flex items-center justify-between px-5 py-3.5 bg-[var(--surface-subtle)] border-t border-[var(--border)]">
+                <PillButton
+                  variant="outline"
+                  size="sm"
+                  disabled={auditPage === 1}
+                  onClick={() => setAuditPage((prev) => Math.max(prev - 1, 1))}
+                >
+                  Previous
+                </PillButton>
+                <span className="text-xs text-[var(--text-muted)] font-medium font-mono">
+                  Page {auditPage} of {Math.ceil(filteredInvoices.length / 15)}
+                </span>
+                <PillButton
+                  variant="outline"
+                  size="sm"
+                  disabled={auditPage === Math.ceil(filteredInvoices.length / 15)}
+                  onClick={() =>
+                    setAuditPage((prev) => Math.min(prev + 1, Math.ceil(filteredInvoices.length / 15)))
+                  }
+                >
+                  Next
+                </PillButton>
+              </div>
+            )}
           </>
         )}
 
@@ -518,93 +501,105 @@ const Payments = () => {
         {activeTab === 'payouts' && (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50/20 dark:bg-gray-800/40">
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Settlement Date</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Audit Ref</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider">Split Account</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Platform Fee (2%)</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-right">Vendor Payout (98%)</th>
-                  <th className="px-6 py-3.5 font-bold text-gray-400 dark:text-gray-500 text-xs uppercase tracking-wider text-center">Payout Routing</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50 dark:divide-gray-700/40">
-                {loading ? (
-                  <TableSkeleton rows={5} cols={6} />
-                ) : paidInvoices.length === 0 ? (
+              <table className="w-full text-left text-xs border-collapse">
+                <AppThead>
                   <tr>
-                    <td colSpan="6" className="text-center py-16 text-gray-400 dark:text-gray-500">
-                      <ArrowRightLeft size={38} className="mx-auto text-gray-200 dark:text-gray-750 mb-3" />
-                      <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No payout settlements audited yet</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Audited split settlements will show up immediately when invoices are paid securely.</p>
-                    </td>
+                    <AppTh>Settlement Date</AppTh>
+                    <AppTh>Audit Ref</AppTh>
+                    <AppTh>Split Account</AppTh>
+                    <AppTh align="right">Platform Fee (2%)</AppTh>
+                    <AppTh align="right">Vendor Payout (98%)</AppTh>
+                    <AppTh align="center">Payout Routing</AppTh>
                   </tr>
-                ) : (
-                  paidInvoices.slice((payoutsPage - 1) * 15, payoutsPage * 15).map((inv) => {
-                    const fee = inv.platform_fee || (inv.total_amount * 0.02);
-                    const netPayout = inv.total_amount - fee;
-                    return (
-                      <tr 
-                        key={inv.id} 
-                        onClick={() => setSelectedInvoice(inv)}
-                        className="group hover:bg-gray-50 dark:hover:bg-gray-750/30 transition-colors cursor-pointer"
-                      >
-                        <td className="px-6 py-4 text-gray-500 dark:text-gray-400 text-xs font-semibold">
-                          <div className="flex items-center gap-2">
-                            <Calendar size={13} />
-                            {inv.date_issued}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 font-mono text-xs font-bold text-gray-800 dark:text-gray-200">{inv.reference}</td>
-                        <td className="px-6 py-4 text-gray-600 dark:text-gray-300 text-xs font-mono font-bold">
-                          {user?.bank_name ? `Paystack Split [${user.bank_name.slice(0,4).toUpperCase()}]` : 'Checkout Default'}
-                        </td>
-                        <td className="px-6 py-4 text-right text-xs font-mono font-bold text-gray-500 dark:text-gray-400">
-                          ₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-6 py-4 text-right text-sm font-extrabold text-primary dark:text-emerald-400">
-                          ₦{netPayout.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full text-[9px] font-bold border border-emerald-100 dark:border-emerald-900/50">
-                            <ShieldCheck size={9} /> Instant Transfer
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-          {/* Pagination Controls */}
-          {Math.ceil(paidInvoices.length / 15) > 1 && (
-            <div className="flex items-center justify-between px-6 py-4 bg-gray-50/20 dark:bg-gray-800/40 border-t border-gray-100 dark:border-gray-700">
-              <button
-                disabled={payoutsPage === 1}
-                onClick={() => setPayoutsPage(prev => Math.max(prev - 1, 1))}
-                className="px-3 py-1.5 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-750 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-750 rounded-xl text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-xs"
-              >
-                Previous
-              </button>
-              <span className="text-xs text-gray-500 dark:text-gray-400 font-bold font-mono">
-                Page {payoutsPage} of {Math.ceil(paidInvoices.length / 15)}
-              </span>
-              <button
-                disabled={payoutsPage === Math.ceil(paidInvoices.length / 15)}
-                onClick={() => setPayoutsPage(prev => Math.min(prev + 1, Math.ceil(paidInvoices.length / 15)))}
-                className="px-3 py-1.5 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-750 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-750 rounded-xl text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-xs"
-              >
-                Next
-              </button>
+                </AppThead>
+                <AppTbody>
+                  {loading ? (
+                    <TableSkeleton rows={5} cols={6} />
+                  ) : paidInvoices.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="text-center py-16">
+                        <ArrowRightLeft size={32} className="mx-auto text-[var(--text-muted)] opacity-45 mb-2.5" />
+                        <p className="text-sm font-semibold text-[var(--text)]">No payout settlements audited yet</p>
+                        <p className="text-xs text-[var(--text-muted)] mt-1">
+                          Audited split settlements appear automatically when invoices are paid.
+                        </p>
+                      </td>
+                    </tr>
+                  ) : (
+                    paidInvoices.slice((payoutsPage - 1) * 15, payoutsPage * 15).map((inv) => {
+                      const fee = inv.platform_fee || inv.total_amount * 0.02;
+                      const netPayout = inv.total_amount - fee;
+                      return (
+                        <tr
+                          key={inv.id}
+                          onClick={() => setSelectedInvoice(inv)}
+                          className="group hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <td className="px-4 py-3.5 text-[var(--text-muted)] text-xs">
+                            <div className="flex items-center gap-1.5">
+                              <Calendar size={13} />
+                              {inv.date_issued}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[var(--text)]">
+                            {inv.reference}
+                          </td>
+                          <td className="px-4 py-3.5 text-[var(--text-secondary)] text-xs font-mono">
+                            {user?.bank_name
+                              ? `Paystack Split [${user.bank_name.slice(0, 4).toUpperCase()}]`
+                              : 'Checkout Default'}
+                          </td>
+                          <td className="px-4 py-3.5 text-right text-xs font-mono text-[var(--text-muted)] tabular-nums">
+                            ₦{fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                          <td className="px-4 py-3.5 text-right text-xs font-bold text-[var(--primary)] tabular-nums">
+                            ₦
+                            {netPayout.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </td>
+                          <td className="px-4 py-3.5 text-center">
+                            <AppBadge tone="mint">Instant Transfer</AppBadge>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </AppTbody>
+              </table>
             </div>
-          )}
+
+            {Math.ceil(paidInvoices.length / 15) > 1 && (
+              <div className="flex items-center justify-between px-5 py-3.5 bg-[var(--surface-subtle)] border-t border-[var(--border)]">
+                <PillButton
+                  variant="outline"
+                  size="sm"
+                  disabled={payoutsPage === 1}
+                  onClick={() => setPayoutsPage((prev) => Math.max(prev - 1, 1))}
+                >
+                  Previous
+                </PillButton>
+                <span className="text-xs text-[var(--text-muted)] font-medium font-mono">
+                  Page {payoutsPage} of {Math.ceil(paidInvoices.length / 15)}
+                </span>
+                <PillButton
+                  variant="outline"
+                  size="sm"
+                  disabled={payoutsPage === Math.ceil(paidInvoices.length / 15)}
+                  onClick={() =>
+                    setPayoutsPage((prev) => Math.min(prev + 1, Math.ceil(paidInvoices.length / 15)))
+                  }
+                >
+                  Next
+                </PillButton>
+              </div>
+            )}
           </>
         )}
       </div>
 
-      {/* Transaction Detail Off-Canvas */}
+      {/* Transaction Detail Off-Canvas — clean header without decorative CreditCard icon */}
       <Offcanvas
         isOpen={Boolean(selectedInvoice)}
         onClose={() => setSelectedInvoice(null)}
@@ -612,25 +607,24 @@ const Payments = () => {
       >
         {selectedInvoice && (
           <>
-            {/* Header */}
-            <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between select-none shrink-0 bg-gray-50/70 dark:bg-gray-800/40">
+            <div className="px-6 py-4 border-b border-[var(--border)] flex items-start justify-between select-none shrink-0 bg-[var(--card)]">
               <div>
-                <h2 className="text-base font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
-                  <CreditCard size={18} className="text-[#1C774E] dark:text-[#DBF361]" />
+                <h2 className="font-display text-base font-semibold text-[var(--text)] tracking-[-0.02em]">
                   Transaction Breakdown
                 </h2>
-                <p className="text-xs font-mono text-gray-400 dark:text-gray-500 mt-0.5">Reference: {selectedInvoice.reference}</p>
+                <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5">
+                  Reference: {selectedInvoice.reference}
+                </p>
               </div>
-              <button 
+              <button
                 onClick={() => setSelectedInvoice(null)}
-                className="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
-            {/* Content Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="flex-1 overflow-y-auto p-6">
               <PaymentDetail invoice={selectedInvoice} user={user} />
             </div>
           </>
