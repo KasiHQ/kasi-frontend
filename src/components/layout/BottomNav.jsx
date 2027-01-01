@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { SquaresFour as LayoutDashboard, ChatText as MessageSquare, Package, Truck, DotsThree as MoreHorizontal, Users, GearSix as Settings, TrendUp as TrendingUp, SignOut as LogOut, X, Sun, Moon, SidebarSimple as PanelLeft, Browser as PanelTop, Briefcase, CalendarBlank as Calendar, CurrencyDollar as DollarSign, Storefront as Store } from '@phosphor-icons/react';
+import { SquaresFour as LayoutDashboard, ChatText as MessageSquare, Package, Truck, DotsThree as MoreHorizontal, Users, GearSix as Settings, TrendUp as TrendingUp, SignOut as LogOut, X, Sun, Moon, SidebarSimple as PanelLeft, Browser as PanelTop, Briefcase, CalendarBlank as Calendar, CurrencyDollar as DollarSign, Compass } from '@phosphor-icons/react';
 import clsx from 'clsx';
 import { useTheme } from '../../context/ThemeContext';
 import { useLayout } from '../../context/LayoutContext';
@@ -55,7 +55,7 @@ const BottomNav = () => {
     { icon: Users, label: 'Customers', path: '/customers' },
     { icon: DollarSign, label: 'Finance Audit', path: '/payments' },
     { icon: TrendingUp, label: 'Analytics', path: '/analytics' },
-    { icon: Store, label: 'Marketplace', path: '/market' },
+    { icon: Compass, label: 'Marketplace', path: '/market' },
     ...(isService ? [{ icon: Truck, label: 'Fulfilment', path: '/fulfilment' }] : []),
     { icon: Settings, label: 'Settings', path: '/settings' },
   ];

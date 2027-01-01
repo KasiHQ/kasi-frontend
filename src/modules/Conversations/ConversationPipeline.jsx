@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChatCircle as MessageCircle, Clock, CreditCard, Truck, CheckCircle, Warning as AlertTriangle, SpeakerHigh as Volume2, SpeakerSimpleX as VolumeX } from '@phosphor-icons/react';
 import { conversationAPI } from '../../api/conversations';
+import { getChatPreviewInfo } from '../../utils/formatters';
 
 const ConversationPipeline = () => {
   const [pipeline, setPipeline] = useState({});
@@ -322,7 +323,7 @@ const ConversationCard = ({ conversation, isSelected, onSelect, onStatusUpdate, 
 
             {conversation.ai_summary && (
               <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-sm">
-                <strong>AI Summary:</strong> {conversation.ai_summary}
+                {getChatPreviewInfo(conversation, '').snippet}
               </div>
             )}
           </div>

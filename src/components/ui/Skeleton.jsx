@@ -20,11 +20,8 @@ export const SkeletonCircle = ({ size = 40, className = '' }) => (
 
 /* ── Stats Card Skeleton ─────────────────────────── */
 export const StatsCardSkeleton = () => (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-3">
-        <div className="flex items-center justify-between">
-            <Skeleton className="rounded-xl" style={{ width: 44, height: 44 }} />
-            <SkeletonText width="4rem" height="0.6rem" />
-        </div>
+    <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 space-y-3">
+        <SkeletonText width="5rem" height="0.6rem" />
         <SkeletonText width="60%" height="1.5rem" />
         <SkeletonText width="40%" height="0.6rem" />
     </div>

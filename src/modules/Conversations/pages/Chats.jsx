@@ -21,6 +21,7 @@ import { conversationAPI } from '../../../api/conversations';
 import api from '../../../api/axios';
 import DeleteConfirmModal from '../../../components/ui/DeleteConfirmModal';
 import { useToast } from '../../../context/ToastContext';
+import { getAvatarInitials, getAvatarFirstLetter, getChatPreviewInfo } from '../../../utils/formatters';
 
 const normalizePhoneDigits = (val) => (val || '').toString().replace(/\D/g, '');
 
@@ -43,46 +44,7 @@ const canonicalCustomerGroupKey = (conv) => {
   return `id:${conv.id}`;
 };
 
-const getLastMessageInfo = (conv) => {
-  const structured = Array.isArray(conv?.messages) ? conv.messages : [];
-  if (structured.length > 0) {
-    const last = structured[structured.length - 1];
-    const isCustomer = last.sender_type === 'customer' || last.role === 'user';
-    const hasMedia = Array.isArray(last.media_urls) && last.media_urls.length > 0;
-    const rawContent = (last.content || '').trim();
-    let snippet = rawContent;
-    if (!snippet && hasMedia) {
-      snippet = last.media_urls[0]?.caption ? `📷 ${last.media_urls[0].caption}` : '📷 Photo';
-    } else if (hasMedia && !snippet.startsWith('📷')) {
-      // Strip raw URL lines from sidebar snippet when media_urls is present
-      const withoutUrls = snippet.replace(/https?:\/\/[^\s]+/g, '').trim();
-      snippet = withoutUrls ? `📷 ${withoutUrls}` : '📷 Photo';
-    }
-    if (!isCustomer && last.sender_type === 'merchant' && snippet) {
-      snippet = `You: ${snippet}`;
-    }
-    return {
-      snippet: snippet || conv?.customer_phone || 'No messages yet',
-      isCustomer,
-      deliveryStatus: !isCustomer ? last.delivery_status : null,
-    };
-  }
-
-  const summary = conv?.ai_summary;
-  const phone = conv?.customer_phone;
-  if (!summary) return { snippet: phone || 'No messages yet', isCustomer: false, deliveryStatus: null };
-  const lines = summary.split('\n').map((l) => l.trim()).filter(Boolean);
-  if (lines.length === 0) return { snippet: phone || 'No messages yet', isCustomer: false, deliveryStatus: null };
-  const lastLine = lines[lines.length - 1];
-  const isCustomer = /^\[Customer\]:/i.test(lastLine);
-  const isMerchantDirect = /^\[Merchant\]:/i.test(lastLine);
-  const clean = lastLine.replace(/^\[(Merchant|Customer|Kasi|Kasi AI|Agent)\]:\s*/i, '');
-  return {
-    snippet: isMerchantDirect ? `You: ${clean}` : clean,
-    isCustomer,
-    deliveryStatus: null,
-  };
-};
+const getLastMessageInfo = (conv) => getChatPreviewInfo(conv, 'No messages yet');
 
 export const formatTwoSentenceSummary = (rawText) => {
   if (!rawText || !rawText.trim()) return '';
@@ -341,7 +303,7 @@ const resolveConversationMessages = (conv, optimisticList = []) => {
 // Dynamic Color Mapping for Avatars
 const getAvatarTheme = (name) => {
   if (!name) return { bg: 'bg-[#1A7A4A]', text: 'text-white' };
-  const initial = name.trim().charAt(0).toUpperCase();
+  const initial = getAvatarFirstLetter(name, 'B');
   if (initial === 'B') return { bg: 'bg-[#1A7A4A]', text: 'text-white' };
   if (initial === 'T') return { bg: 'bg-[#EC4899]', text: 'text-white' };
   if (initial === 'O') return { bg: 'bg-[#7A5AF8]', text: 'text-white' };
@@ -353,15 +315,10 @@ const getAvatarTheme = (name) => {
     { bg: 'bg-[#175CD3]', text: 'text-white' },
     { bg: 'bg-[#F97316]', text: 'text-white' },
   ];
-  return themes[name.charCodeAt(0) % themes.length];
+  return themes[initial.charCodeAt(0) % themes.length];
 };
 
-const getInitials = (name) => {
-  if (!name) return '??';
-  const parts = name.trim().split(' ').filter(Boolean);
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  return name.slice(0, 2).toUpperCase();
-};
+const getInitials = (name) => getAvatarInitials(name, 'C');
 
 const timeAgo = (dateString) => {
   if (!dateString) return '';
@@ -504,7 +461,7 @@ const Chats = () => {
   const [loading, setLoading] = useState(true);
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [activeFilter, setActiveFilter] = useState(() => searchParams.get('status') || 'All');
   const [summaryModalOpen, setSummaryModalOpen] = useState(false);
   const [instructionModalOpen, setInstructionModalOpen] = useState(false);
   const [detailedSummary, setDetailedSummary] = useState('');

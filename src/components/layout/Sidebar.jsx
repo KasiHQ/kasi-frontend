@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { Sun, Moon, Browser as PanelTop, SignOut as LogOut } from '@phosphor-icons/react';
 import {
   PiHouse, PiShoppingBag, PiTruck, PiChatCircleDots, PiUsers,
-  PiChartLineUp, PiCurrencyDollar, PiStorefront, PiGearSix,
+  PiChartLineUp, PiCurrencyDollar, PiStorefront, PiCompass, PiGearSix,
   PiCalendarCheck, PiBriefcase, PiFileText, PiChartBar,
   PiSidebarSimple
 } from 'react-icons/pi';
@@ -11,8 +11,8 @@ import clsx from 'clsx';
 import { useLayout } from '../../context/LayoutContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import GlobalSearch from './GlobalSearch';
 import { conversationAPI } from '../../api/conversations';
+import { getAvatarFirstLetter } from '../../utils/formatters';
 
 const SIDEBAR_KEY = 'bfm-sidebar-collapsed';
 
@@ -162,7 +162,7 @@ const Sidebar = ({ onWidthChange }) => {
         title: 'OPERATIONS',
         items: [
           { icon: PiCurrencyDollar, label: 'Finance Audit', path: '/payments' },
-          { icon: PiStorefront, label: 'Marketplace', path: '/market' },
+          { icon: PiCompass, label: 'Marketplace', path: '/market' },
         ]
       }
     ];
@@ -188,7 +188,7 @@ const Sidebar = ({ onWidthChange }) => {
         items: [
           { icon: PiChartLineUp, label: 'Analytics', path: '/analytics' },
           { icon: PiCurrencyDollar, label: 'Finance Audit', path: '/payments' },
-          { icon: PiStorefront, label: 'Marketplace', path: '/market' },
+          { icon: PiCompass, label: 'Marketplace', path: '/market' },
         ]
       }
     ];
@@ -220,13 +220,6 @@ const Sidebar = ({ onWidthChange }) => {
           <PiSidebarSimple size={18} />
         </button>
       </div>
-
-      {/* Global Search (Hidden when collapsed or for admin) */}
-      {!collapsed && !isAdmin && (
-        <div className="px-3.5 pb-2">
-          <GlobalSearch />
-        </div>
-      )}
 
       {/* Categorized Navigation */}
       <nav className={clsx('flex-1 space-y-4 py-1', collapsed ? 'px-2' : 'px-3')}>
@@ -316,7 +309,7 @@ const Sidebar = ({ onWidthChange }) => {
           <div className="mt-2 px-3 py-3 bg-[#ECEFE8] dark:bg-gray-800/80 rounded-2xl border border-[#DCE2D6] dark:border-gray-700/50">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-[#0B0F0C] text-[#DBF361] flex items-center justify-center font-bold text-xs shrink-0">
-                {(isAdmin ? 'Kasi Admin' : (user.business_name || 'K')).charAt(0).toUpperCase()}
+                {getAvatarFirstLetter(isAdmin ? 'Kasi Admin' : (user.business_name || 'K'), 'K')}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[#0B0F0C] dark:text-white truncate">{isAdmin ? 'Kasi Admin' : (user.business_name || 'My Business')}</p>

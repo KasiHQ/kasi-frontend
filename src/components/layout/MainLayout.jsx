@@ -6,11 +6,13 @@ import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
 import ImpersonationBanner from './ImpersonationBanner';
 import BroadcastBanner from './BroadcastBanner';
+import GlobalSearch from './GlobalSearch';
 import { useLayout } from '../../context/LayoutContext';
 import { useAuth } from '../../context/AuthContext';
-import { MagnifyingGlass as Search, Bell, X, CurrencyDollar as DollarSign, CalendarBlank as Calendar, Warning as AlertTriangle, User, Truck, GearSix as Settings, SignOut as LogOut, Lightning as Zap, Wallet } from '@phosphor-icons/react';
+import { Bell, X, CurrencyDollar as DollarSign, CalendarBlank as Calendar, Warning as AlertTriangle, User, Truck, GearSix as Settings, SignOut as LogOut, Lightning as Zap, Wallet } from '@phosphor-icons/react';
 import { PiSidebarSimple } from 'react-icons/pi';
 import api from '../../api/axios';
+import { getAvatarFirstLetter } from '../../utils/formatters';
 
 const MainLayout = () => {
   const [sidebarWidth, setSidebarWidth] = useState(240);
@@ -317,7 +319,7 @@ const MainLayout = () => {
               )}
 
               {isDashboard ? (
-                <div className="flex items-center gap-2">
+                <div className={sidebarCollapsed ? 'flex items-center gap-2' : 'flex md:hidden items-center gap-2'}>
                   <img src="/kasi.png" alt="Kasi" className="h-6 md:h-7 w-auto object-contain select-none" />
                 </div>
               ) : (
@@ -329,13 +331,8 @@ const MainLayout = () => {
             
             <div className="flex items-center gap-3">
               {/* Search input (global) */}
-              <div className="relative hidden sm:block">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B756D]" size={15} />
-                <input
-                  type="text"
-                  placeholder="Search products, invoices..."
-                  className="w-[240px] pl-9 pr-4 py-2 bg-[#ECEFE8] border border-transparent rounded-full text-xs outline-none text-[#0B0F0C] placeholder-[#6B756D] focus:border-[#CFD6C8] focus:ring-1 focus:ring-[#1A7A4A] focus:bg-white transition-all"
-                />
+              <div className="relative hidden sm:block w-[240px]">
+                <GlobalSearch />
               </div>
               
               {/* Notification bell icon container */}
@@ -357,7 +354,7 @@ const MainLayout = () => {
                   onClick={() => setShowProfileMenu(!showProfileMenu)}
                   className="w-9 h-9 rounded-full bg-[#0B0F0C] text-[#DBF361] hover:ring-2 hover:ring-[#1A7A4A]/30 flex items-center justify-center font-bold text-xs shrink-0 select-none cursor-pointer transition-all"
                 >
-                  {user?.business_name ? user.business_name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
+                  {getAvatarFirstLetter(user?.business_name || user?.email, 'U')}
                 </button>
 
                 {showProfileMenu && (
@@ -365,7 +362,7 @@ const MainLayout = () => {
                     {/* User Identity Header */}
                     <div className="px-3.5 py-2.5 flex items-center gap-2.5 border-b border-gray-100 dark:border-gray-700/80 mb-1">
                       <div className="w-8 h-8 rounded-full bg-[#0D7043] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        {user?.business_name ? user.business_name.charAt(0).toUpperCase() : (user?.email ? user.email.charAt(0).toUpperCase() : 'U')}
+                        {getAvatarFirstLetter(user?.business_name || user?.email, 'U')}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">

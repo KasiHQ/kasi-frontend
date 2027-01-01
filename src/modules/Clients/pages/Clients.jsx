@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../../api/axios';
 import { conversationAPI } from '../../../api/conversations';
 import { useAuth } from '../../../context/AuthContext';
@@ -10,6 +10,7 @@ import { TableSkeleton } from '../../../components/ui/Skeleton';
 import useNetwork from '../../../hooks/useNetwork';
 import { getLocalCustomers, addCustomerToLocal } from '../../../db/db';
 import Offcanvas from '../../../components/common/Offcanvas';
+import { getAvatarInitials, getAvatarFirstLetter } from '../../../utils/formatters';
 
 const avatarColors = [
   'bg-orange-500', 'bg-blue-500', 'bg-green-500', 'bg-purple-500',
@@ -18,15 +19,11 @@ const avatarColors = [
 
 const getAvatarColor = (name) => {
   if (!name) return avatarColors[0];
-  return avatarColors[name.charCodeAt(0) % avatarColors.length];
+  const initial = getAvatarFirstLetter(name, 'C');
+  return avatarColors[initial.charCodeAt(0) % avatarColors.length];
 };
 
-const getInitials = (name) => {
-  if (!name) return '??';
-  const parts = name.trim().split(' ');
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  return name.slice(0, 2).toUpperCase();
-};
+const getInitials = (name) => getAvatarInitials(name, 'C');
 
 const tagConfig = {
   'Buyers': { bg: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-[#1C774E] dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50' },
@@ -275,6 +272,7 @@ const Clients = () => {
   const { user, logout } = useAuth();
   const { addToast } = useToast();
   const isOnline = useNetwork();
+  const [searchParams, setSearchParams] = useSearchParams();
   
   // Data states
   const [customers, setCustomers] = useState([]);
@@ -291,7 +289,15 @@ const Clients = () => {
   }, [searchTerm, activeFilter]);
 
   // Broadcast states
-  const [showBroadcast, setShowBroadcast] = useState(false);
+  const [showBroadcast, setShowBroadcast] = useState(() => searchParams.get('broadcast') === '1');
+  useEffect(() => {
+    if (searchParams.get('broadcast') === '1') {
+      setShowBroadcast(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('broadcast');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [broadcastSegment, setBroadcastSegment] = useState('All');
   const [broadcastMessage, setBroadcastMessage] = useState('');
   const [isBroadcasting, setIsBroadcasting] = useState(false);

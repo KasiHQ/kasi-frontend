@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip 
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip 
 } from 'recharts';
 import { 
   PiTrendUp, 
@@ -27,16 +27,17 @@ import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import { conversationAPI } from '../../../api/conversations';
 import useNetwork from '../../../hooks/useNetwork';
+import { getAvatarInitials, getAvatarFirstLetter, getChatPreviewInfo } from '../../../utils/formatters';
 
 // Naira Icon for Settlement payouts
 const NairaIcon = ({ className }) => (
-  <span className={`font-bold flex items-center justify-center select-none ${className}`} style={{ fontStyle: 'normal', fontSize: '15px', fontWeight: '800', lineHeight: 1 }}>₦</span>
+  <span className={`font-bold inline-flex items-center justify-center select-none ${className}`} style={{ fontStyle: 'normal', fontSize: '13px', fontWeight: '800', lineHeight: 1 }}>₦</span>
 );
 
 // Dynamic Color Mapping for Avatars (B -> Green, T -> Pink, O -> Purple)
 const getAvatarTheme = (name) => {
   if (!name) return { bg: 'bg-[#1A7A4A]', text: 'text-white' };
-  const initial = name.trim().charAt(0).toUpperCase();
+  const initial = getAvatarFirstLetter(name, 'B');
   if (initial === 'B') return { bg: 'bg-[#1A7A4A]', text: 'text-white' };
   if (initial === 'T') return { bg: 'bg-[#EC4899]', text: 'text-white' };
   if (initial === 'O') return { bg: 'bg-[#7A5AF8]', text: 'text-white' };
@@ -49,15 +50,10 @@ const getAvatarTheme = (name) => {
     { bg: 'bg-[#175CD3]', text: 'text-white' }, // Blue
     { bg: 'bg-[#F97316]', text: 'text-white' }, // Orange
   ];
-  return themes[name.charCodeAt(0) % themes.length];
+  return themes[initial.charCodeAt(0) % themes.length];
 };
 
-const getInitials = (name) => {
-  if (!name) return '??';
-  const parts = name.trim().split(' ');
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  return name.slice(0, 2).toUpperCase();
-};
+const getInitials = (name) => getAvatarInitials(name, 'C');
 
 // Clean Product & Booking Semantic Status Colors
 const statusConfig = {
@@ -84,14 +80,14 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-// Custom Chart Tooltip: styled in midnight blue with downward arrow
+// Custom Chart Tooltip
 const CustomChartTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
+    const displayLabel = payload[0]?.payload?.fullLabel || label;
     return (
-      <div className="relative bg-[#101828] text-white px-3 py-2 rounded-lg text-[13px] font-semibold shadow-md flex flex-col items-center">
-        <span>{`${label} · ₦${payload[0].value.toLocaleString()}`}</span>
-        {/* Downward pointing arrow */}
-        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#101828] rotate-45" />
+      <div className="relative bg-[#0B0F0C] text-white px-3 py-2 rounded-lg text-[12px] font-semibold shadow-md flex flex-col items-center">
+        <span>{`${displayLabel} · ₦${Number(payload[0].value || 0).toLocaleString()}`}</span>
+        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#0B0F0C] rotate-45" />
       </div>
     );
   }
@@ -201,7 +197,7 @@ const Dashboard = () => {
   return (
     <div className="kasi-app space-y-6 bg-[#F4F6F1] min-h-screen">
       {!isOnline && (
-        <div className="bg-[#FEF6E6] text-[#9A3412] px-4 py-3 rounded-2xl text-sm font-medium flex items-center justify-center border border-[#F6D59B]">
+        <div className="bg-[#FEF6E6] text-[#9A3412] px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-center border border-[#F6D59B]">
           You are currently offline. Showing cached data.
         </div>
       )}
@@ -358,59 +354,78 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
     }).sort((a, b) => b.unitsSold - a.unitsSold).slice(0, 4);
   }, [services, bookings]);
 
+  const needsAttention = conversations.filter(c => c.status === 'Requires Attention').length;
+
   const stats = [
     {
       label: 'REVENUE THIS WEEK',
       value: formatNaira(thisWeekRevenue),
-      icon: PiTrendUp,
-      bg: 'bg-[#E6F89C] dark:bg-emerald-950/40',
-      color: 'text-[#0B0F0C] dark:text-[#DBF361]',
+      isPrimary: true,
+      isNegativeTrend: thisWeekRevenue < lastWeekRevenue,
       trend: trendText,
     },
     {
       label: 'CONFIRMED BOOKINGS',
       value: confirmedSessions.length.toString(),
-      icon: PiCheckCircle,
-      bg: 'bg-[#CCF4E8] dark:bg-emerald-950/40',
-      color: 'text-[#1A7A4A] dark:text-emerald-400',
       sub: pendingBookings.length > 0 ? `${pendingBookings.length} awaiting confirmation` : 'Confirmed & completed',
     },
     {
       label: "TODAY'S SCHEDULE",
       value: todaysBookings.length.toString(),
-      icon: PiCalendarCheck,
-      bg: 'bg-[#ECEFE8] dark:bg-gray-700/60',
-      color: 'text-[#0B0F0C] dark:text-emerald-400',
       sub: `${todaysBookings.length} appointment${todaysBookings.length === 1 ? '' : 's'} today`,
     },
     {
       label: 'CLIENTS REACHED',
       value: uniqueCustomers.toString(),
-      icon: PiUsers,
-      bg: 'bg-[#FDE1D3] dark:bg-amber-950/40',
-      color: 'text-[#0B0F0C] dark:text-amber-300',
       sub: `${services.filter(s => s.is_active !== false).length} active services`,
     },
   ];
 
   const liveConversations = conversations.slice(0, 5);
+  const chartData = React.useMemo(() => getRevenueChartData(paidInvoices, revenuePeriod), [paidInvoices, revenuePeriod]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Stat Cards Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
         {stats.map((stat, i) => (
-          <div key={i} className="bg-white dark:bg-gray-800 rounded-3xl p-5 border border-[#E4E8DF] dark:border-gray-700/60 flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)] hover:border-[#CFD6C8] dark:hover:border-gray-600 transition-colors">
-            <div className="flex items-start justify-between">
-              <p className="font-mono-labels text-[10px] font-medium text-[#4E5851] dark:text-gray-400 uppercase tracking-[0.06em] line-clamp-1">{stat.label}</p>
-              <div className={`w-9 h-9 rounded-full ${stat.bg} ${stat.color} flex items-center justify-center shrink-0 ml-2`}>
-                <stat.icon className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3">
-              <p className="font-display text-2xl sm:text-[26px] font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.03em] tabular-nums leading-tight">{stat.value}</p>
+          <div
+            key={i}
+            className={
+              stat.isPrimary
+                ? 'bg-[#0B0F0C] rounded-xl p-5 border border-[#0B0F0C] dark:border-emerald-800/50 flex flex-col justify-between shadow-[0_2px_6px_rgba(11,15,12,0.10)] transition-colors'
+                : 'bg-white dark:bg-gray-800 rounded-xl p-5 border border-[#E4E8DF] dark:border-gray-700/60 flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)] hover:border-[#CFD6C8] dark:hover:border-gray-600 transition-colors'
+            }
+          >
+            <p
+              className={`font-mono-labels text-[10px] font-medium uppercase tracking-[0.06em] line-clamp-1 ${
+                stat.isPrimary ? 'text-[#A6B0A9]' : 'text-[#4E5851] dark:text-gray-400'
+              }`}
+            >
+              {stat.label}
+            </p>
+            <div className="mt-2.5">
+              <p
+                className={
+                  stat.isPrimary
+                    ? 'font-display text-[28px] sm:text-[32px] font-bold text-white tracking-[-0.03em] tabular-nums leading-tight'
+                    : 'font-display text-xl sm:text-2xl font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.03em] tabular-nums leading-tight'
+                }
+              >
+                {stat.value}
+              </p>
               {stat.trend ? (
-                <p className="text-xs text-[#1A7A4A] dark:text-emerald-400 font-medium mt-1.5">{stat.trend}</p>
+                <p
+                  className={`text-xs font-medium mt-1.5 ${
+                    stat.isPrimary
+                      ? stat.isNegativeTrend
+                        ? 'text-[#FCA5A5]'
+                        : 'text-[#DBF361]'
+                      : 'text-[#1A7A4A] dark:text-emerald-400'
+                  }`}
+                >
+                  {stat.trend}
+                </p>
               ) : (
                 <p className="text-xs font-medium mt-1.5 text-[#4E5851] dark:text-gray-400">{stat.sub || ''}</p>
               )}
@@ -419,50 +434,44 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
         ))}
       </div>
 
-      {/* Quick Actions Grid */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-        <h3 className="font-mono-labels text-[10px] font-medium text-[#4E5851] dark:text-gray-400 uppercase tracking-[0.08em] mb-4">Quick actions</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {[
-            { label: 'Bookings', icon: PiCalendarCheck, path: '/bookings' },
-            { label: 'Manage Services', icon: PiBriefcase, path: '/services' },
-            { label: 'Link WhatsApp', icon: PiChatCircleDots, path: '/settings?tab=integrations' },
-            { label: 'Setup Payouts', icon: NairaIcon, path: '/settings?tab=payment' },
-            { label: 'Send Broadcast', icon: PiMegaphone, path: '/customers' },
-            { label: 'Live Takeover', icon: PiUserSwitch, path: '/chats' },
-          ].map((act, idx) => (
-            <button
-              key={idx}
-              onClick={() => navigate(act.path)}
-              className="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50 bg-[#F4F6F1] dark:bg-gray-800/40 hover:bg-[#E6F89C]/55 dark:hover:bg-emerald-950/20 hover:border-[#CFD6C8] dark:hover:border-emerald-800/60 transition-all duration-150 group cursor-pointer text-center"
-            >
-              <div className="w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-[#E4E8DF] dark:border-gray-700 flex items-center justify-center text-[#0B0F0C] dark:text-gray-300 group-hover:bg-[#0B0F0C] group-hover:text-[#DBF361] group-hover:border-[#0B0F0C] transition-colors mb-2">
-                <act.icon className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 group-hover:text-[#0B0F0C] dark:group-hover:text-emerald-300 line-clamp-1">
-                {act.label}
-              </span>
-            </button>
-          ))}
-        </div>
+      {/* Quick Actions — Compact Button Row (non-sidebar actions only) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono-labels text-[10px] font-medium text-[#6B756D] dark:text-gray-400 uppercase tracking-[0.08em] mr-1">
+          Quick actions
+        </span>
+        {[
+          { label: 'Link WhatsApp', icon: PiChatCircleDots, path: '/settings?tab=integrations' },
+          { label: 'Setup Payouts', icon: NairaIcon, path: '/settings?tab=payment' },
+          { label: 'Send Broadcast', icon: PiMegaphone, path: '/customers?broadcast=1' },
+          { label: 'Live Takeover', icon: PiUserSwitch, path: needsAttention > 0 ? '/chats?status=Requires%20Attention' : '/chats' },
+        ].map((act, idx) => (
+          <button
+            key={idx}
+            onClick={() => navigate(act.path)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4E8DF] dark:border-gray-700/60 bg-white dark:bg-gray-800 hover:bg-[#ECEFE8] dark:hover:bg-gray-700/70 hover:border-[#CFD6C8] text-xs font-semibold text-[#0B0F0C] dark:text-gray-200 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(11,15,12,0.02)]"
+          >
+            <act.icon className="w-3.5 h-3.5 text-[#1A7A4A] dark:text-[#DBF361] shrink-0" />
+            <span>{act.label}</span>
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Revenue Chart Card */}
-        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">
-                {revenuePeriod === 'Week' ? 'Booking revenue this week' : revenuePeriod === 'Month' ? 'Booking revenue this month' : 'All-time Booking Revenue'}
+                {revenuePeriod === 'Week' ? 'Booking revenue this week' : revenuePeriod === 'Month' ? 'Booking revenue (last 30 days)' : 'All-time Booking Revenue'}
               </h3>
               <p className="text-xs text-[#4E5851] dark:text-gray-400 mt-0.5">
-                {revenuePeriod === 'Week' ? 'Paid deposits & bookings by day' : revenuePeriod === 'Month' ? 'Paid totals by week' : 'Monthly booking revenue trend'}
+                Paid deposits &amp; bookings by day
               </p>
             </div>
             <select
               value={revenuePeriod}
               onChange={(e) => setRevenuePeriod(e.target.value)}
-              className="text-xs font-semibold text-[#0B0F0C] dark:text-gray-300 bg-[#ECEFE8] dark:bg-gray-800 border border-[#DCE2D6] dark:border-gray-700 rounded-full px-3.5 py-1.5 outline-none cursor-pointer hover:border-[#CFD6C8]"
+              className="text-xs font-semibold text-[#0B0F0C] dark:text-gray-300 bg-[#ECEFE8] dark:bg-gray-800 border border-[#DCE2D6] dark:border-gray-700 rounded-lg px-3 py-1.5 outline-none cursor-pointer hover:border-[#CFD6C8]"
             >
               <option value="Week">Week</option>
               <option value="Month">Month</option>
@@ -471,25 +480,26 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
           </div>
           <div className="h-[240px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={getRevenueChartData(paidInvoices, revenuePeriod)} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="serviceRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="rgba(26, 122, 74, 0.18)" />
-                    <stop offset="95%" stopColor="rgba(26, 122, 74, 0.01)" />
-                  </linearGradient>
-                </defs>
+              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8DF" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} dy={8} />
+                <XAxis
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  interval={chartData.length > 14 ? Math.ceil(chartData.length / 7) - 1 : 0}
+                  tick={{ fill: '#4E5851', fontSize: 12 }}
+                  dy={8}
+                />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v}`} />
-                <Tooltip content={<CustomChartTooltip />} cursor={{ stroke: '#CFD6C8', strokeWidth: 1 }} />
-                <Area type="monotone" dataKey="value" stroke="#1A7A4A" strokeWidth={2.2} fill="url(#serviceRevenueGrad)" dot={false} activeDot={{ r: 5, fill: '#0B0F0C', stroke: '#DBF361', strokeWidth: 2 }} />
-              </AreaChart>
+                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'rgba(26, 122, 74, 0.06)' }} />
+                <Bar dataKey="value" fill="#1A7A4A" radius={[5, 5, 0, 0]} maxBarSize={revenuePeriod === 'Week' ? 32 : 16} />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Live Client Conversations */}
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center justify-between mb-3 border-b border-[#E4E8DF] dark:border-gray-700/60 pb-3 shrink-0">
             <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">Client inquiries</h3>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/30 dark:text-emerald-300 border border-[#B2E8D8]">
@@ -504,10 +514,11 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
             ) : (
               liveConversations.map((conv) => {
                 const avatarTheme = getAvatarTheme(conv.customer_name);
+                const preview = getChatPreviewInfo(conv, conv.customer_phone || '');
                 return (
                   <div
                     key={conv.id}
-                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[#F4F6F1] dark:hover:bg-gray-700/40 rounded-2xl cursor-pointer group transition-colors border-b border-[#E4E8DF]/70 dark:border-gray-800 last:border-0"
+                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[#F4F6F1] dark:hover:bg-gray-700/40 rounded-lg cursor-pointer group transition-colors border-b border-[#E4E8DF]/70 dark:border-gray-800 last:border-0"
                     onClick={() => navigate('/chats')}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -516,7 +527,7 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-[#0B0F0C] dark:text-white text-xs sm:text-sm truncate">{conv.customer_name || conv.customer_phone || 'Client'}</p>
-                        <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">{conv.ai_summary || conv.customer_phone || ''}</p>
+                        <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">{preview.snippet}</p>
                       </div>
                     </div>
                     <div className="shrink-0 ml-2">
@@ -535,7 +546,7 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
       </div>
 
       {/* Today's Appointments Card */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+      <div className="bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
             <h3 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em]">Today&apos;s schedule</h3>
@@ -549,7 +560,7 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
         </div>
 
         {todaysBookings.length === 0 ? (
-          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50">
+          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50">
             <p className="text-xs font-medium text-[#4E5851] dark:text-gray-400">No appointments scheduled for today yet.</p>
             <button
               onClick={() => navigate('/bookings')}
@@ -564,7 +575,7 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
               <div
                 key={booking.id}
                 onClick={() => navigate('/bookings')}
-                className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/60 bg-[#F4F6F1]/70 dark:bg-gray-800/40 hover:bg-[#E6F89C]/35 dark:hover:bg-gray-700/40 transition-colors group cursor-pointer"
+                className="flex items-center gap-3.5 p-3.5 rounded-lg border border-[#E4E8DF] dark:border-gray-700/60 bg-[#F4F6F1]/70 dark:bg-gray-800/40 hover:bg-[#E6F89C]/35 dark:hover:bg-gray-700/40 transition-colors group cursor-pointer"
               >
                 <div className="w-16 text-center shrink-0">
                   <p className="text-xs font-bold text-[#0B0F0C] dark:text-white tabular-nums">{booking.booking_time}</p>
@@ -591,13 +602,13 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
       </div>
 
       {/* Top Services */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em]">Top services by bookings</h2>
           <Link to="/services" className="text-xs font-semibold text-[#1A7A4A] dark:text-emerald-400 hover:underline">Manage Services →</Link>
         </div>
         {topServices.length === 0 ? (
-          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50">
+          <div className="py-8 text-center bg-[#F4F6F1] dark:bg-gray-800/40 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50">
             <p className="text-xs font-medium text-[#4E5851] dark:text-gray-400">You haven&apos;t added any services yet.</p>
             <button
               onClick={() => navigate('/services')}
@@ -609,7 +620,7 @@ const ServiceDashboardContent = ({ bookings, analytics, conversations, formatNai
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {topServices.map(ts => (
-              <div key={ts.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
+              <div key={ts.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
                 <h3 className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 truncate mb-2.5">{ts.name}</h3>
                 <div className="flex justify-between items-end">
                   <div>
@@ -689,39 +700,30 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
     { 
       label: 'REVENUE (LAST 7 DAYS)', 
       value: formatNaira(thisWeekRevenue), 
-      icon: PiTrendUp, 
-      bg: 'bg-[#E6F89C] dark:bg-emerald-950/40', 
-      color: 'text-[#0B0F0C] dark:text-[#DBF361]',
+      isPrimary: true,
+      isNegativeTrend: thisWeekRevenue < lastWeekRevenue,
       trend: trendText
     },
     { 
       label: 'CUSTOMERS REACHED', 
       value: uniqueCustomers.toString(), 
-      icon: PiUsers, 
-      bg: 'bg-[#CCF4E8] dark:bg-emerald-950/40', 
-      color: 'text-[#1A7A4A] dark:text-emerald-400',
       sub: 'WhatsApp + Instagram'
     },
     { 
       label: 'PAID ORDERS', 
       value: paidInvoices.length.toString(), 
-      icon: PiCheckCircle, 
-      bg: 'bg-[#ECEFE8] dark:bg-gray-700/60', 
-      color: 'text-[#0B0F0C] dark:text-emerald-400',
       sub: `${fulfilledCount} fulfilled · ${formatNaira(totalRevenue)} all-time`
     },
     { 
       label: 'AI RESOLUTION', 
       value: `${computedAiResolution}%`, 
-      icon: PiCpu, 
-      bg: 'bg-[#FDE1D3] dark:bg-amber-950/40', 
-      color: 'text-[#0B0F0C] dark:text-amber-300',
       attention: needsAttention > 0,
       sub: `${needsAttention} Attention needed`
     },
   ];
 
   const liveConversations = conversations.slice(0, 5);
+  const chartData = React.useMemo(() => getRevenueChartData(paidInvoices, revenuePeriod), [paidInvoices, revenuePeriod]);
 
   const topProducts = React.useMemo(() => {
     if (!products || products.length === 0) return [];
@@ -752,21 +754,47 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
   }, [products, paidInvoices]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Stat Cards Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
         {stats.map((stat, i) => (
-          <div key={i} className="bg-white dark:bg-gray-800 rounded-3xl p-5 border border-[#E4E8DF] dark:border-gray-700/60 flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)] hover:border-[#CFD6C8] dark:hover:border-gray-600 transition-colors">
-            <div className="flex items-start justify-between">
-              <p className="font-mono-labels text-[10px] font-medium text-[#4E5851] dark:text-gray-400 uppercase tracking-[0.06em] line-clamp-1">{stat.label}</p>
-              <div className={`w-9 h-9 rounded-full ${stat.bg} ${stat.color} flex items-center justify-center shrink-0 ml-2`}>
-                <stat.icon className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3">
-              <p className="font-display text-2xl sm:text-[26px] font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.03em] tabular-nums leading-tight">{stat.value}</p>
+          <div
+            key={i}
+            className={
+              stat.isPrimary
+                ? 'bg-[#0B0F0C] rounded-xl p-5 border border-[#0B0F0C] dark:border-emerald-800/50 flex flex-col justify-between shadow-[0_2px_6px_rgba(11,15,12,0.10)] transition-colors'
+                : 'bg-white dark:bg-gray-800 rounded-xl p-5 border border-[#E4E8DF] dark:border-gray-700/60 flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)] hover:border-[#CFD6C8] dark:hover:border-gray-600 transition-colors'
+            }
+          >
+            <p
+              className={`font-mono-labels text-[10px] font-medium uppercase tracking-[0.06em] line-clamp-1 ${
+                stat.isPrimary ? 'text-[#A6B0A9]' : 'text-[#4E5851] dark:text-gray-400'
+              }`}
+            >
+              {stat.label}
+            </p>
+            <div className="mt-2.5">
+              <p
+                className={
+                  stat.isPrimary
+                    ? 'font-display text-[28px] sm:text-[32px] font-bold text-white tracking-[-0.03em] tabular-nums leading-tight'
+                    : 'font-display text-xl sm:text-2xl font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.03em] tabular-nums leading-tight'
+                }
+              >
+                {stat.value}
+              </p>
               {stat.trend ? (
-                <p className="text-xs text-[#1A7A4A] dark:text-emerald-400 font-medium mt-1.5">{stat.trend}</p>
+                <p
+                  className={`text-xs font-medium mt-1.5 ${
+                    stat.isPrimary
+                      ? stat.isNegativeTrend
+                        ? 'text-[#FCA5A5]'
+                        : 'text-[#DBF361]'
+                      : 'text-[#1A7A4A] dark:text-emerald-400'
+                  }`}
+                >
+                  {stat.trend}
+                </p>
               ) : (
                 <p className={`text-xs font-medium mt-1.5 ${stat.attention ? 'text-[#B45309] dark:text-amber-400' : 'text-[#4E5851] dark:text-gray-400'}`}>{stat.sub || ''}</p>
               )}
@@ -775,50 +803,44 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
         ))}
       </div>
 
-      {/* Quick Actions Grid */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
-        <h3 className="font-mono-labels text-[10px] font-medium text-[#4E5851] dark:text-gray-400 uppercase tracking-[0.08em] mb-4">Quick actions</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {[
-            { label: 'Fulfilment', icon: PiTruck, path: '/fulfilment' },
-            { label: 'Link WhatsApp', icon: PiChatCircleDots, path: '/settings?tab=integrations' },
-            { label: 'Setup Payouts', icon: NairaIcon, path: '/settings?tab=payment' },
-            { label: 'Send Broadcast', icon: PiMegaphone, path: '/customers' },
-            { label: 'Live Takeover', icon: PiUserSwitch, path: '/chats' },
-            { label: 'Manage Products', icon: PiPackage, path: '/products' },
-          ].map((act, idx) => (
-            <button 
-              key={idx} 
-              onClick={() => navigate(act.path)}
-              className="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50 bg-[#F4F6F1] dark:bg-gray-800/40 hover:bg-[#E6F89C]/55 dark:hover:bg-emerald-950/20 hover:border-[#CFD6C8] dark:hover:border-emerald-800/60 transition-all duration-150 group cursor-pointer text-center"
-            >
-              <div className="w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-[#E4E8DF] dark:border-gray-700 flex items-center justify-center text-[#0B0F0C] dark:text-gray-300 group-hover:bg-[#0B0F0C] group-hover:text-[#DBF361] group-hover:border-[#0B0F0C] transition-colors mb-2">
-                <act.icon className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 group-hover:text-[#0B0F0C] dark:group-hover:text-emerald-300 line-clamp-1">
-                {act.label}
-              </span>
-            </button>
-          ))}
-        </div>
+      {/* Quick Actions — Compact Button Row (non-sidebar actions only) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono-labels text-[10px] font-medium text-[#6B756D] dark:text-gray-400 uppercase tracking-[0.08em] mr-1">
+          Quick actions
+        </span>
+        {[
+          { label: 'Link WhatsApp', icon: PiChatCircleDots, path: '/settings?tab=integrations' },
+          { label: 'Setup Payouts', icon: NairaIcon, path: '/settings?tab=payment' },
+          { label: 'Send Broadcast', icon: PiMegaphone, path: '/customers?broadcast=1' },
+          { label: 'Live Takeover', icon: PiUserSwitch, path: needsAttention > 0 ? '/chats?status=Requires%20Attention' : '/chats' },
+        ].map((act, idx) => (
+          <button 
+            key={idx} 
+            onClick={() => navigate(act.path)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4E8DF] dark:border-gray-700/60 bg-white dark:bg-gray-800 hover:bg-[#ECEFE8] dark:hover:bg-gray-700/70 hover:border-[#CFD6C8] text-xs font-semibold text-[#0B0F0C] dark:text-gray-200 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(11,15,12,0.02)]"
+          >
+            <act.icon className="w-3.5 h-3.5 text-[#1A7A4A] dark:text-[#DBF361] shrink-0" />
+            <span>{act.label}</span>
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Revenue Chart Card (~65% width) */}
-        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">
-                {revenuePeriod === 'Week' ? 'Revenue this week' : revenuePeriod === 'Month' ? 'Revenue this month' : 'All-time Revenue'}
+                {revenuePeriod === 'Week' ? 'Revenue this week' : revenuePeriod === 'Month' ? 'Revenue (last 30 days)' : 'All-time Revenue'}
               </h3>
               <p className="text-xs text-[#4E5851] dark:text-gray-400 mt-0.5">
-                {revenuePeriod === 'Week' ? 'Paid invoice totals by day' : revenuePeriod === 'Month' ? 'Paid totals by week' : 'Monthly revenue trend'}
+                Paid invoice totals by day
               </p>
             </div>
             <select 
               value={revenuePeriod}
               onChange={(e) => setRevenuePeriod(e.target.value)}
-              className="text-xs font-semibold text-[#0B0F0C] dark:text-gray-300 bg-[#ECEFE8] dark:bg-gray-800 border border-[#DCE2D6] dark:border-gray-700 rounded-full px-3.5 py-1.5 outline-none cursor-pointer hover:border-[#CFD6C8]"
+              className="text-xs font-semibold text-[#0B0F0C] dark:text-gray-300 bg-[#ECEFE8] dark:bg-gray-800 border border-[#DCE2D6] dark:border-gray-700 rounded-lg px-3 py-1.5 outline-none cursor-pointer hover:border-[#CFD6C8]"
             >
               <option value="Week">Week</option>
               <option value="Month">Month</option>
@@ -827,25 +849,26 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
           </div>
           <div className="h-[240px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={getRevenueChartData(paidInvoices, revenuePeriod)} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="rgba(26, 122, 74, 0.18)" />
-                    <stop offset="95%" stopColor="rgba(26, 122, 74, 0.01)" />
-                  </linearGradient>
-                </defs>
+              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E8DF" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} dy={8} />
+                <XAxis
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  interval={chartData.length > 14 ? Math.ceil(chartData.length / 7) - 1 : 0}
+                  tick={{ fill: '#4E5851', fontSize: 12 }}
+                  dy={8}
+                />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: '#4E5851', fontSize: 12 }} tickFormatter={(v) => v === 0 ? '₦0' : `₦${v >= 1000 ? (v/1000).toFixed(0) + 'k' : v}`} />
-                <Tooltip content={<CustomChartTooltip />} cursor={{ stroke: '#CFD6C8', strokeWidth: 1 }} />
-                <Area type="monotone" dataKey="value" stroke="#1A7A4A" strokeWidth={2.2} fill="url(#revenueGrad)" dot={false} activeDot={{ r: 5, fill: '#0B0F0C', stroke: '#DBF361', strokeWidth: 2 }} />
-              </AreaChart>
+                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'rgba(26, 122, 74, 0.06)' }} />
+                <Bar dataKey="value" fill="#1A7A4A" radius={[5, 5, 0, 0]} maxBarSize={revenuePeriod === 'Week' ? 32 : 16} />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Live Conversations Panel (~35% width) */}
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-5 sm:p-6 border border-[#E4E8DF] dark:border-gray-700/60 h-[360px] flex flex-col justify-between shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
           <div className="flex items-center justify-between mb-3 border-b border-[#E4E8DF] dark:border-gray-700/60 pb-3 shrink-0">
             <h3 className="font-display text-base font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.02em]">Live conversations</h3>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#CCF4E8] text-[#1A7A4A] dark:bg-emerald-950/30 dark:text-emerald-300 border border-[#B2E8D8]">
@@ -860,10 +883,11 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
             ) : (
               liveConversations.map((conv) => {
                 const avatarTheme = getAvatarTheme(conv.customer_name);
+                const preview = getChatPreviewInfo(conv, conv.customer_phone || '');
                 return (
                   <div 
                     key={conv.id} 
-                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[#F4F6F1] dark:hover:bg-gray-700/40 rounded-2xl cursor-pointer group transition-colors border-b border-[#E4E8DF]/70 dark:border-gray-800 last:border-0" 
+                    className="h-[60px] flex items-center justify-between py-2 px-2.5 hover:bg-[#F4F6F1] dark:hover:bg-gray-700/40 rounded-lg cursor-pointer group transition-colors border-b border-[#E4E8DF]/70 dark:border-gray-800 last:border-0" 
                     onClick={() => navigate('/chats')}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -872,7 +896,7 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-[#0B0F0C] dark:text-white text-xs sm:text-sm truncate">{conv.customer_name || conv.customer_phone || 'Unknown'}</p>
-                        <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">{conv.ai_summary || conv.customer_phone || ''}</p>
+                        <p className="text-xs text-[#4E5851] dark:text-gray-400 truncate">{preview.snippet}</p>
                       </div>
                     </div>
                     <div className="shrink-0 ml-2">
@@ -891,11 +915,11 @@ const ProductDashboardContent = ({ invoices, analytics, conversations, pipeline,
       </div>
 
       {/* Bottom Row - Top Products */}
-      <div className="bg-white dark:bg-gray-800 rounded-3xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-[#E4E8DF] dark:border-gray-700/60 p-5 sm:p-6 shadow-[0_1px_2px_rgba(11,15,12,0.03)]">
         <h2 className="font-display text-sm font-semibold text-[#0B0F0C] dark:text-white tracking-[-0.015em] mb-4">Top products by units sold</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {topProducts.map(tp => (
-            <div key={tp.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-2xl border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
+            <div key={tp.id} className="bg-[#F4F6F1] dark:bg-gray-800/60 rounded-lg border border-[#E4E8DF] dark:border-gray-700/50 p-4 flex flex-col justify-between">
               <h3 className="text-xs font-semibold text-[#2C352E] dark:text-gray-300 truncate mb-2.5">{tp.name}</h3>
               <div className="flex justify-between items-end">
                 <div>
@@ -984,7 +1008,7 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'trial',
       element: (
-        <div className="bg-[#E6F89C] border border-[#D4E68A] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-[#E6F89C] border border-[#D4E68A] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <div className="w-5 h-5 rounded-full bg-[#0B0F0C] text-[#DBF361] flex items-center justify-center shrink-0">
               <PiClock size={11} />
@@ -1020,7 +1044,7 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'paystack',
       element: (
-        <div className="bg-[#ECEFE8] border border-[#DCE2D6] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-[#ECEFE8] border border-[#DCE2D6] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <div className="w-5 h-5 rounded-full bg-white text-[#0B0F0C] border border-[#DCE2D6] flex items-center justify-center shrink-0">
               <PiCurrencyDollar size={11} />
@@ -1056,7 +1080,7 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'whatsapp',
       element: (
-        <div className="bg-[#CCF4E8] border border-[#B2E8D8] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-[#CCF4E8] border border-[#B2E8D8] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <div className="w-5 h-5 rounded-full bg-[#1A7A4A] text-white flex items-center justify-center shrink-0">
               <PiChatCircleDots size={11} />
@@ -1092,7 +1116,7 @@ const ActionAlerts = ({ user }) => {
     alertItems.push({
       id: 'storeprofile',
       element: (
-        <div className="bg-white border border-[#E4E8DF] rounded-2xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
+        <div className="bg-white border border-[#E4E8DF] rounded-xl py-2 px-3 flex items-center justify-between gap-2.5 w-full">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <div className="w-5 h-5 rounded-full bg-[#ECEFE8] text-[#1A7A4A] flex items-center justify-center shrink-0">
               <PiMapPin size={11} />
@@ -1189,57 +1213,54 @@ const ActionAlerts = ({ user }) => {
 
 const getRevenueChartData = (paidInvoices, period = 'Week') => {
   const now = new Date();
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  if (period === 'Month') {
-    const weeks = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
-    return weeks.map((w, idx) => {
-      const wStart = new Date(now.getFullYear(), now.getMonth(), 1 + idx * 7);
-      const wEnd = new Date(now.getFullYear(), now.getMonth(), 1 + (idx + 1) * 7);
-      const val = paidInvoices
-        .filter(inv => {
-          const d = parseInvoiceLocalDate(inv);
-          return d >= wStart && (idx === 3 ? d <= now : d < wEnd);
+  const buildDailySeries = (numDays, useDayOfWeekLabel = false) => {
+    const result = [];
+    for (let offset = numDays - 1; offset >= 0; offset--) {
+      const dayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+      const y = dayDate.getFullYear();
+      const m = dayDate.getMonth();
+      const dNum = dayDate.getDate();
+      const dayRevenue = paidInvoices
+        .filter((inv) => {
+          const invD = parseInvoiceLocalDate(inv);
+          return invD.getFullYear() === y && invD.getMonth() === m && invD.getDate() === dNum;
         })
         .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
-      return { name: w, value: val };
-    });
+      const shortDate = `${months[m]} ${dNum}`;
+      result.push({
+        name: useDayOfWeekLabel ? dayNames[dayDate.getDay()] : shortDate,
+        fullLabel: `${dayNames[dayDate.getDay()]}, ${shortDate}`,
+        value: dayRevenue,
+      });
+    }
+    return result;
+  };
+
+  if (period === 'Month') {
+    return buildDailySeries(30, false);
   }
 
   if (period === 'All time') {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const result = [];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const mIdx = d.getMonth();
-      const mYear = d.getFullYear();
-      const val = paidInvoices
-        .filter(inv => {
-          const invDate = parseInvoiceLocalDate(inv);
-          return invDate.getMonth() === mIdx && invDate.getFullYear() === mYear;
-        })
-        .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
-      result.push({ name: `${months[mIdx]}`, value: val });
+    let spanDays = 30;
+    if (paidInvoices.length > 0) {
+      const earliestMs = Math.min(
+        ...paidInvoices
+          .map((inv) => parseInvoiceLocalDate(inv).getTime())
+          .filter((ms) => ms > 0)
+      );
+      if (Number.isFinite(earliestMs)) {
+        const diffDays = Math.ceil((now.getTime() - earliestMs) / (1000 * 60 * 60 * 24)) + 1;
+        spanDays = Math.min(90, Math.max(14, diffDays));
+      }
     }
-    return result;
+    return buildDailySeries(spanDays, false);
   }
 
-  // Default: 'Week' -> Rolling last 7 days ending today
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const result = [];
-  for (let offset = 6; offset >= 0; offset--) {
-    const dayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
-    const y = dayDate.getFullYear();
-    const m = dayDate.getMonth();
-    const dNum = dayDate.getDate();
-    const dayRevenue = paidInvoices
-      .filter(inv => {
-        const invD = parseInvoiceLocalDate(inv);
-        return invD.getFullYear() === y && invD.getMonth() === m && invD.getDate() === dNum;
-      })
-      .reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
-    result.push({ name: dayNames[dayDate.getDay()], value: dayRevenue });
-  }
-  return result;
+  // Default: 'Week' -> Rolling last 7 days ending today (daily bars)
+  return buildDailySeries(7, true);
 };
 
 const getWeeklyRevenueData = (paidInvoices) => getRevenueChartData(paidInvoices, 'Week');

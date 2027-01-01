@@ -3,6 +3,7 @@ import { Package, Truck, CheckCircle, MapPin, Phone, User, SquaresFour as Grid, 
 import { conversationAPI } from '../../../api/conversations';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
+import { getAvatarInitials, getAvatarFirstLetter } from '../../../utils/formatters';
 
 const Logistics = () => {
   const { user } = useAuth();
@@ -185,15 +186,11 @@ const Logistics = () => {
 
   const getAvatarColor = (name) => {
     if (!name) return avatarColors[0];
-    return avatarColors[name.charCodeAt(0) % avatarColors.length];
+    const initial = getAvatarFirstLetter(name, 'C');
+    return avatarColors[initial.charCodeAt(0) % avatarColors.length];
   };
 
-  const getInitials = (name) => {
-    if (!name) return '??';
-    const parts = name.trim().split(' ');
-    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-    return name.slice(0, 2).toUpperCase();
-  };
+  const getInitials = (name) => getAvatarInitials(name, 'C');
 
   return (
     <div className="space-y-6 text-gray-800 dark:text-gray-200">

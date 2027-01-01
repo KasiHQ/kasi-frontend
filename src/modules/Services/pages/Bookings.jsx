@@ -372,10 +372,18 @@ const Bookings = () => {
   }, [displayedBookings]);
 
   const getInitials = (name) => {
-    if (!name) return 'CL';
-    const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-    return name.slice(0, 2).toUpperCase();
+    const raw = String(name || '').trim();
+    if (!raw) return 'CL';
+    const stripped = raw
+      .replace(/\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|<[^>]*>/g, ' ')
+      .replace(/@\S+/g, ' ');
+    let words = stripped.match(/[A-Za-z\u00C0-\u024F]+/g) || [];
+    if (words.length === 0) {
+      words = raw.replace(/@/g, ' ').match(/[A-Za-z\u00C0-\u024F]+/g) || [];
+    }
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return 'CL';
   };
 
   return (

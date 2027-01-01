@@ -105,7 +105,7 @@ const GlobalSearch = () => {
   return (
     <div ref={wrapperRef} className="relative w-full">
       <div className="relative flex items-center">
-        <Search size={16} className="absolute left-3.5 text-[#6B756D]" />
+        <Search size={15} className="absolute left-3.5 text-[#6B756D]" />
         <input
           type="text"
           value={query}
@@ -115,7 +115,7 @@ const GlobalSearch = () => {
           }}
           onFocus={() => query.trim().length > 0 && setIsOpen(true)}
           placeholder="Search products, invoices..."
-          className="w-full pl-9 pr-4 py-2 bg-[#ECEFE8] border border-transparent rounded-full text-[13px] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1A7A4A]/20 focus:border-[#1A7A4A] transition-all text-[#0B0F0C] placeholder:text-[#6B756D]"
+          className="w-full pl-9 pr-4 py-2 bg-[#ECEFE8] border border-transparent rounded-full text-xs focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#1A7A4A] focus:border-[#CFD6C8] transition-all text-[#0B0F0C] placeholder:text-[#6B756D]"
         />
         {loading && (
           <div className="absolute right-3 w-3.5 h-3.5 border-2 border-[#CFD6C8] border-t-[#1A7A4A] rounded-full animate-spin" />
