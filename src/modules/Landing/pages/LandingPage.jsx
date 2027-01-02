@@ -9,7 +9,7 @@ import HowItWorksTeaser from "../components/home/HowItWorksTeaser";
 import ActivityStatsSection from "../components/home/ActivityStatsSection";
 import LiveProductProof from "../components/home/LiveProductProof";
 import DemoVideoSection from "../components/home/DemoVideoSection";
-import HumanBand from "../components/home/HumanBand";
+import HomePricingTeaser from "../components/home/HomePricingTeaser";
 import AudienceScroller from "../components/home/AudienceScroller";
 import BloopFaqSection from "../components/home/BloopFaqSection";
 import MarketTeaser from "../components/home/MarketTeaser";
@@ -42,7 +42,7 @@ const LandingPage = () => {
       <ActivityStatsSection />
       <LiveProductProof />
       <DemoVideoSection />
-      <HumanBand />
+      <HomePricingTeaser />
       <AudienceScroller />
       <BloopFaqSection />
       <MarketTeaser />

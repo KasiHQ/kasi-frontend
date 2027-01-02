@@ -49,7 +49,7 @@ const Offcanvas = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className={`fixed inset-0 ${zIndexClass} bg-[#0B0F0C]/45 backdrop-blur-[2px]`}
+            className={`fixed inset-0 ${zIndexClass} bg-[#0B0F0C]/28`}
             onClick={onClose}
           />
           <motion.div

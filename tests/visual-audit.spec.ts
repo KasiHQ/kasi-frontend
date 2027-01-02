@@ -87,7 +87,7 @@ test('desktop visual audit (1440x900)', async ({ page }) => {
   await expect(page.locator('text=One assistant. The whole shop.')).toBeVisible();
   await expect(page.locator('text=Live Chats + AI summary')).toBeVisible();
   await expect(page.locator('text=Made for shops with real volume.')).toBeVisible();
-  await expect(page.locator('text=I stopped losing customers at midnight.')).toBeVisible();
+  await expect(page.locator('text=Know more')).toBeVisible();
   await expect(page.locator('text=Your next customer is already typing.')).toBeVisible();
   await expect(page.locator('text=Kasi is a product of Endogenous Technologies.')).toBeVisible();
 
